@@ -16,9 +16,9 @@
     "@tracker/"
   ],
   "lastPublished": {
-    "version": "1797201292-f890",
-    "sha256": "a02b87782742a75e4345232c83a66409cc8d10d511d7e5954d9eae1d50479ffd",
-    "commit": "d17ce6c2df3c4023660e4353733eb688d1547b50",
-    "at": "2026-12-13T22:34:57Z"
+    "version": "1797206017-076e",
+    "sha256": "2037a94ae34621367c5807d2027120ea7f4a7f85934e9477122a48f0a01db4de",
+    "commit": "ced3fc3a00938da1ab89e99b3c94a438b2698b45",
+    "at": "2026-12-13T23:53:40Z"
   }
 }
