@@ -84,7 +84,25 @@
        or a stale position that would hide it). */
     const SCROLL_KEY = 'arg-sidebar-scroll';
     const scroller = document.getElementById('side-scroll');
-    const saved = sessionStorage.getItem(SCROLL_KEY);
+    /* Storage can throw in sandboxed iframes (e.g. the published artifact);
+       scroll persistence is a nicety, so never let it break search. */
+    const store = {
+      get: k => {
+        try {
+          return sessionStorage.getItem(k);
+        } catch {
+          return null;
+        }
+      },
+      set: (k, v) => {
+        try {
+          sessionStorage.setItem(k, v);
+        } catch {
+          /* ignore */
+        }
+      },
+    };
+    const saved = store.get(SCROLL_KEY);
     if (saved !== null) scroller.scrollTop = parseInt(saved, 10) || 0;
     const current = sidebar.querySelector('.toc-item.current');
     if (current) {
@@ -94,14 +112,14 @@
           current.offsetTop - scroller.clientHeight / 2 + current.offsetHeight / 2;
       }
     }
-    sessionStorage.setItem(SCROLL_KEY, String(scroller.scrollTop));
+    store.set(SCROLL_KEY, String(scroller.scrollTop));
     scroller.addEventListener(
       'scroll',
       () => {
         // Don't record positions from the search-results view; only the TOC's.
         const toc = document.getElementById('side-toc');
         if (toc && toc.hidden) return;
-        sessionStorage.setItem(SCROLL_KEY, String(scroller.scrollTop));
+        store.set(SCROLL_KEY, String(scroller.scrollTop));
       },
       { passive: true },
     );
@@ -188,7 +206,11 @@
         }
         resultsEl.innerHTML = hits
           .map(e => {
-            const href = prefix + e.f + (e.a ? '#' + e.a : '');
+            /* The single-file build (build_artifact.py) supplies its own
+               resolver that maps a page + anchor to a hash route. */
+            const href = window.ARG_RESOLVE_HREF
+              ? window.ARG_RESOLVE_HREF(e.f, e.a)
+              : prefix + e.f + (e.a ? '#' + e.a : '');
             return (
               `<a class="sr-item" href="${href}">` +
               `<span class="sr-chapter">${e.n} · ${esc(e.c)}</span>` +

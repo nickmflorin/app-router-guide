@@ -10,8 +10,9 @@ as a Claude artifact (.preview/artifact.html; NOT a distributable).
 - Every id, url(#...) reference, and internal href is namespaced per chapter
   so duplicate anchors (e.g. id="rules") and duplicate SVG marker ids don't
   collide in the combined document.
-- style.css inlined; logomark.svg inlined as a data URI; the IDE code-wrap
-  logic from nav.js is reproduced; DRAFT badge included.
+- style.css inlined; logomark.svg inlined as a data URI; the real sidebar
+  (brand, search, TOC) is lifted from the built cover page, and nav.js plus
+  search-index.js are inlined so search works; DRAFT badge included.
 
 Run:  python3 scripts/build_artifact.py
 Then publish/update the Claude artifact from .preview/artifact.html.
@@ -103,17 +104,27 @@ for idx, item in enumerate(flat):
 
 # ---------- sidebar ----------
 logo_uri = "data:image/svg+xml;base64," + base64.b64encode(read("build/output/app-router-guide_html/assets/logomark.svg").encode()).decode()
-side = [f'<a class="brand" href="#cover" title="Back to the table of contents">'
-        f'<div style="display:flex;align-items:center;justify-content:center;gap:4px;">'
-        f'<img class="mark" src="{logo_uri}" alt="The App Router Guide"></div>'
-        f'<span><span class="brand-title">App Router Guide</span>'
-        f'<span class="brand-sub">Next.js 16 / React 19</span></span></a>']
-for g in groups:
-    if g["part"]:
-        side.append(f'<div class="part-label">{g["part"]}</div>')
-    for i in g["items"]:
-        side.append(f'<a class="toc-item" data-ch="ch{i["n"]}" href="#ch{i["n"]}"><span class="n">{i["n"]}</span>{i["title"]}</a>')
-sidebar = "\n".join(side)
+# Reuse the REAL server-rendered sidebar (Sidebar.astro, via the built cover
+# page) so the brand header, search box and TOC can't drift from the site.
+# Only the links are rewritten to hash routes.
+_nav_m = re.search(r'<nav class="sidebar" id="sidebar">.*?</nav>',
+                   read("build/output/app-router-guide_html/index.html"), re.S)
+assert _nav_m, "sidebar <nav> not found in built index.html"
+sidebar = _nav_m.group(0)
+sidebar = re.sub(r'(<a class="brand"[^>]*?)href="[^"]*"', r'\1href="#cover"', sidebar)
+sidebar = re.sub(r'src="[^"]*logomark\.svg"', f'src="{logo_uri}"', sidebar)
+sidebar = re.sub(
+    r'class="toc-item(?: current)?" href="(?:sections/)?(\d\d)-[a-z0-9-]+\.html"',
+    lambda m: f'class="toc-item" data-ch="ch{int(m.group(1))}" href="#ch{int(m.group(1))}"',
+    sidebar)
+assert sidebar.count('data-ch="ch') == len(flat), "sidebar TOC rewrite missed items"
+assert 'id="side-search-input"' in sidebar, "sidebar search box missing"
+
+# The build-time search index (build_search_index.py) and the site's runtime
+# script (code wrap, search, sidebar scroll), inlined verbatim; search hrefs
+# resolve to hash routes via window.ARG_RESOLVE_HREF.
+search_index_js = read("build/output/app-router-guide_html/assets/search-index.js").replace("</", "<\\/")
+nav_js = read("public/assets/nav.js").replace("</script", "<\\/script")
 
 # ---------- scripts: hash router + code wrap (mirrors assets/nav.js) ----------
 script = r"""
@@ -136,58 +147,21 @@ script = r"""
   show(location.hash);
 })();
 
-/* IDE-style code wrapping — mirrors assets/nav.js. */
-(function () {
-  var WRAP_OFFSET = 0;
-  document.querySelectorAll("pre.code").forEach(function (pre) {
-    var lines = [];
-    var line = document.createElement("div");
-    line.className = "code-line";
-    var breakLine = function () {
-      lines.push(line);
-      line = document.createElement("div");
-      line.className = "code-line";
-    };
-    var addSplit = function (text, makeNode) {
-      text.split("\n").forEach(function (part, i) {
-        if (i > 0) breakLine();
-        if (part) line.appendChild(makeNode(part));
-      });
-    };
-    var filename = null;
-    Array.prototype.slice.call(pre.childNodes).forEach(function (node) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        addSplit(node.textContent, function (t) { return document.createTextNode(t); });
-      } else if (node.classList && node.classList.contains("filename")) {
-        filename = node;
-      } else if (node.textContent.includes("\n") && node.children.length === 0) {
-        addSplit(node.textContent, function (t) {
-          var s = node.cloneNode(false);
-          s.textContent = t;
-          return s;
-        });
-      } else {
-        line.appendChild(node.cloneNode(true));
-      }
-    });
-    lines.push(line);
-    pre.textContent = "";
-    if (filename) pre.appendChild(filename);
-    lines.forEach(function (l) {
-      var text = l.textContent;
-      var lead = (text.match(/^ */) || [""])[0].length;
-      var body = text.slice(lead);
-      var hang = lead + WRAP_OFFSET;
-      if (body.indexOf("{/*") === 0) hang = lead + 4;
-      else if (body.indexOf("/*") === 0) hang = lead + 3;
-      else if (body.indexOf("//") === 0) hang = lead + 3;
-      var indent = text.trim() ? hang : 0;
-      l.style.paddingLeft = indent + "ch";
-      l.style.textIndent = -indent + "ch";
-      pre.appendChild(l);
-    });
-  });
-})();
+/* Search results link to page files; map them to hash routes. */
+window.ARG_RESOLVE_HREF = function (f, a) {
+  var m = (f || "").match(/^(\d\d)-/);
+  if (!m) return "#cover";
+  var ch = "ch" + parseInt(m[1], 10);
+  return "#" + ch + (a ? "-" + a : "");
+};
+/* Picking a result stays in this document, so reset the search view. */
+document.addEventListener("click", function (e) {
+  var hit = e.target.closest && e.target.closest(".sr-item");
+  var input = document.getElementById("side-search-input");
+  if (!hit || !input) return;
+  input.value = "";
+  input.dispatchEvent(new Event("input"));
+});
 """
 
 # All page CSS Astro compiles (the SCSS design system + the Tailwind theme
@@ -235,15 +209,19 @@ doc = f"""<!DOCTYPE html>
 <body>
 {'' if ARGS.final else '<div class="draft-badge">DRAFT</div>'}
 <div class="shell">
-  <nav class="sidebar" id="sidebar">
 {sidebar}
-  </nav>
   <main class="content">
 {chr(10).join(chapters_html)}
   </main>
 </div>
 <script>
+{search_index_js}
+</script>
+<script>
 {script}
+</script>
+<script>
+{nav_js}
 </script>
 </body>
 </html>
