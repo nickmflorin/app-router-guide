@@ -151,9 +151,9 @@ export const TOC = [
       },
       {
         n: '19',
-        title: 'Applied to Tracker',
-        file: '19-applied-to-tracker.html',
-        d: 'the audit: findings, and where each fix lives',
+        title: 'Anatomy of a Client-First App',
+        file: '19-anatomy-client-first-app.html',
+        d: 'the eight patterns, and where each fix lives',
       },
     ],
   },

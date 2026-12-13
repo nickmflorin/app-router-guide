@@ -20,8 +20,8 @@ lives in `build/README.md`.
 - `build/` contains a committed `README.md` for recipients and a gitignored `output/` with every
   distributable. Zipping `build/` is the intended way to send the guide out.
 - `supplementary/` holds the working documents: `working-notes.md` (the running content queue; note
-  its DO NOT AUTOMATICALLY ADDRESS sections), `audit.md`, and `references.md` (the external-sources
-  ledger that §21 renders).
+  its DO NOT AUTOMATICALLY ADDRESS sections), and `references.md` (the external-sources ledger that
+  §21 renders).
 - `PROJECT.md` is the project tracker and the canonical list of authoring conventions (naming,
   formatting rules, diagram style, snippet rules). Read it before writing content.
 

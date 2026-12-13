@@ -90,7 +90,7 @@ S = [  # (file, part-kicker, kicker-class, title, bullets, diagram-ref-or-None)
  ('13-signs-wrong', 'Part D: Applied', 'kd', 'Signs you&rsquo;re doing it wrong', [
    'The client component is the <strong>bottom of the ladder</strong>, reached only after the server can&rsquo;t',
    'Fetch-in-useEffect, spinners inside spinners, effects mirroring props into state: smells with names',
-   'The full checklist is &sect;18; the before/after from Tracker is &sect;19. <strong>Read the docs.</strong>'],
+   'The full checklist is &sect;18; the client-first anatomy is &sect;19. <strong>Read the docs.</strong>'],
    '18-signs-doing-it-wrong::diagram::1'),
 ]
 
@@ -153,8 +153,8 @@ agenda = '\n'.join(
     f'        <a class="ag" href="{f}.html"><span class="n">{i+1}</span><span class="t">{re.sub("<[^>]+>", "", t)}</span></a>'
     for i, (f, k, kc, t, b, r) in enumerate(S))
 cover_body = f"""    <main class="cover">
-      <img class="mark" src="assets/logomark.svg" alt="Craft Education" />
-      <div class="kicker kz">Craft Education &middot; Engineering</div>
+      <img class="mark" src="assets/logomark.svg" alt="The App Router Guide" />
+      <div class="kicker kz">Next.js 16 &middot; React 19</div>
       <h1>The App Router Guide</h1>
       <p class="sub">
         Server-first Next.js 16 / React 19: what we optimize for on every page, and the patterns

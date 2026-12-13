@@ -614,11 +614,11 @@ flowchart TB
   </Snippet>
 
   <p>
-    This is why the audit's blanket <code>export const dynamic = "force-dynamic"</code> plus
-    <code>no-store</code> everywhere (<a href='19-applied-to-tracker.html#finding-7'>§19</a>) is so
-    costly: it tells this extended <code>fetch</code> to skip the Data Cache on every call, throwing away
-    a layer the framework hands you for free. The habit to build is the inverse: cache by default with
-    a declared <code>revalidate</code> and
+    This is why a blanket <code>export const dynamic = "force-dynamic"</code> plus
+    <code>no-store</code> everywhere (<a href='19-anatomy-client-first-app.html#pattern-7'>§19</a>)
+    is so costly: it tells this extended <code>fetch</code> to skip the Data Cache on every call, throwing
+    away a layer the framework hands you for free. The habit to build is the inverse: cache by default
+    with a declared <code>revalidate</code> and
     <code>tags</code>, and reach for <code>no-store</code> only where the data is genuinely per-request.
     When you call through the database or an SDK instead of <code>fetch</code>, you don't get this
     automatically, which is exactly why <a href='#server'>§16.2</a>'s
@@ -804,9 +804,9 @@ flowchart TB
     <a href='09-server-resolvable-state.html#client-state'>§9.7</a>, applied to data: if the content
     is part of what the page <em>is</em>, the server should fetch it; if it is something the page <em
       >does</em
-    > in response to the user, a client hook is the right home. The failure mode the audit found is the
-    first kind masquerading as the second: a whole page's primary data loaded client-side as if it were
-    interaction-born, when it was the page all along.
+    > in response to the user, a client hook is the right home. The failure mode client-first apps fall
+    into is the first kind masquerading as the second: a whole page's primary data loaded client-side
+    as if it were interaction-born, when it was the page all along.
   </p>
 
   <h2 id='rules'>The rules</h2>

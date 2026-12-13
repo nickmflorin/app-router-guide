@@ -8,9 +8,9 @@ log; this file is the map.
 
 ## What this repo is
 
-**The App Router Guide** — an internal guide teaching server-first Next.js 16 / React 19 patterns
-(the app in the content is called "Tracker"). Built with **Astro 6** (static output) + **Tailwind
-4** (via `@tailwindcss/vite`) + SCSS.
+**The App Router Guide** — a guide teaching server-first Next.js 16 / React 19 patterns for a
+general engineering audience. Built with **Astro 6** (static output) + **Tailwind 4** (via
+`@tailwindcss/vite`) + SCSS.
 
 It ships as several **distributables** under `build/output/` (gitignored):
 
@@ -28,8 +28,10 @@ slide-deck authoring system (see below).
 
 ## Repo map
 
-- `src/pages/sections/NN-slug.astro` — the 21 chapters (the content).
-- `src/pages/index.astro` — the cover / TOC. `src/dev/deck.astro` — the deck view (dev-only route, injected by astro.config.mjs under `astro dev` only).
+- `src/pages/sections/NN-slug.astro` — the 21 chapters (the content). §19 is a generic client-first
+  anti-pattern case study; keep the guide free of employer/codebase-specific content.
+- `src/pages/index.astro` — the cover / TOC. `src/dev/deck.astro` — the deck view (dev-only route,
+  injected by astro.config.mjs under `astro dev` only).
 - `src/components/` — `Diagram.astro`, `Snippet.astro`, `Compare*.astro`, `Chip`, `Callout`,
   `GoDeeper`, `CodeCaption`, etc.
 - `src/layouts/GuidePage.astro` — the guide page shell (imports styles; dev-gates the annotation

@@ -336,7 +336,7 @@ flowchart LR
       <circle class='fill-dg-border' cx='42' cy='42' r='4'></circle>
       <circle class='fill-dg-border' cx='56' cy='42' r='4'></circle>
       <rect class='fill-dg-fill stroke-dg-line' x='72' y='34' width='190' height='16' rx='8'></rect>
-      <text class='fill-dg-gray' x='82' y='46' font-size='9.5'>app.craft.com/reports/hours</text>
+      <text class='fill-dg-gray' x='82' y='46' font-size='9.5'>app.example.com/reports/hours</text>
       <rect
         class='fill-dg-blue-soft stroke-dg-blue'
         x='24'
@@ -397,7 +397,7 @@ flowchart LR
       <circle class='fill-dg-border' cx='416' cy='42' r='4'></circle>
       <rect class='fill-dg-fill stroke-dg-line' x='432' y='34' width='190' height='16' rx='8'
       ></rect>
-      <text class='fill-dg-gray' x='442' y='46' font-size='9.5'>app.craft.com/reports/hours</text>
+      <text class='fill-dg-gray' x='442' y='46' font-size='9.5'>app.example.com/reports/hours</text>
       <rect
         class='fill-dg-blue-soft stroke-dg-blue'
         x='384'
@@ -530,11 +530,10 @@ flowchart LR
     Sometimes you genuinely need a heavy client component: a rich text editor, a charting library, a
     map, a spreadsheet grid whose interactivity you can't rebuild by hand. The rule there is not
     "never use it," it is
-    <strong>keep it out of the first-render bundle and give it a light fallback</strong>. In <code
-      >ojl-tracker</code
-    >, the data-heavy tables are loaded lazily for exactly this reason: the route paints its frame
-    immediately, and the heavy grid streams in behind a skeleton rather than blocking the whole page
-    on its download.
+    <strong>keep it out of the first-render bundle and give it a light fallback</strong>. In a
+    data-heavy dashboard, the large tables are loaded lazily for exactly this reason: the route
+    paints its frame immediately, and the heavy grid streams in behind a skeleton rather than
+    blocking the whole page on its download.
   </p>
   <p>
     The mechanics of the dynamic import (the <code>ssr: false</code> option, the top-level declaration
@@ -590,7 +589,7 @@ flowchart LR
   </p>
   <p>
     The shape that quietly fights this is the compound-component API most UI libraries document,
-    because it nests the trigger <em>inside</em> the floating component. Tracker's action menus follow
+    because it nests the trigger <em>inside</em> the floating component. A typical action menu follows
     it faithfully:
   </p>
 
@@ -604,7 +603,7 @@ flowchart LR
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} <span class="tok-kw">from</span> <span class="tok-str">"@tracker/ui"</span>;
+} <span class="tok-kw">from</span> <span class="tok-str">"@acme/ui"</span>;
 
 <span class="tok-kw">export function</span> <span class="tok-fn">OrgActionsMenu</span>({ org }: { org: Organization }) {
   <span class="tok-kw">return</span> (
@@ -631,8 +630,8 @@ flowchart LR
   <p>
     For a two-item text menu the freight is small (though it multiplies by every row of a table that
     renders one of these). The real damage is that the welded shape gets reused as the panel grows.
-    Tracker's email-change flow is a button that opens a sheet, and because the sheet nests inside
-    the trigger's file, that one button statically imports the form library, the schema-validation
+    Take an email-change flow: a button that opens a sheet. Because the sheet nests inside the
+    trigger's file, that one button statically imports the form library, the schema-validation
     library, its resolver, and the entire sheet component - none of which can do anything until a
     click that most visits never make. The fix is not to abandon the library's API; it is to cut the
     file at the same seam the user experiences:
@@ -643,7 +642,7 @@ flowchart LR
       class='code v-good'
       is:raw><span class="filename">OrgActionsMenu.tsx - the trigger owns the state; the panel is a deferred sibling</span><span class="tok-dir">"use client"</span>;
 <span class="tok-kw">import</span> dynamic <span class="tok-kw">from</span> <span class="tok-str">"next/dynamic"</span>;
-<span class="tok-kw">import</span> { Button, DropdownMenu, DropdownMenuTrigger } <span class="tok-kw">from</span> <span class="tok-str">"@tracker/ui"</span>;
+<span class="tok-kw">import</span> { Button, DropdownMenu, DropdownMenuTrigger } <span class="tok-kw">from</span> <span class="tok-str">"@acme/ui"</span>;
 
 <span class="tok-kw">const</span> OrgActionsMenuPanel = <span class="tok-fn">dynamic</span>(() =&gt;
   <span class="tok-kw">import</span>(<span class="tok-str">"./OrgActionsMenuPanel"</span>).<span class="tok-fn">then</span>((m) =&gt; m.OrgActionsMenuPanel)
@@ -671,7 +670,7 @@ flowchart LR
     <pre
       class='code v-good'
       is:raw><span class="filename">OrgActionsMenuPanel.tsx - everything the closed menu doesn't need</span><span class="tok-dir">"use client"</span>;
-<span class="tok-kw">import</span> { DropdownMenuContent, DropdownMenuItem } <span class="tok-kw">from</span> <span class="tok-str">"@tracker/ui"</span>;
+<span class="tok-kw">import</span> { DropdownMenuContent, DropdownMenuItem } <span class="tok-kw">from</span> <span class="tok-str">"@acme/ui"</span>;
 
 <span class="tok-kw">export function</span> <span class="tok-fn">OrgActionsMenuPanel</span>({ org }: { org: Organization }) {
   <span class="tok-kw">return</span> (

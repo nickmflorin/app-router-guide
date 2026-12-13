@@ -158,7 +158,7 @@ import Snippet from '../../components/Snippet.astro';
     requests serialize down the tree (render → mount → effect → fetch → children mount → <em
       >their</em
     > fetch…), and each layer of the DOM grows its own loading state while it waits on the layer above.
-    The visible result is the most recognizable symptom in the Tracker codebase: <strong
+    The visible result is the most recognizable symptom of a client-first codebase: <strong
       >spinners rendered inside spinners</strong
     >, loading UI at three depths of the same page, each replaced at a different moment as its
     request lands.
@@ -363,10 +363,10 @@ flowchart LR
       effect and ship it. The moment the bar becomes an application that looks and feels
       professional (loads in a predictable sequence, holds still, handles every error and loading
       state cleanly), the client-side version of that is not simpler. It is dramatically more
-      complex, and past a certain surface area it stops being achievable at all. Tracker is not a
-      demo with a handful of forgiving users; things shouldn't flash and shift around, and loading
-      should be something the user can predict and understand. That is the bar, and server-first is
-      the cheaper way to clear it.
+      complex, and past a certain surface area it stops being achievable at all. A production app is
+      not a demo with a handful of forgiving users; things shouldn't flash and shift around, and
+      loading should be something the user can predict and understand. That is the bar, and
+      server-first is the cheaper way to clear it.
     </p>
   </Callout>
 
@@ -574,8 +574,8 @@ flowchart LR
       target='_blank'
       rel='noopener'>server actions</a
     >, <a href='05-client-server-boundaries.html#server-actions'>§5.8</a>: a typed call instead of a
-    hand-built endpoint. Building JSON routes for your own pages' first-render data is the pattern
-    the audit flagged, <a href='19-applied-to-tracker.html'>§19</a>.)
+    hand-built endpoint. Building JSON routes for your own pages' first-render data is the first
+    pattern in the client-first anatomy, <a href='19-anatomy-client-first-app.html'>§19</a>.)
   </p>
   <p>
     And there is a name for where this is heading. The pattern emerging across the ecosystem is that <strong
@@ -715,7 +715,7 @@ flowchart LR
     paint
     <em>and</em> it becomes eligible to be rendered once and served to everyone. Maximizing the known
     isn't just making one request faster; it's making the page progressively cheaper to serve at all.
-    This is also the trap the audit found Tracker in: a client-rendered tree opts out of the entire caching
+    This is also the trap client-first apps fall into: a client-rendered tree opts out of the entire caching
     layer silently, page by page, with no error to tell you what you gave up.
   </p>
 

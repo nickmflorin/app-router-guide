@@ -8,46 +8,46 @@ import Compare from '../../components/Compare.astro';
 import CompareCol from '../../components/CompareCol.astro';
 ---
 
-<GuidePage title='Applied to Tracker - App Router Guide' root='..'>
+<GuidePage title='Anatomy of a Client-First App - App Router Guide' root='..'>
   <div class='kicker'>Chapter 19 · Part D: Applied</div>
-  <h1>Applied to Tracker</h1>
+  <h1>Anatomy of a Client-First App</h1>
   <p class='lede'>
-    Everything before this chapter was the model. This chapter is the mirror: a July 2026 audit of
-    all six Next.js UIs in the Tracker monorepo, what it found, and where in this guide each fix
-    lives.
+    Everything before this chapter was the model. This chapter is the mirror: the composite portrait
+    of an App Router codebase that is really a client-side SPA, the eight patterns that define it,
+    how to measure them in your own repo, and where in this guide each fix lives.
   </p>
 
-  <h2 id='why'>19.1 Why the codebase was audited</h2>
+  <h2 id='why'>19.1 Why look at the anti-pattern whole</h2>
   <p>
-    The audit exists to answer one question: how far the repo's actual usage of the App Router
-    diverges from the model React 19 and the App Router require in order to work well? Not the model
-    this guide prefers; the model the platform is built on. Deviating from it does not produce a
+    The question worth answering about any App Router codebase is how far its actual usage diverges
+    from the model React 19 and the App Router require in order to work well. Not the model this
+    guide prefers; the model the platform is built on. Deviating from it does not produce a
     different-but-valid architecture, it produces an application the framework cannot help: no
     streaming, no caching, no stability, with the costs compounding page by page (<a
       href='01-introduction.html#direction'>§1</a
-    >). Before asking the team to adopt server-first patterns, the audit had to produce a specific,
-    cited picture of where the codebase stands today, so that the guide's recommendations map to
-    real code rather than hypotheticals, and so the fixes can be prioritized by impact instead of by
-    vibes. Every finding below points at concrete files; every fix points back at the chapter that
-    covers the pattern.
+    >). The patterns below are drawn from real production codebases, and they almost never appear
+    alone. Seeing them together, as one recognizable shape, is what makes them diagnosable: once you
+    can name the shape, you can measure how much of it your repo has and prioritize the fixes by
+    impact instead of by vibes. Every pattern points back at the chapter that covers the correct
+    approach.
   </p>
 
   <Callout kind='voice' title="Read this in the spirit it's written">
     <p>
       This chapter is deliberately not bashful, and it is just as deliberately not a critique of
       anyone's work. Every pattern it documents was the industry-default way React was written for a
-      decade, and all of it "works" today: pages render, demos pass, sprints close. The reason to
-      write it down anyway is that these problems do not stay the same size. Every new page copies
-      the patterns of the page before it, and every hook built around a client-side fetch becomes a
-      dependency of the next feature. The gaps below will compound and get worse the longer they go
-      unaddressed, and the cost of fixing them is the cheapest it will ever be right now. The focus
-      is on the gaps because the gaps are the work.
+      decade, and all of it "works": pages render, demos pass, sprints close. The reason to write it
+      down anyway is that these problems do not stay the same size. Every new page copies the
+      patterns of the page before it, and every hook built around a client-side fetch becomes a
+      dependency of the next feature. The gaps compound the longer they go unaddressed, and the cost
+      of fixing them is the cheapest it will ever be right now. The focus is on the gaps because the
+      gaps are the work.
     </p>
   </Callout>
 
-  <h2 id='verdict'>19.2 The verdict</h2>
+  <h2 id='verdict'>19.2 The shape: an SPA wearing the App Router</h2>
   <p>
-    <strong>The apps use the App Router, but they run as client-side SPAs.</strong> The Next server is
+    <strong>The app uses the App Router, but it runs as a client-side SPA.</strong> The Next server is
     used almost exclusively to serve an empty shell and proxy API calls; nearly all data fetching, authorization,
     and loading-state management happens client-side, after hydration. In the vocabulary of <a
       href='02-goals.html'>§2</a
@@ -320,125 +320,99 @@ flowchart TB
 </pre>
 
     <Fragment slot='caption'>
-      The representative trace from the audit (<code
-        >ojl-ui/src/app/(participant)/my/home/page.tsx</code
-      >): a 5-line server shell hands off to a <code>"use client"</code> page whose children fetch through
-      the proxy after hydration. The same request, made by an async server component (<a
-        href='04-ssr.html'>§4</a
-      >), is one hop and arrives as HTML.
+      The representative trace: a 5-line server <code>page.tsx</code> hands off to a <code
+        >"use client"</code
+      > page whose children fetch through a proxy route after hydration. The same request, made by an
+      async server component (<a href='04-ssr.html'>§4</a>), is one hop and arrives as HTML.
     </Fragment>
   </Diagram>
 
   <p>
-    Importantly, none of this is imposed by the infrastructure. The proxy's cookie-to-Bearer logic
-    works identically inside a server component, and one app in the repo already reads the profile
-    API directly from an async server page with the same auth setup. The client-fetch architecture
-    is <strong>a choice, not a constraint</strong>, which is exactly why it is fixable.
+    Importantly, none of this is usually imposed by the infrastructure. Whatever the proxy does to
+    authenticate (turning a session cookie into a Bearer header, say) works identically inside a
+    server component, because the server component receives the same cookie. The client-fetch
+    architecture is <strong>a choice, not a constraint</strong>, which is exactly why it is fixable.
   </p>
 
-  <h2 id='numbers'>19.3 The numbers</h2>
+  <h2 id='numbers'>19.3 Measuring it in your own codebase</h2>
   <p>
-    Counted across the monorepo on 2026-07-08, all six apps, <a
-      href='https://nextjs.org/blog/next-16'
-      target='_blank'
-      rel='noopener'>Next.js 16</a
-    >. The
-    <code>"use client"</code> column reads "directive files / total source files".
+    The shape is easy to quantify, and quantifying it is the fastest way to turn a vague sense that
+    "the app feels slow" into a prioritized list. Most of these counts are a single search away. The
+    right-hand column is what the same count tends to look like in a codebase that follows the
+    model.
   </p>
   <table class='tbl'>
     <thead>
       <tr>
-        <th>App</th>
-        <th>Pages</th>
-        <th>Client pages</th>
-        <th>Async server pages</th>
-        <th>"use client" files</th>
-        <th>useEffect</th>
-        <th>loading.tsx</th>
-        <th>error.tsx</th>
-        <th>Suspense</th>
+        <th>Signal</th>
+        <th>How to count it</th>
+        <th>Client-first app</th>
+        <th>Server-first app</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>ojl-ui</strong></td>
-        <td>32</td>
-        <td>8</td>
-        <td>1*</td>
-        <td>454 / 760</td>
-        <td>141</td>
-        <td>8</td>
-        <td>8</td>
-        <td>5</td>
+        <td><strong>Client pages</strong></td>
+        <td><code>page.tsx</code> files that start with <code>"use client"</code></td>
+        <td>most of them</td>
+        <td>almost none</td>
       </tr>
       <tr>
-        <td><strong>craft-profile-ui</strong></td>
-        <td>11</td>
-        <td>9</td>
-        <td>0</td>
-        <td>55 / 74</td>
-        <td>49</td>
-        <td>0</td>
-        <td>0</td>
-        <td>6</td>
+        <td><strong>Async server pages</strong></td>
+        <td><code>export default async function</code> in <code>page.tsx</code></td>
+        <td>zero, or only ones that await <code>params</code></td>
+        <td>most pages that read data</td>
       </tr>
       <tr>
-        <td><strong>forms-ui</strong></td>
-        <td>8</td>
-        <td>5</td>
-        <td>1</td>
-        <td>19 / 29</td>
-        <td>12</td>
-        <td>0</td>
-        <td>0</td>
-        <td>0</td>
+        <td><strong>"use client" share</strong></td>
+        <td>directive files / total source files</td>
+        <td>above half</td>
+        <td>a minority, mostly leaves</td>
       </tr>
       <tr>
-        <td><strong>iam-ui</strong></td>
-        <td>7</td>
-        <td>6</td>
-        <td>0</td>
-        <td>9 / 14</td>
-        <td>6</td>
-        <td>0</td>
-        <td>0</td>
-        <td>4</td>
+        <td><strong>useEffect</strong></td>
+        <td>call sites, especially ones that call <code>fetch</code> or <code>set*</code></td>
+        <td>hundreds</td>
+        <td>a handful (subscriptions, DOM sync)</td>
       </tr>
       <tr>
-        <td><strong>portal-ui</strong></td>
-        <td>1</td>
-        <td>0</td>
-        <td>1</td>
-        <td>8 / 19</td>
-        <td>3</td>
-        <td>0</td>
-        <td>0</td>
-        <td>0</td>
+        <td><strong>Proxy route handlers</strong></td>
+        <td><code>route.ts</code> files that only forward to another API</td>
+        <td>one per upstream endpoint</td>
+        <td>webhooks and third-party callbacks only</td>
       </tr>
       <tr>
-        <td><strong>compliance-ui</strong></td>
-        <td>1</td>
-        <td>0</td>
-        <td>0</td>
-        <td>2 / 4</td>
-        <td>2</td>
-        <td>0</td>
-        <td>0</td>
-        <td>0</td>
+        <td><strong>loading / error files</strong></td>
+        <td><code>loading.tsx</code> and <code>error.tsx</code> per route segment</td>
+        <td>rare or absent</td>
+        <td>every segment that awaits data</td>
+      </tr>
+      <tr>
+        <td><strong>Suspense</strong></td>
+        <td><code>&lt;Suspense&gt;</code> boundaries, and what they wrap</td>
+        <td>only around <code>useSearchParams</code></td>
+        <td>around streamed server data</td>
+      </tr>
+      <tr>
+        <td><strong>Server actions / caching</strong></td>
+        <td
+          ><code>"use server"</code>, <code>"use cache"</code>, <code>cache()</code>, <code
+            >revalidate</code
+          ></td
+        >
+        <td>zero</td>
+        <td>present wherever data is read or mutated</td>
       </tr>
     </tbody>
   </table>
-  <p>
-    * The one async page in ojl-ui only awaits <code>params</code>, then hands off to an 862-line
-    client component.
-  </p>
 
   <Callout kind='warn' title='The zeroes are the headline'>
     <p>
-      Across the entire repo: <strong>zero server actions</strong> (<a
-        href='https://react.dev/reference/rsc/use-server'
-        target='_blank'
-        rel='noopener'><code>"use server"</code></a
+      The most telling numbers are the ones that come back empty: <strong
+        >zero server actions</strong
+      >
+      (<a href='https://react.dev/reference/rsc/use-server' target='_blank' rel='noopener'
+        ><code>"use server"</code></a
       >), <strong>zero caching primitives</strong> (<a
         href='https://nextjs.org/docs/app/getting-started/caching'
         target='_blank'
@@ -448,31 +422,30 @@ flowchart TB
         href='https://react.dev/reference/react/cache'
         target='_blank'
         rel='noopener'><code>React.cache()</code></a
-      >), and <strong>zero SWR</strong>. Every <code>&lt;Suspense&gt;</code> that exists is there to silence
-      the
+      >), and every <code>&lt;Suspense&gt;</code> present only to silence the
       <a
         href='https://nextjs.org/docs/app/api-reference/functions/use-search-params'
         target='_blank'
         rel='noopener'><code>useSearchParams</code></a
       > build error (<a href='05-client-server-boundaries.html#searchparams-boundary'>§5.6</a>), not
-      to stream. Roughly 60% of all source files carry <code>"use client"</code>. The server side of
-      this stack, Part A and Part B of this guide in their entirety, is essentially unused.
+      to stream. When those come back empty, the server side of the stack, Part A and Part B of this
+      guide in their entirety, is essentially unused.
     </p>
   </Callout>
 
-  <h2 id='findings'>19.4 The findings</h2>
+  <h2 id='findings'>19.4 The eight patterns</h2>
   <p>
-    Eight findings, each with representative evidence and a pointer to the chapter that covers the
-    correct pattern. File paths and counts are from the full audit; this is the condensed version.
+    Eight patterns, each with what it looks like in practice and a pointer to the chapter that
+    covers the correct approach. They are listed roughly in the order they cause each other.
   </p>
 
-  <h3 id='finding-1'>Finding 1: All data fetching is client-side, through a self-hosted proxy</h3>
+  <h3 id='pattern-1'>Pattern 1: All data fetching is client-side, through a self-hosted proxy</h3>
   <p>
-    ojl-ui has <strong>73 route handlers</strong> under <code>src/app/api/</code>, all pass-through
-    proxies that forward to the upstream API, converting the auth cookie to a Bearer header. Every
-    service call in the app points at <code>/api/proxy</code>, so every read travels browser to Next
-    server to upstream API: an extra network hop per request, and the server never uses any of that
-    data to render. craft-profile-ui is the same pattern hand-rolled: 13 hooks, each duplicating <code
+    The app has dozens of route handlers under <code>app/api/</code>, all pass-through proxies that
+    forward to an upstream API, typically converting an auth cookie to a Bearer header. Every
+    service call points at <code>/api/proxy</code>, so every read travels browser to Next server to
+    upstream API: an extra network hop per request, and the server never uses any of that data to
+    render. The hand-rolled variant is no better: a dozen hooks, each duplicating <code
       >useState</code
     > +
     <code>useEffect</code> + manual
@@ -486,18 +459,17 @@ flowchart TB
     >).
   </p>
 
-  <h3 id='finding-2'>
-    Finding 2: "use client" pulls whole subtrees across the boundary instead of leaves
+  <h3 id='pattern-2'>
+    Pattern 2: "use client" pulls whole subtrees across the boundary instead of leaves
   </h3>
   <p>
     The directive sits at page and layout level, usually just to call
     <code>useParams</code>/<code>useSearchParams</code>/<code>useRouter</code>: values a server page
     receives as props (<a href='09-server-resolvable-state.html#url-state'>§9.2</a>). The worst
-    cases are <strong>client layouts</strong> on the participant and onboarding segments, which force
-    everything below them client-side; one fetches
-    <code>/users/me</code> after hydration just to render a first name the server already has via the
-    auth cookie. Read-mostly views of 600 to 860 lines ship as client JS end to end, when only their filter
-    strips and buttons need interactivity.
+    cases are <strong>client layouts</strong>, which force everything below them client-side; a
+    typical one fetches <code>/users/me</code> after hydration just to render a first name the server
+    already has via the auth cookie. Read-mostly views of several hundred lines ship as client JS end
+    to end, when only their filter strips and buttons need interactivity.
   </p>
   <p>
     <strong>Where the fix lives:</strong> pages and layouts stay server, interactivity is isolated into
@@ -508,16 +480,16 @@ flowchart TB
     >).
   </p>
 
-  <h3 id='finding-3'>Finding 3: useEffect used for fetching, mutations, and prop-syncing</h3>
+  <h3 id='pattern-3'>Pattern 3: useEffect used for fetching, mutations, and prop-syncing</h3>
   <p>
-    The audit found fetch-in-effect with hand-rolled state
+    The usual suspects: fetch-in-effect with hand-rolled state
     <em>next to an installed React Query</em>; a hand-written React Query (a
-    <code>useState</code>+<code>useEffect</code> fetch with a module-level in-flight-promise dedup workaround);
-    a <strong>mutation fired from an effect</strong> (verify-email POST, with a
+    <code>useState</code>+<code>useEffect</code> fetch with a module-level in-flight-promise dedupe workaround);
+    a <strong>mutation fired from an effect</strong> (a verify-email POST, say, with a
     <code>useRef</code> guard against StrictMode double-invoke, for a token that should be verified server-side
-    and rendered as plain HTML); and prop-to-state sync effects across sibling dialogs, one carrying an
-    eslint-disable to permit it. The reset-key pattern appears in exactly one file: the team knows the
-    right tool and applies it inconsistently.
+    and rendered as plain HTML); and prop-to-state sync effects across sibling dialogs, often carrying
+    an eslint-disable to permit them. The reset-key pattern tends to appear in exactly one file: the team
+    knows the right tool and applies it inconsistently.
   </p>
   <p>
     <strong>Where the fix lives:</strong> initial data moves to server components (<a
@@ -533,11 +505,11 @@ flowchart TB
     is the canon for everything else.
   </p>
 
-  <h3 id='finding-4'>Finding 4: Authorization decided in the browser</h3>
+  <h3 id='pattern-4'>Pattern 4: Authorization decided in the browser</h3>
   <p>
     An admin subtree is gated by a client component that fetches
     <code>/users/me/status</code> in an effect and toggles state, showing a spinner while deciding, per
-    mount, with a round trip. ojl-ui has no <code>middleware.ts</code>; auth lives in the proxy
+    mount, with a round trip. There is no <code>middleware.ts</code>; auth lives in the proxy
     handlers, so unauthenticated users get a full page render before any 401. Authorization is
     server-resolvable state in the purest sense: the request carries the cookie, so the server can
     decide before anything renders.
@@ -546,13 +518,12 @@ flowchart TB
     <strong>Where the fix lives:</strong> server layout checks with
     <code>redirect()</code>/<code>notFound()</code> plus middleware for coarse auth (<a
       href='09-server-resolvable-state.html#cookies'>§9.6</a
-    >); one layout in the repo already does the cookie-presence version of this correctly.
+    >).
   </p>
 
-  <h3 id='finding-5'>Finding 5: No streaming, no route-level loading or error boundaries</h3>
+  <h3 id='pattern-5'>Pattern 5: No streaming, no route-level loading or error boundaries</h3>
   <p>
-    24 of 32 ojl-ui routes, including all 15 participant and reviewer pages (the highest-traffic
-    surfaces), have <strong
+    Most routes, often including the highest-traffic surfaces, have <strong
       >no <a
         href='https://nextjs.org/docs/app/api-reference/file-conventions/loading'
         target='_blank'
@@ -562,10 +533,10 @@ flowchart TB
         target='_blank'
         rel='noopener'>error.tsx</a
       ></strong
-    >. The other four apps have zero, total. Every loading state is a hand-rolled
+    >. Every loading state is a hand-rolled
     <code>isLoading</code> conditional; every error path falls through to
     <code>global-error.tsx</code> or a blank crash. No <code>&lt;Suspense&gt;</code> streams server data
-    anywhere; one page even renders <code>&lt;Suspense&gt;</code> with no fallback.
+    anywhere, and the odd one that exists may render with no fallback at all.
   </p>
   <p>
     <strong>Where the fix lives:</strong> containers reserve the space (<a
@@ -574,14 +545,15 @@ flowchart TB
     state (<a href='11-suspense-streaming.html'>§11</a>).
   </p>
 
-  <h3 id='finding-6'>Finding 6: Structural waterfalls</h3>
+  <h3 id='pattern-6'>Pattern 6: Structural waterfalls</h3>
   <p>
     Dependency chains are serialized on the client: fetch the profile, read an organization id out
-    of it, then enable the dashboard query. There are
-    <strong>53 <code>enabled:</code>-gated dependent queries</strong> in ojl-ui, each one a client round-trip
-    that a server component would resolve in a single pass with
-    <code>Promise.all</code>. A <code>consistencyToken</code> search-param workaround exists to get read-your-writes
-    after create: a problem <a
+    of it, then enable the dashboard query. Count the <strong
+      ><code>enabled:</code>-gated dependent queries</strong
+    > in a client-first app and the number is routinely in the dozens, each one a client round trip that
+    a server component would resolve in a single pass with
+    <code>Promise.all</code>. Workarounds accumulate around them, such as a
+    <code>consistencyToken</code> search param to get read-your-writes after a create: a problem <a
       href='https://nextjs.org/docs/app/api-reference/functions/revalidatePath'
       target='_blank'
       rel='noopener'><code>revalidatePath</code></a
@@ -595,13 +567,13 @@ flowchart TB
     >).
   </p>
 
-  <h3 id='finding-7'>Finding 7: Caching opted out globally, then never replaced</h3>
+  <h3 id='pattern-7'>Pattern 7: Caching opted out globally, then never replaced</h3>
   <p>
-    Two apps set <code>export const dynamic = "force-dynamic"</code> on the
-    <strong>root layout</strong> (to read boot-time env), and every fetch is
-    <code>no-store</code>. That opts the apps out of static rendering, partial prerendering, and the
-    data cache, while the server also fetches nothing. The only cache anywhere is React Query's
-    in-memory 60-second <code>staleTime</code>, which evaporates on every full page load.
+    The root layout sets <code>export const dynamic = "force-dynamic"</code> (often just to read boot-time
+    env), and every fetch is <code>no-store</code>. That opts the app out of static rendering,
+    partial prerendering, and the data cache, while the server also fetches nothing. The only cache
+    anywhere is a client library's in-memory <code>staleTime</code>, which evaporates on every full
+    page load.
   </p>
   <p>
     <strong>Where the fix lives:</strong> scope <code>force-dynamic</code> to what needs it and restore
@@ -609,7 +581,7 @@ flowchart TB
     <code>"use cache"</code> across requests (<a href='16-dedupe-caching.html'>§16</a>).
   </p>
 
-  <h3 id='finding-8'>Finding 8: App Router features missing entirely</h3>
+  <h3 id='pattern-8'>Pattern 8: App Router features missing entirely</h3>
   <p>
     No <a
       href='https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes'
@@ -623,7 +595,7 @@ flowchart TB
     URL-addressable (<a href='09-server-resolvable-state.html#tabs'>§9.3</a>). No server actions
     despite dozens of form mutations. No
     <code>not-found.tsx</code> outside the roots. These are not exotic extras; they are the primitives
-    Part B and <a href='20-new-primitives.html'>§20</a> are about, and their absence is why the apps re-implement
+    Part B and <a href='20-new-primitives.html'>§20</a> are about, and their absence is why the app re-implements
     what the framework provides.
   </p>
   <p>
@@ -652,8 +624,7 @@ flowchart TB
         <td>1</td>
         <td>
           <strong>Convert page-level reads to async server components</strong>, starting with the
-          program/participant detail pages, the dashboard, and the people and organizations pages.
-          Fetch upstream APIs directly with the cookie,
+          highest-traffic detail pages and dashboards. Fetch upstream APIs directly with the cookie,
           <code>Promise.all</code> for parallel loads.
         </td>
         <td><a href='04-ssr.html'>§4</a>, <a href='14-blocking-requests.html'>§14</a></td>
@@ -662,8 +633,8 @@ flowchart TB
         <td>2</td>
         <td>
           <strong>Push "use client" to the leaves.</strong> Pages and layouts server by default; params
-          and searchParams via props, not hooks. De-clientify the participant and onboarding layouts first:
-          they drag everything below them to the client.
+          and searchParams via props, not hooks. De-clientify client layouts first: they drag everything
+          below them to the client.
         </td>
         <td>
           <a href='05-client-server-boundaries.html'>§5</a>,
@@ -716,10 +687,10 @@ flowchart TB
     </tbody>
   </table>
   <p>
-    One more time, because it is the audit's most useful fact: the repo already contains an async
-    server page reading the upstream API directly with the exact same auth setup as every other app.
-    Nothing on this list requires new infrastructure. It requires the mental-model shift this guide
-    exists to make, applied one page at a time, starting with the pages users feel the most.
+    The most useful fact about this list: nothing on it requires new infrastructure. The same
+    cookie, the same upstream API, and the same auth setup work from a server component. It requires
+    the mental-model shift this guide exists to make, applied one page at a time, starting with the
+    pages users feel the most.
   </p>
 
   <GoDeeper>

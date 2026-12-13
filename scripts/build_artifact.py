@@ -105,9 +105,9 @@ for idx, item in enumerate(flat):
 logo_uri = "data:image/svg+xml;base64," + base64.b64encode(read("build/output/app-router-guide_html/assets/logomark.svg").encode()).decode()
 side = [f'<a class="brand" href="#cover" title="Back to the table of contents">'
         f'<div style="display:flex;align-items:center;justify-content:center;gap:4px;">'
-        f'<img class="mark" src="{logo_uri}" alt="Craft Education"></div>'
+        f'<img class="mark" src="{logo_uri}" alt="The App Router Guide"></div>'
         f'<span><span class="brand-title">App Router Guide</span>'
-        f'<span class="brand-sub">Craft Education &middot; Next.js 16 / React 19</span></span></a>']
+        f'<span class="brand-sub">Next.js 16 / React 19</span></span></a>']
 for g in groups:
     if g["part"]:
         side.append(f'<div class="part-label">{g["part"]}</div>')
@@ -224,7 +224,7 @@ doc = f"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The App Router Guide — Craft Education{'' if ARGS.final else ' (DRAFT)'}</title>
+<title>The App Router Guide{'' if ARGS.final else ' (DRAFT)'}</title>
 <link rel="icon" href="{logo_uri}">
 <style>
 {astro_css}

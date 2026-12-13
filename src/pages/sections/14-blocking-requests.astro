@@ -526,7 +526,7 @@ flowchart LR
       <circle class='fill-dg-border' cx='318' cy='16' r='4'></circle>
       <circle class='fill-dg-border' cx='332' cy='16' r='4'></circle>
       <rect class='fill-dg-fill stroke-dg-line' x='346' y='8' width='200' height='16' rx='8'></rect>
-      <text class='fill-dg-gray' x='356' y='20' font-size='9'>app.craft…/programs/42</text>
+      <text class='fill-dg-gray' x='356' y='20' font-size='9'>app.example.com/programs/42</text>
       <rect class='fill-dg-blue-soft stroke-dg-blue' x='302' y='34' width='388' height='36' rx='5'
       ></rect>
       <circle class='fill-dg-white stroke-dg-blue' cx='318' cy='52' r='8'></circle>
@@ -1346,9 +1346,12 @@ flowchart LR
     <strong>dependent query chains</strong> (<code>useQuery</code>/<code>useSWR</code> hooks gated on
     each other's results - profile → organization id → dashboard data, each hop serialized after hydration),
     and <strong>fetch-after-mount cascades</strong>, where a component fetches, renders children,
-    and the children then begin <em>their</em> fetches. The audit found 53 <code>enabled:</code
-    >-gated dependent queries in one app - 53 serialized round trips that a server component tree
-    would have resolved in one pass.
+    and the children then begin <em>their</em> fetches. It is common to find dozens of <code
+      >enabled:</code
+    >-gated dependent queries in one app (<a href='19-anatomy-client-first-app.html#pattern-6'
+      >§19</a
+    >): dozens of serialized round trips that a server component tree would have resolved in one
+    pass.
     <Chip k='react' />
     <Chip k='critical' />
   </p>
