@@ -30,6 +30,7 @@ navigations
 negotiables
 neighbours
 nextjs
+nohup
 noopener
 nums
 rauch

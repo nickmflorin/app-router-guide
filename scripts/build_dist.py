@@ -132,6 +132,11 @@ def main():
         print(f"  skipped: {sk}")
     if not built and not skipped:
         print("  nothing to do")
+    if "html" in formats and "file" in packagings:
+        # Remind (never publish) when the Claude artifact lags the sources;
+        # publishing goes through the publish-artifact skill.
+        subprocess.run([sys.executable, "scripts/artifact_sync.py", "status", "--hook"],
+                       cwd=ROOT, check=False)
 
 
 if __name__ == "__main__":

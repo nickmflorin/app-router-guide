@@ -29,7 +29,8 @@ slide-deck authoring system (see below).
 ## Repo map
 
 - `src/pages/sections/NN-slug.astro` — the 21 chapters (the content).
-- `src/pages/index.astro` — the cover / TOC. `src/dev/deck.astro` — the deck view (dev-only route, injected by astro.config.mjs under `astro dev` only).
+- `src/pages/index.astro` — the cover / TOC. `src/dev/deck.astro` — the deck view (dev-only route,
+  injected by astro.config.mjs under `astro dev` only).
 - `src/components/` — `Diagram.astro`, `Snippet.astro`, `Compare*.astro`, `Chip`, `Callout`,
   `GoDeeper`, `CodeCaption`, etc.
 - `src/layouts/GuidePage.astro` — the guide page shell (imports styles; dev-gates the annotation
@@ -148,6 +149,17 @@ the branch name and the scope before creating one. Do not assume parallelism.
   easy to merge.
 
 When in doubt about whether a task needs its own worktree, ask.
+
+---
+
+## Publishing to a Claude artifact
+
+The single-file build is published to ONE Claude artifact that is updated in place; its slug and
+last-publish record live in `publish/artifact.json` (committed). `scripts/artifact_sync.py` stages,
+guards (blocklist) and records; the `publish-artifact` skill (`.claude/skills/`) has a Claude
+session with the artifacts connector do the publish. `npm run dist`, the SessionStart hook and the
+opt-in `post-commit` hook (`npm run hooks:install`) only remind, or with `ARTIFACT_AUTOPUBLISH=1`
+start a headless `claude -p` run. See `publish/README.md`.
 
 ---
 
