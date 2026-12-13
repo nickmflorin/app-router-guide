@@ -6,6 +6,8 @@ import GoDeeper from '../../components/GoDeeper.astro';
 import Diagram from '../../components/Diagram.astro';
 import Compare from '../../components/Compare.astro';
 import CompareCol from '../../components/CompareCol.astro';
+import Snippet from '../../components/Snippet.astro';
+import CodeCaption from '../../components/CodeCaption.astro';
 ---
 
 <GuidePage title='Anatomy of a Client-First App - App Router Guide' root='..'>
@@ -439,7 +441,10 @@ flowchart TB
     covers the correct approach. They are listed roughly in the order they cause each other.
   </p>
 
-  <h3 id='pattern-1'>Pattern 1: All data fetching is client-side, through a self-hosted proxy</h3>
+  <h3 id='pattern-1'>
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 1: All data fetching is client-side, through
+    a self-hosted proxy
+  </h3>
   <p>
     The app has dozens of route handlers under <code>app/api/</code>, all pass-through proxies that
     forward to an upstream API, typically converting an auth cookie to a Bearer header. Every
@@ -452,6 +457,40 @@ flowchart TB
     <code>isLoading</code>/<code>error</code>/<code>refetch</code>, with no dedupe layer, so
     remounting any page refetches everything.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">app/api/proxy/[...path]/route.ts + a client hook</span><span class="tok-com">/* The route handler only forwards. The server
+   never renders with what passes through it. */</span>
+<span class="tok-kw">export</span> <span class="tok-kw">async</span> <span class="tok-kw">function</span> <span class="tok-fn">GET</span>(req, { params }) {
+  <span class="tok-kw">const</span> token = (<span class="tok-kw">await</span> <span class="tok-fn">cookies</span>()).<span class="tok-fn">get</span>(<span class="tok-str">"session"</span>)?.value;
+  <span class="tok-kw">return</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API_URL}/${params.path.join("/")}`</span>, {
+    headers: { Authorization: <span class="tok-str">`Bearer ${token}`</span> },
+    cache: <span class="tok-str">"no-store"</span>,
+  });
+}
+
+<span class="tok-dir">"use client";</span>
+<span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">usePrograms</span>() {
+  <span class="tok-kw">const</span> [data, setData] = <span class="tok-fn">useState</span>(null);
+  <span class="tok-kw">const</span> [isLoading, setIsLoading] = <span class="tok-fn">useState</span>(true);
+  <span class="tok-kw">const</span> [error, setError] = <span class="tok-fn">useState</span>(null);
+
+  <span class="tok-com">// browser → Next server → upstream API, after hydration</span>
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-fn">fetch</span>(<span class="tok-str">"/api/proxy/programs"</span>)
+      .<span class="tok-fn">then</span>((res) =&gt; res.<span class="tok-fn">json</span>())
+      .<span class="tok-fn">then</span>(setData)
+      .<span class="tok-fn">catch</span>(setError)
+      .<span class="tok-fn">finally</span>(() =&gt; <span class="tok-fn">setIsLoading</span>(false));
+  }, []);
+
+  <span class="tok-kw">return</span> { data, isLoading, error };
+}</pre>
+    <CodeCaption
+      >One extra hop per read, and the same three pieces of state re-declared in every hook.</CodeCaption
+    >
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> page-level reads become async server components calling the
     upstream API directly (<a href='04-ssr.html'>§4</a>), backed by a
@@ -460,7 +499,8 @@ flowchart TB
   </p>
 
   <h3 id='pattern-2'>
-    Pattern 2: "use client" pulls whole subtrees across the boundary instead of leaves
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 2: "use client" pulls whole subtrees across
+    the boundary instead of leaves
   </h3>
   <p>
     The directive sits at page and layout level, usually just to call
@@ -471,6 +511,35 @@ flowchart TB
     already has via the auth cookie. Read-mostly views of several hundred lines ship as client JS end
     to end, when only their filter strips and buttons need interactivity.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">app/(app)/layout.tsx</span><span class="tok-dir">"use client";</span>
+
+<span class="tok-com">/* A client layout: every page below it now
+   ships as client JS, whatever it contains. */</span>
+<span class="tok-kw">export</span> <span class="tok-kw">default</span> <span class="tok-kw">function</span> <span class="tok-fn">AppLayout</span>({ children }) {
+  <span class="tok-kw">const</span> params = <span class="tok-fn">useParams</span>();
+  <span class="tok-kw">const</span> [user, setUser] = <span class="tok-fn">useState</span>(null);
+
+  <span class="tok-com">// fetched after hydration, for a first name the</span>
+  <span class="tok-com">// server could read from the session cookie</span>
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-fn">fetch</span>(<span class="tok-str">"/api/proxy/users/me"</span>)
+      .<span class="tok-fn">then</span>((res) =&gt; res.<span class="tok-fn">json</span>())
+      .<span class="tok-fn">then</span>(setUser);
+  }, []);
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Shell</span> <span class="tok-prop">orgId</span>={params.orgId} <span class="tok-prop">userName</span>={user?.firstName}&gt;
+      {children}
+    &lt;/<span class="tok-fn">Shell</span>&gt;
+  );
+}</pre>
+    <CodeCaption
+      >The directive is here for one hook and one fetch; the cost is the whole subtree.</CodeCaption
+    >
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> pages and layouts stay server, interactivity is isolated into
     leaf client components (<a href='05-client-server-boundaries.html'>§5</a>), and treating every <code
@@ -480,7 +549,10 @@ flowchart TB
     >).
   </p>
 
-  <h3 id='pattern-3'>Pattern 3: useEffect used for fetching, mutations, and prop-syncing</h3>
+  <h3 id='pattern-3'>
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 3: useEffect used for fetching, mutations,
+    and prop-syncing
+  </h3>
   <p>
     The usual suspects: fetch-in-effect with hand-rolled state
     <em>next to an installed React Query</em>; a hand-written React Query (a
@@ -491,6 +563,38 @@ flowchart TB
     an eslint-disable to permit them. The reset-key pattern tends to appear in exactly one file: the team
     knows the right tool and applies it inconsistently.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">verify-email/page.tsx + edit-dialog.tsx</span><span class="tok-dir">"use client";</span>
+<span class="tok-kw">export</span> <span class="tok-kw">default</span> <span class="tok-kw">function</span> <span class="tok-fn">VerifyEmailPage</span>() {
+  <span class="tok-kw">const</span> token = <span class="tok-fn">useSearchParams</span>().<span class="tok-fn">get</span>(<span class="tok-str">"token"</span>);
+  <span class="tok-kw">const</span> hasFired = <span class="tok-fn">useRef</span>(false);
+
+  <span class="tok-com">// a mutation fired from an effect, with a ref</span>
+  <span class="tok-com">// guard against the StrictMode double-invoke</span>
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-kw">if</span> (hasFired.current) <span class="tok-kw">return</span>;
+    hasFired.current = true;
+    <span class="tok-fn">fetch</span>(<span class="tok-str">"/api/proxy/verify-email"</span>, {
+      method: <span class="tok-str">"POST"</span>,
+      body: JSON.<span class="tok-fn">stringify</span>({ token }),
+    });
+  }, [token]);
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">Spinner</span> /&gt;;
+}
+
+<span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">EditDialog</span>({ program }) {
+  <span class="tok-kw">const</span> [name, setName] = <span class="tok-fn">useState</span>(program.name);
+
+  <span class="tok-com">// prop-to-state sync: the dialog shows stale</span>
+  <span class="tok-com">// state for a render, then corrects itself</span>
+  <span class="tok-com">// eslint-disable-next-line react-hooks/exhaustive-deps</span>
+  <span class="tok-fn">useEffect</span>(() =&gt; <span class="tok-fn">setName</span>(program.name), [program.id]);
+}</pre>
+    <CodeCaption>Two different jobs, neither of which is what an effect is for.</CodeCaption>
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> initial data moves to server components (<a
       href='04-ssr.html'>§4</a
@@ -505,7 +609,9 @@ flowchart TB
     is the canon for everything else.
   </p>
 
-  <h3 id='pattern-4'>Pattern 4: Authorization decided in the browser</h3>
+  <h3 id='pattern-4'>
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 4: Authorization decided in the browser
+  </h3>
   <p>
     An admin subtree is gated by a client component that fetches
     <code>/users/me/status</code> in an effect and toggles state, showing a spinner while deciding, per
@@ -514,6 +620,35 @@ flowchart TB
     server-resolvable state in the purest sense: the request carries the cookie, so the server can
     decide before anything renders.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">components/admin-gate.tsx</span><span class="tok-dir">"use client";</span>
+
+<span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">AdminGate</span>({ children }) {
+  <span class="tok-kw">const</span> [isAllowed, setIsAllowed] = <span class="tok-fn">useState</span>(null);
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+
+  <span class="tok-com">// The page has already rendered and shipped.</span>
+  <span class="tok-com">// Only now does the browser ask whether this</span>
+  <span class="tok-com">// user was allowed to see it.</span>
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-fn">fetch</span>(<span class="tok-str">"/api/proxy/users/me/status"</span>)
+      .<span class="tok-fn">then</span>((res) =&gt; res.<span class="tok-fn">json</span>())
+      .<span class="tok-fn">then</span>((status) =&gt; {
+        <span class="tok-kw">if</span> (!status.isAdmin) router.<span class="tok-fn">replace</span>(<span class="tok-str">"/"</span>);
+        <span class="tok-fn">setIsAllowed</span>(status.isAdmin);
+      });
+  }, [router]);
+
+  <span class="tok-kw">if</span> (isAllowed === null) <span class="tok-kw">return</span> &lt;<span class="tok-fn">Spinner</span> /&gt;;
+  <span class="tok-kw">return</span> isAllowed ? children : null;
+}</pre>
+    <CodeCaption
+      >A spinner and a round trip on every mount, to answer a question the request cookie already
+      answers.</CodeCaption
+    >
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> server layout checks with
     <code>redirect()</code>/<code>notFound()</code> plus middleware for coarse auth (<a
@@ -521,7 +656,10 @@ flowchart TB
     >).
   </p>
 
-  <h3 id='pattern-5'>Pattern 5: No streaming, no route-level loading or error boundaries</h3>
+  <h3 id='pattern-5'>
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 5: No streaming, no route-level loading
+    or error boundaries
+  </h3>
   <p>
     Most routes, often including the highest-traffic surfaces, have <strong
       >no <a
@@ -538,6 +676,26 @@ flowchart TB
     <code>global-error.tsx</code> or a blank crash. No <code>&lt;Suspense&gt;</code> streams server data
     anywhere, and the odd one that exists may render with no fallback at all.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">app/programs/page.tsx (no loading.tsx, no error.tsx beside it)</span><span class="tok-dir">"use client";</span>
+
+<span class="tok-kw">export</span> <span class="tok-kw">default</span> <span class="tok-kw">function</span> <span class="tok-fn">ProgramsPage</span>() {
+  <span class="tok-kw">const</span> { data, isLoading, error } = <span class="tok-fn">usePrograms</span>();
+
+  <span class="tok-com">/* Hand-rolled loading and error states, written
+     again on every page. Nothing streams, and
+     anything thrown lands in global-error.tsx. */</span>
+  <span class="tok-kw">if</span> (isLoading) <span class="tok-kw">return</span> &lt;<span class="tok-fn">Spinner</span> /&gt;;
+  <span class="tok-kw">if</span> (error) <span class="tok-kw">return</span> &lt;p&gt;Something went wrong.&lt;/p&gt;;
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">ProgramTable</span> <span class="tok-prop">programs</span>={data} /&gt;;
+}</pre>
+    <CodeCaption
+      >The framework has a file for each of these branches; the page re-implements both.</CodeCaption
+    >
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> containers reserve the space (<a
       href='10-containers-content-shifting.html'>§10</a
@@ -545,7 +703,9 @@ flowchart TB
     state (<a href='11-suspense-streaming.html'>§11</a>).
   </p>
 
-  <h3 id='pattern-6'>Pattern 6: Structural waterfalls</h3>
+  <h3 id='pattern-6'>
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 6: Structural waterfalls
+  </h3>
   <p>
     Dependency chains are serialized on the client: fetch the profile, read an organization id out
     of it, then enable the dashboard query. Count the <strong
@@ -559,6 +719,36 @@ flowchart TB
       rel='noopener'><code>revalidatePath</code></a
     > plus server actions solve natively.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">dashboard/page.tsx</span><span class="tok-dir">"use client";</span>
+
+<span class="tok-kw">export</span> <span class="tok-kw">default</span> <span class="tok-kw">function</span> <span class="tok-fn">DashboardPage</span>() {
+  <span class="tok-com">/* Three round trips, each one waiting for the
+     one before it to land in the browser. */</span>
+  <span class="tok-kw">const</span> { data: profile } = <span class="tok-fn">useQuery</span>({
+    queryKey: [<span class="tok-str">"profile"</span>],
+    queryFn: getProfile,
+  });
+
+  <span class="tok-kw">const</span> orgId = profile?.organizationId;
+  <span class="tok-kw">const</span> { data: org } = <span class="tok-fn">useQuery</span>({
+    queryKey: [<span class="tok-str">"org"</span>, orgId],
+    queryFn: () =&gt; <span class="tok-fn">getOrganization</span>(orgId),
+    enabled: !!orgId,
+  });
+
+  <span class="tok-kw">const</span> { data: stats } = <span class="tok-fn">useQuery</span>({
+    queryKey: [<span class="tok-str">"stats"</span>, org?.planId],
+    queryFn: () =&gt; <span class="tok-fn">getStats</span>(org.planId),
+    enabled: !!org,
+  });
+}</pre>
+    <CodeCaption
+      >Every enabled: is a dependency resolved over the network instead of on the server.</CodeCaption
+    >
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> parallel fetching and minimized fetch dependencies (<a
       href='14-blocking-requests.html#parallel'>§14.2</a
@@ -567,7 +757,10 @@ flowchart TB
     >).
   </p>
 
-  <h3 id='pattern-7'>Pattern 7: Caching opted out globally, then never replaced</h3>
+  <h3 id='pattern-7'>
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 7: Caching opted out globally, then never
+    replaced
+  </h3>
   <p>
     The root layout sets <code>export const dynamic = "force-dynamic"</code> (often just to read boot-time
     env), and every fetch is <code>no-store</code>. That opts the app out of static rendering,
@@ -575,13 +768,36 @@ flowchart TB
     anywhere is a client library's in-memory <code>staleTime</code>, which evaporates on every full
     page load.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">app/layout.tsx + lib/api.ts</span><span class="tok-com">// app/layout.tsx: one line, and no route in the</span>
+<span class="tok-com">// app can be static or partially prerendered</span>
+<span class="tok-kw">export</span> <span class="tok-kw">const</span> dynamic = <span class="tok-str">"force-dynamic"</span>;
+
+<span class="tok-com">// lib/api.ts: every request skips the data cache</span>
+<span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">api</span>(path) {
+  <span class="tok-kw">return</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API_URL}${path}`</span>, { cache: <span class="tok-str">"no-store"</span> });
+}
+
+<span class="tok-com">// the only cache left lives in browser memory and</span>
+<span class="tok-com">// is gone on the next full page load</span>
+<span class="tok-kw">const</span> queryClient = <span class="tok-kw">new</span> <span class="tok-fn">QueryClient</span>({
+  defaultOptions: { queries: { staleTime: 60_000 } },
+});</pre>
+    <CodeCaption
+      >Every server-side cache layer switched off, with nothing put in its place.</CodeCaption
+    >
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> scope <code>force-dynamic</code> to what needs it and restore
     the layers deliberately: <code>cache()</code> per request,
     <code>"use cache"</code> across requests (<a href='16-dedupe-caching.html'>§16</a>).
   </p>
 
-  <h3 id='pattern-8'>Pattern 8: App Router features missing entirely</h3>
+  <h3 id='pattern-8'>
+    <span class='pattern-x' aria-hidden='true'>✕</span> Pattern 8: App Router features missing entirely
+  </h3>
   <p>
     No <a
       href='https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes'
@@ -598,6 +814,38 @@ flowchart TB
     Part B and <a href='20-new-primitives.html'>§20</a> are about, and their absence is why the app re-implements
     what the framework provides.
   </p>
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">programs/program-list.tsx</span><span class="tok-dir">"use client";</span>
+
+<span class="tok-kw">export</span> <span class="tok-kw">function</span> <span class="tok-fn">ProgramList</span>({ programs }) {
+  <span class="tok-com">/* The drawer is client state: no URL, so no
+     deep link, no back button, gone on refresh. */</span>
+  <span class="tok-kw">const</span> [openId, setOpenId] = <span class="tok-fn">useState</span>(null);
+
+  <span class="tok-com">// a form mutation by hand, where a server</span>
+  <span class="tok-com">// action would do</span>
+  <span class="tok-kw">async</span> <span class="tok-kw">function</span> <span class="tok-fn">handleSubmit</span>(event) {
+    event.<span class="tok-fn">preventDefault</span>();
+    <span class="tok-kw">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">"/api/proxy/programs"</span>, {
+      method: <span class="tok-str">"POST"</span>,
+      body: JSON.<span class="tok-fn">stringify</span>(<span class="tok-fn">readForm</span>(event.target)),
+    });
+    router.<span class="tok-fn">refresh</span>();
+  }
+
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">Rows</span> <span class="tok-prop">programs</span>={programs} <span class="tok-prop">onOpen</span>={setOpenId} /&gt;
+      {openId &amp;&amp; &lt;<span class="tok-fn">ProgramDrawer</span> <span class="tok-prop">id</span>={openId} <span class="tok-prop">onSubmit</span>={handleSubmit} /&gt;}
+    &lt;/&gt;
+  );
+}</pre>
+    <CodeCaption
+      >An intercepting route and a server action, both rebuilt from useState and fetch.</CodeCaption
+    >
+  </Snippet>
   <p>
     <strong>Where the fix lives:</strong> parallel routes and <code>default.tsx</code> (<a
       href='14-blocking-requests.html#parallel-routes'>§14.3</a
