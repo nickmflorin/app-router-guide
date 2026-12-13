@@ -1,8 +1,8 @@
 {
-  "slug": null,
+  "slug": "af6a0146-834b-4e3f-8dea-be08728e0dec",
   "title": "The App Router Guide",
   "icon": "book",
-  "url": null,
+  "url": "https://claude.ai/artifact/NfLCMqYHAjQLHwbnEAGiJ7",
   "source": "build/output/app-router-guide.html",
   "staged": "build/output/artifact/index.html",
   "searchDescription": "A long-form engineering guide to server-first Next.js App Router and React 19 patterns: data fetching, streaming and Suspense, server and client component boundaries, composition, forms and mutations, caching and UI architecture. Readers move between chapters from a sidebar table of contents, with diagrams, side-by-side code comparisons and annotated snippets. It reads like a technical handbook or internal engineering playbook.",
@@ -15,5 +15,10 @@
     "recraft",
     "@tracker/"
   ],
-  "lastPublished": null
+  "lastPublished": {
+    "version": "1797201292-f890",
+    "sha256": "a02b87782742a75e4345232c83a66409cc8d10d511d7e5954d9eae1d50479ffd",
+    "commit": "d17ce6c2df3c4023660e4353733eb688d1547b50",
+    "at": "2026-12-13T22:34:57Z"
+  }
 }
