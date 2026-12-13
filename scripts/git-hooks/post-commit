@@ -1,0 +1,27 @@
+#!/bin/sh
+# Opt-in artifact sync after commits to develop (install: npm run hooks:install).
+#
+# Default: print a one-line reminder when the commit touched guide content.
+# With ARTIFACT_AUTOPUBLISH=1 in the environment and the `claude` CLI on PATH,
+# it also starts a headless Claude Code run of the publish-artifact skill in
+# the background (log: .preview/artifact-sync.log). That run needs the Claude
+# artifacts connector available to your local Claude Code.
+
+branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
+[ "$branch" = "develop" ] || exit 0
+
+root=$(git rev-parse --show-toplevel)
+reason=$(python3 "$root/scripts/artifact_sync.py" status --hook 2>/dev/null)
+[ -n "$reason" ] || exit 0
+
+if [ "$ARTIFACT_AUTOPUBLISH" = "1" ] && command -v claude >/dev/null 2>&1; then
+  mkdir -p "$root/.preview"
+  echo "artifact: starting a background publish (log: .preview/artifact-sync.log)"
+  (cd "$root" && nohup claude -p "Run the publish-artifact skill for this repo." \
+    --allowedTools "Bash(python3 scripts/artifact_sync.py:*)" "Bash(npm run dist:*)" \
+      "Bash(git:*)" "mcp__claude-artifacts__*" \
+    >>"$root/.preview/artifact-sync.log" 2>&1 &)
+else
+  echo "artifact: $reason"
+fi
+exit 0

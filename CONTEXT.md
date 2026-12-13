@@ -153,6 +153,17 @@ When in doubt about whether a task needs its own worktree, ask.
 
 ---
 
+## Publishing to a Claude artifact
+
+The single-file build is published to ONE Claude artifact that is updated in place; its slug and
+last-publish record live in `publish/artifact.json` (committed). `scripts/artifact_sync.py` stages,
+guards (blocklist) and records; the `publish-artifact` skill (`.claude/skills/`) has a Claude
+session with the artifacts connector do the publish. `npm run dist`, the SessionStart hook and the
+opt-in `post-commit` hook (`npm run hooks:install`) only remind, or with `ARTIFACT_AUTOPUBLISH=1`
+start a headless `claude -p` run. See `publish/README.md`.
+
+---
+
 ## Status (update as things change)
 
 - Guide: 21 chapters, complete and building clean.

@@ -1,0 +1,19 @@
+{
+  "slug": null,
+  "title": "The App Router Guide",
+  "icon": "book",
+  "url": null,
+  "source": "build/output/app-router-guide.html",
+  "staged": "build/output/artifact/index.html",
+  "searchDescription": "A long-form engineering guide to server-first Next.js App Router and React 19 patterns: data fetching, streaming and Suspense, server and client component boundaries, composition, forms and mutations, caching and UI architecture. Readers move between chapters from a sidebar table of contents, with diagrams, side-by-side code comparisons and annotated snippets. It reads like a technical handbook or internal engineering playbook.",
+  "contentPaths": ["src", "public", "scripts/build_artifact.py", "scripts/postbuild_relativize.py"],
+  "blocklist": [
+    "Craft Education",
+    "crafteducation",
+    "app.craft.com",
+    "ojl-tracker",
+    "recraft",
+    "@tracker/"
+  ],
+  "lastPublished": null
+}
