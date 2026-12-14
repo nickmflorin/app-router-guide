@@ -1351,7 +1351,7 @@ flowchart TB
     <pre
       class='code v-good'
       is:raw><span class="filename">actions/programs.ts</span><span class="tok-dir">"use server"</span>;
-<span class="tok-kw">import</span> { revalidateTag } <span class="tok-kw">from</span> <span class="tok-str">"next/cache"</span>;
+<span class="tok-kw">import</span> { updateTag } <span class="tok-kw">from</span> <span class="tok-str">"next/cache"</span>;
 
 <span class="tok-kw">export async function</span> <span class="tok-fn">publishProgram</span>(id: <span class="tok-kw">string</span>) {
   <span class="tok-kw">try</span> {
@@ -1366,7 +1366,7 @@ flowchart TB
      server component whose data carried it; the parent page updates without
      ever being told to. revalidatePath() is the coarser equivalent, and
      router.refresh() covers mutations that didn't go through an action. */</span>
-  <span class="tok-fn">revalidateTag</span>(<span class="tok-str">`program-${id}`</span>);
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${id}`</span>);
   <span class="tok-kw">return</span> {};
 }</pre>
   </Snippet>
@@ -1466,7 +1466,7 @@ flowchart TB
         Server action
       </text>
       <text class='fill-dg-blue-ink-soft' x='576' y='168' font-size='9.5' text-anchor='middle'>
-        mutates, then revalidateTag('program-42')
+        mutates, then updateTag('program-42')
       </text>
 
       <rect
@@ -1531,7 +1531,7 @@ flowchart TB
       <text class='fill-dg-muted' x='156' y='90' font-size='9.5'>parent re-renders</text>
       <text class='fill-dg-muted' x='156' y='103' font-size='9.5'>fresh data, no reload</text>
       <text class='fill-dg-muted' x='360' y='176' font-size='9.5' text-anchor='middle'>
-        revalidateTag
+        updateTag
       </text>
       <text class='fill-dg-muted' x='360' y='189' font-size='9.5' text-anchor='middle'>
         re-renders every reader
@@ -1544,7 +1544,7 @@ flowchart TB
 flowchart LR
   P("Server component parent<br/>getProgram(id), tagged 'program-42'"):::blue
   B("PublishButton: client leaf<br/>owns the click and its pending state"):::cyan
-  A("Server action<br/>mutates, then revalidateTag('program-42')"):::green
+  A("Server action<br/>mutates, then updateTag('program-42')"):::green
   P -->|"renders the leaf · one serializable prop"| B
   B -->|"onClick: publishProgram(id)"| A
   A -->|"fresh RSC payload, streamed back<br/>every reader of the tag re-renders"| P
@@ -2204,8 +2204,8 @@ flowchart TB
     <a href='#self-contained'>§5.7</a>'s button called a server action and moved on. It is worth
     stopping on what that server action actually is, because it is the single biggest lever for
     pulling mutations back across the boundary, and the reason the dozens of pass-through proxy
-    handlers a client-first app accumulates (<a href='19-anatomy-client-first-app.html#pattern-1'
-      >§19</a
+    handlers a client-first app accumulates (<a href='22-anatomy-client-first-app.html#pattern-1'
+      >§22</a
     >) are unnecessary.
   </p>
   <p>
@@ -2218,7 +2218,7 @@ flowchart TB
     to the server and back with no schema to hand-maintain and no client to keep in sync. The API
     surface (the directive,
     <code>useActionState</code>, <code>useFormStatus</code>, <code>&lt;Form&gt;</code>) is
-    catalogued in <a href='20-new-primitives.html#actions'>§20.2</a> and the form-side flow gets
+    catalogued in <a href='23-new-primitives.html#actions'>§23.2</a> and the form-side flow gets
     <a href='#forms'>§5.11</a>; what matters here is the architecture.
     <Chip k='next' />
     <Chip k='critical' />
@@ -2474,7 +2474,7 @@ flowchart LR
     typed value you handle precisely: the record does not exist, the user is not allowed, a
     constraint failed, each one distinct and catchable at the call site. Route that same mutation
     through a Next.js API route that proxies to another HTTP service (the proxy pattern from
-    <a href='19-anatomy-client-first-app.html#pattern-1'>§19</a>) and every one of those distinct
+    <a href='22-anatomy-client-first-app.html#pattern-1'>§22</a>) and every one of those distinct
     failures is flattened into a status code on the way out and reconstituted on the way back. You
     also inherit a second set of failure modes that have nothing to do with your domain: network
     errors, timeouts, retries, serialization mismatches. Each middleman is one more place the types
@@ -2515,7 +2515,7 @@ flowchart LR
     <span class="tok-prop">where</span>: { id },
     <span class="tok-prop">data</span>: { status: <span class="tok-str">"archived"</span> },
   });
-  <span class="tok-fn">revalidateTag</span>(<span class="tok-str">`program-${id}`</span>);
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${id}`</span>);
   <span class="tok-kw">return</span> {};
 }</pre>
     <CodeCaption>
@@ -2552,7 +2552,7 @@ flowchart LR
   <span class="tok-kw">if</span> (res.status === <span class="tok-str">404</span>) <span class="tok-kw">return</span> { error: <span class="tok-str">"This program no longer exists."</span> };
   <span class="tok-kw">if</span> (!res.ok) <span class="tok-kw">return</span> { error: <span class="tok-str">"Could not archive the program."</span> };
 
-  <span class="tok-fn">revalidateTag</span>(<span class="tok-str">`program-${id}`</span>);
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${id}`</span>);
   <span class="tok-kw">return</span> {};
 }</pre>
     <CodeCaption>
@@ -2904,8 +2904,8 @@ flowchart TB
       that changes what you're looking at is a string action writing the URL.</strong
     > Both get pending state from the same shared button, both work before hydration, and neither needs
     an API route, an <code>onSubmit</code>, or a byte of hand-rolled fetch code. The per-primitive
-    reference entries (signatures, options, doc links) stay in <a href='20-new-primitives.html'
-      >§20</a
+    reference entries (signatures, options, doc links) stay in <a href='23-new-primitives.html'
+      >§23</a
     >.
   </p>
 
@@ -2985,7 +2985,7 @@ flowchart TB
       <tr>
         <td>
           After a mutation, <strong>the server is the source of truth</strong>:
-          <code>revalidateTag</code>/<code>revalidatePath</code> (or a keyed SWR
+          <code>updateTag</code>/<code>revalidatePath</code> (or a keyed SWR
           <code>mutate</code> in client islands), never refetch callbacks threaded to leaves.
         </td>
         <td><Chip k='next' /></td>
@@ -3018,7 +3018,7 @@ flowchart TB
         rel='noopener'>Server and Client Components</a
       >
       (composition patterns, third-party wrappers, context providers). Full list in
-      <a href='21-references.html'>§21</a>.
+      <a href='24-references.html'>§24</a>.
     </p>
   </GoDeeper>
 </GuidePage>

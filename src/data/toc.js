@@ -140,19 +140,43 @@ export const TOC = [
     ],
   },
   {
-    part: 'Part D: Applied',
+    part: 'Part D: Own the Data',
     cls: 'pd',
     items: [
       {
         n: '18',
-        title: "Signs You're Doing It Wrong",
-        file: '18-signs-doing-it-wrong.html',
-        d: 'the checklist, grouped by category',
+        title: 'State Management',
+        file: '18-state-management.html',
+        d: 'the server is your store',
       },
       {
         n: '19',
+        title: 'The Network Boundary',
+        file: '19-network-boundary.html',
+        d: 'the browser only ever talks to your app',
+      },
+      {
+        n: '20',
+        title: 'Component Library Design',
+        file: '20-component-library-design.html',
+        d: 'links not callbacks, layers not imports',
+      },
+    ],
+  },
+  {
+    part: 'Part E: Applied',
+    cls: 'pe',
+    items: [
+      {
+        n: '21',
+        title: "Signs You're Doing It Wrong",
+        file: '21-signs-doing-it-wrong.html',
+        d: 'the checklist, grouped by category',
+      },
+      {
+        n: '22',
         title: 'Anatomy of a Client-First App',
-        file: '19-anatomy-client-first-app.html',
+        file: '22-anatomy-client-first-app.html',
         d: 'the eight patterns, and where each fix lives',
       },
     ],
@@ -162,15 +186,15 @@ export const TOC = [
     cls: 'pz',
     items: [
       {
-        n: '20',
+        n: '23',
         title: 'New Primitives',
-        file: '20-new-primitives.html',
+        file: '23-new-primitives.html',
         d: 'Actions, form hooks, ViewTransition, Activity',
       },
       {
-        n: '21',
+        n: '24',
         title: 'References',
-        file: '21-references.html',
+        file: '24-references.html',
         d: 'every source used in this guide',
       },
     ],

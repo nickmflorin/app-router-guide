@@ -206,7 +206,7 @@ import CompareCol from '../../components/CompareCol.astro';
   <p>
     Every chapter links to the primary sources, official Next.js and React documentation, collected
     in
-    <a href='21-references.html'>§21 References</a>.
+    <a href='24-references.html'>§24 References</a>.
   </p>
 
   <p>
@@ -493,7 +493,7 @@ flowchart TB
   <p>
     None of them help (several literally cannot function) in a tree that is client-rendered from the
     root. The feature-level details live in
-    <a href='20-new-primitives.html'>§20</a>; what matters here is the shape of the history. The
+    <a href='23-new-primitives.html'>§23</a>; what matters here is the shape of the history. The
     client era's chronic problems (bundles that grow forever, request waterfalls, loading-state
     choreography, caches the server never sees) were not solved
     <em>inside</em> the client model. They were solved by leaving it. So writing SPA-style code in the
@@ -615,9 +615,14 @@ flowchart TB
     tagged as universal React or Next-specific.
     <a href='03-mental-model.html'>§3</a> is the pivot of the document: what actually happens when an
     App Router page renders, and why the traditional mental model fails quietly now and loudly later.
-    Parts A–C then elaborate each goal family with its patterns, Part D applies all of it: the
-    <a href='18-signs-doing-it-wrong.html'>"Signs You're Doing It Wrong"</a> checklist, and before/after
-    case studies from our own codebase.
+    Parts A–C then elaborate each goal family with its patterns. Part D takes on the data itself:
+    where state lives (<a href='18-state-management.html'>§18</a>), where the network boundary sits (<a
+      href='19-network-boundary.html'>§19</a
+    >), and how a component library keeps the client boundary low (<a
+      href='20-component-library-design.html'>§20</a
+    >). Part E applies all of it: the
+    <a href='21-signs-doing-it-wrong.html'>"Signs You're Doing It Wrong"</a> checklist, and a
+    pattern-by-pattern case study of a client-first app.
   </p>
   <p>Two chip systems annotate every practice throughout:</p>
   <ul>

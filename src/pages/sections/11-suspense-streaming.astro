@@ -1443,7 +1443,7 @@ flowchart LR
     The same trick crosses into client components. A server component can <strong>start</strong> a fetch
     and hand the unresolved promise to a client component as a prop; the promise can pass through as many
     layers as needed, and only the component that finally reads it with <code>use()</code> (<a
-      href='20-new-primitives.html'>§20</a
+      href='23-new-primitives.html'>§23</a
     >) needs a Suspense boundary above it. This is the right shape when the <em>rendering</em> genuinely
     needs the client (a chart library, a canvas) but the <em>data</em> has no business being fetched from
     the browser:
@@ -1732,7 +1732,7 @@ flowchart LR
         href='08-bundle-size-code-splitting.html#wholesale'>§8.2</a
       >, drawn in fallback form. Draw the boundary tightly around the data; everything outside it
       renders real and interactive immediately. (This is one of <a
-        href='18-signs-doing-it-wrong.html'>§18</a
+        href='21-signs-doing-it-wrong.html'>§21</a
       >'s signs.)
     </li>
   </ul>
@@ -3289,11 +3289,57 @@ flowchart LR
 
   <p>
     The API reference for <code>useTransition</code> and <code>useDeferredValue</code> is in
-    <a href='20-new-primitives.html#use-transition'>§20.3</a>; the caveat list lives in the
+    <a href='23-new-primitives.html#use-transition'>§23.3</a>; the caveat list lives in the
     <a href='https://react.dev/reference/react/startTransition' target='_blank' rel='noopener'
       >React docs</a
     >.
   </p>
+
+  <h2 id='static-shell'>11.8 Static vs dynamic is per hole, not per route</h2>
+  <p>
+    A common way to lose most of this chapter at once is to treat "static or dynamic" as a switch on the
+    whole route. <Chip k='next' />
+    <Chip k='very' /> A route group gets <code>force-dynamic</code> at its root because one layout reads
+    a cookie; the layouts above every page await the session, the user and remote configuration with no
+    Suspense around them; there are only a handful of <code>loading.tsx</code> files. The whole tree is
+    now rendered per request and blocks on its slowest await. Teams that notice the cost often respond
+    by carving out a separate, client-only route group just to get something cacheable, which moves
+    authorization and data loading into the browser and starts the problems of
+    <a href='19-network-boundary.html'>§19</a> all over again.
+  </p>
+  <p>
+    The model to aim for is a <strong>static shell with dynamic holes</strong>. With
+    <code>cacheComponents</code>, everything that doesn't read request data (or reads it from
+    <code>"use cache"</code> functions) prerenders into a shell that is served instantly, and each part
+    that does depend on the request (the account menu, the personal dashboard numbers) sits inside its
+    own Suspense boundary and streams in. Shared data is cached and tagged at the data layer (<a
+      href='16-dedupe-caching.html#cache-config'>§16.8</a
+    >); personal data is dynamic, but only inside its hole.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/(app)/layout.tsx</span><span class="tok-kw">export default function</span> <span class="tok-fn">AppLayout</span>({ children }) {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Shell</span>
+      <span class="tok-prop">nav</span>={&lt;<span class="tok-fn">MainNav</span> /&gt;}
+      account={
+        &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">AccountMenuSkeleton</span> /&gt;}&gt;
+          &lt;<span class="tok-fn">AccountMenu</span> /&gt;
+        &lt;/<span class="tok-fn">Suspense</span>&gt;
+      }
+    &gt;
+      {children}
+    &lt;/<span class="tok-fn">Shell</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The layout awaits nothing. <code>MainNav</code> reads cached, shared data and lands in the static
+      shell; <code>AccountMenu</code> reads the session and streams into its reserved slot. No
+      segment-level switch decides for the whole tree.
+    </CodeCaption>
+  </Snippet>
 
   <h2 id='rules'>The rules</h2>
   <table class='tbl'>
@@ -3387,6 +3433,13 @@ flowchart LR
         <td><Chip k='react' /></td>
         <td><Chip k='critical' /></td>
       </tr>
+      <tr>
+        <td>
+          <strong>Static shell, dynamic holes</strong>: no route-wide <code>force-dynamic</code>, no layouts awaiting request data outside Suspense; per-request parts stream into their own boundaries.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
     </tbody>
   </table>
 
@@ -3429,7 +3482,7 @@ flowchart LR
         href='https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents'
         target='_blank'
         rel='noopener'>cacheComponents / PPR</a
-      >. Full list in <a href='21-references.html'>§21</a>.
+      >. Full list in <a href='24-references.html'>§24</a>.
     </p>
   </GoDeeper>
 </GuidePage>

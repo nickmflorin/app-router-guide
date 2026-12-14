@@ -615,7 +615,7 @@ flowchart TB
 
   <p>
     This is why a blanket <code>export const dynamic = "force-dynamic"</code> plus
-    <code>no-store</code> everywhere (<a href='19-anatomy-client-first-app.html#pattern-7'>§19</a>)
+    <code>no-store</code> everywhere (<a href='22-anatomy-client-first-app.html#pattern-7'>§22</a>)
     is so costly: it tells this extended <code>fetch</code> to skip the Data Cache on every call, throwing
     away a layer the framework hands you for free. The habit to build is the inverse: cache by default
     with a declared <code>revalidate</code> and
@@ -670,7 +670,7 @@ flowchart TB
     a key is stale and every reader of that key updates itself. Passing new data to <code
       >mutate</code
     > paints it optimistically and revalidates in the background, which pairs naturally with
-    <a href='20-new-primitives.html#use-optimistic'>§20's <code>useOptimistic</code></a> for action-driven
+    <a href='23-new-primitives.html#use-optimistic'>§23's <code>useOptimistic</code></a> for action-driven
     writes.
   </p>
 
@@ -809,6 +809,84 @@ flowchart TB
     as if it were interaction-born, when it was the page all along.
   </p>
 
+  <h2 id='cache-config'>16.8 Cache configuration that can't apply</h2>
+  <p>
+    The most frustrating caching bug is the configuration that looks right and does nothing.
+    <Chip k='next' />
+    <Chip k='very' /> Three versions recur. A page exports <code>revalidate = 3600</code> while a
+    parent segment forces dynamic rendering, so the page is rendered per request regardless. A custom
+    HTTP client (an SDK, an axios instance, a hand-rolled wrapper) is used for every call, so the
+    extended <code>fetch</code> from <a href='#extends-fetch'>§16.5</a> never runs and none of its
+    options mean anything. And whole trees are forced dynamic because one leaf reads a cookie, so data
+    that is identical for every user is fetched again for each of them.
+  </p>
+  <p>
+    The fix is to make the decision <strong>per data source</strong>, at the data layer, instead of per
+    route. Shared data that changes on known events gets <code>"use cache"</code> with a
+    <code>cacheTag</code> and a <code>cacheLife</code>, whatever client library fetches it underneath;
+    per-user data stays uncached and is rendered inside a Suspense boundary (<a
+      href='11-suspense-streaming.html#static-shell'>§11.8</a
+    >). With <code>cacheComponents</code> enabled, the segment-level switches
+    (<code>dynamic</code>, <code>revalidate</code>, <code>fetchCache</code>) are replaced by exactly
+    this model, which removes the possibility of the two disagreeing.
+  </p>
+
+  <h2 id='cache-keys'>16.9 Let the cache build the key</h2>
+  <p>
+    Hand-built cache keys are a quiet source of wrong data. <Chip k='next' />
+    <Chip k='critical' /> With <code>unstable_cache</code> the arguments are part of the key, but a value
+    the cached function reads from its closure is not, so per-user data can end up cached under a key
+    shared by everyone. The same query also tends to get cached under several different keys by different
+    callers, so invalidating one leaves the others stale.
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ A closure the key never sees'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">lib/dashboard.ts</span><span class="tok-kw">export async function</span> <span class="tok-fn">getDashboard</span>() {
+  <span class="tok-kw">const</span> { userId } = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">return</span> <span class="tok-fn">unstable_cache</span>(
+    <span class="tok-com">// userId is captured, not an argument:</span>
+    <span class="tok-com">// every user shares one cache entry</span>
+    () =&gt; db.dashboard.<span class="tok-fn">forUser</span>(userId),
+    [<span class="tok-str">"dashboard"</span>]
+  )();
+}</pre>
+        <CodeCaption>The first user to load the page decides what everyone sees.</CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Arguments are the key'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">lib/dal/dashboard.ts</span><span class="tok-kw">async function</span> <span class="tok-fn">dashboardFor</span>(userId: <span class="tok-kw">string</span>) {
+  <span class="tok-dir">"use cache"</span>;
+  <span class="tok-fn">cacheTag</span>(<span class="tok-str">`dashboard-${userId}`</span>);
+  <span class="tok-fn">cacheLife</span>(<span class="tok-str">"minutes"</span>);
+  <span class="tok-kw">return</span> db.dashboard.<span class="tok-fn">forUser</span>(userId);
+}
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">getDashboard</span>() {
+  <span class="tok-kw">const</span> { userId } = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">return</span> <span class="tok-fn">dashboardFor</span>(userId);
+}</pre>
+        <CodeCaption>
+          The session is read outside the cache; the cached function receives the user as an
+          argument, so the key includes it by construction.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+  <p>
+    Tag by entity rather than by caller (<a href='18-state-management.html#mutations'>§18.3</a>), keep
+    one data-layer function per resource so there is one key per query (<a
+      href='19-network-boundary.html#dal'>§19.4</a
+    >), and use React's <code>cache()</code> when all you want is per-request dedupe, since it shares
+    nothing across requests and so can't leak.
+  </p>
+
   <h2 id='rules'>The rules</h2>
   <table class='tbl'>
     <thead>
@@ -854,6 +932,20 @@ flowchart TB
         <td><Chip k='next' /></td>
         <td><Chip k='critical' /></td>
       </tr>
+      <tr>
+        <td>
+          <strong>Decide caching per data source</strong>, at the data layer; never rely on segment config a parent can override or on options a custom HTTP client ignores.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Let <code>"use cache"</code> build the key from arguments</strong>; read the session outside the cached function and pass the user in.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
     </tbody>
   </table>
 
@@ -873,7 +965,7 @@ flowchart TB
         rel='noopener'>Next.js: Migrating to Cache Components</a
       >
       · <a href='https://swr.vercel.app' target='_blank' rel='noopener'>SWR docs</a>. Full list in <a
-        href='21-references.html'>§21</a
+        href='24-references.html'>§24</a
       >.
     </p>
   </GoDeeper>

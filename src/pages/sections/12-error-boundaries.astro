@@ -918,6 +918,43 @@ flowchart TB
     </p>
   </Callout>
 
+  <h2 id='route-contract'>12.8 Not-found, forbidden and unauthorized are part of the route</h2>
+  <p>
+    Errors are not the only way a segment can fail to render its content, and the others deserve the
+    same server-side treatment. <Chip k='next' />
+    <Chip k='very' /> The client-first versions are easy to spot: a page that fetches in an effect and,
+    when the record is missing, renders "Not found" with a <code>200</code> status (a soft 404 that
+    search engines index); a component that calls <code>router.push("/404")</code> during render; error
+    UIs that branch on a custom property of the thrown error, which works in development and silently
+    stops working in production, where server error messages and custom fields are stripped and only a
+    <code>digest</code> reaches the client.
+  </p>
+  <ul>
+    <li>
+      <strong>Missing:</strong> call <code>notFound()</code> on the server where the data layer comes back
+      empty, and give the segment a <code>not-found.tsx</code> that renders inside its layout, so the shell
+      and navigation stay intact.
+    </li>
+    <li>
+      <strong>Not allowed:</strong> <code>forbidden()</code> and <code>unauthorized()</code> do the same
+      for 403 and 401 with <code>forbidden.tsx</code> and <code>unauthorized.tsx</code>. They are still
+      experimental (behind <code>experimental.authInterrupts</code>); until you enable them,
+      <code>redirect()</code> to a sign-in or "no access" route is the stable equivalent. Call them from
+      the data layer that performs the check (<a href='19-network-boundary.html#dal'>§19.4</a>).
+    </li>
+    <li>
+      <strong>Unexpected:</strong> <code>error.tsx</code> per segment, always wired to
+      <code>reset</code> so the user can try again, and showing the
+      <code>digest</code> so a support request can be matched to the server log. Report the server side
+      from <code>instrumentation.ts</code>'s <code>onRequestError</code> hook rather than from the
+      client boundary, which never sees the real message.
+    </li>
+    <li>
+      <strong>Expected failures are values</strong>, as <a href='#no-own-errors'>§12.7</a> says: a
+      validation error returned from an action, not a throw.
+    </li>
+  </ul>
+
   <h2 id='rules'>The rules</h2>
   <table class='tbl'>
     <thead>
@@ -977,6 +1014,13 @@ flowchart TB
         </td>
         <td><Chip k='react' /></td>
         <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Missing and forbidden are server decisions: <code>notFound()</code>, <code>forbidden()</code>/<code>unauthorized()</code> or <code>redirect()</code> from the data layer, never a soft 404 rendered by the client. Error UIs use <code>reset</code> and <code>digest</code>, not custom error fields.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
       </tr>
     </tbody>
   </table>

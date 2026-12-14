@@ -11,7 +11,7 @@ import CodeCaption from '../../components/CodeCaption.astro';
 ---
 
 <GuidePage title='Anatomy of a Client-First App - App Router Guide' root='..'>
-  <div class='kicker'>Chapter 19 · Part D: Applied</div>
+  <div class='kicker'>Chapter 22 · Part E: Applied</div>
   <h1>Anatomy of a Client-First App</h1>
   <p class='lede'>
     Everything before this chapter was the model. This chapter is the mirror: the composite portrait
@@ -19,7 +19,7 @@ import CodeCaption from '../../components/CodeCaption.astro';
     how to measure them in your own repo, and where in this guide each fix lives.
   </p>
 
-  <h2 id='why'>19.1 Why look at the anti-pattern whole</h2>
+  <h2 id='why'>22.1 Why look at the anti-pattern whole</h2>
   <p>
     The question worth answering about any App Router codebase is how far its actual usage diverges
     from the model React 19 and the App Router require in order to work well. Not the model this
@@ -47,7 +47,7 @@ import CodeCaption from '../../components/CodeCaption.astro';
     </p>
   </Callout>
 
-  <h2 id='verdict'>19.2 The shape: an SPA wearing the App Router</h2>
+  <h2 id='verdict'>22.2 The shape: an SPA wearing the App Router</h2>
   <p>
     <strong>The app uses the App Router, but it runs as a client-side SPA.</strong> The Next server is
     used almost exclusively to serve an empty shell and proxy API calls; nearly all data fetching, authorization,
@@ -336,7 +336,7 @@ flowchart TB
     architecture is <strong>a choice, not a constraint</strong>, which is exactly why it is fixable.
   </p>
 
-  <h2 id='numbers'>19.3 Measuring it in your own codebase</h2>
+  <h2 id='numbers'>22.3 Measuring it in your own codebase</h2>
   <p>
     The shape is easy to quantify, and quantifying it is the fastest way to turn a vague sense that
     "the app feels slow" into a prioritized list. Most of these counts are a single search away. The
@@ -435,7 +435,7 @@ flowchart TB
     </p>
   </Callout>
 
-  <h2 id='findings'>19.4 The eight patterns</h2>
+  <h2 id='findings'>22.4 The eight patterns</h2>
   <p>
     Eight patterns, each with what it looks like in practice and a pointer to the chapter that
     covers the correct approach. They are listed roughly in the order they cause each other.
@@ -493,8 +493,11 @@ flowchart TB
   </Snippet>
   <p>
     <strong>Where the fix lives:</strong> page-level reads become async server components calling the
-    upstream API directly (<a href='04-ssr.html'>§4</a>), backed by a
-    <code>cache()</code>-wrapped server data layer (<a href='16-dedupe-caching.html#server'>§16.2</a
+    upstream API directly (<a href='04-ssr.html'>§4</a>), through a <code>server-only</code> data access
+    layer (<a href='19-network-boundary.html#dal'>§19.4</a>) with request-level dedupe (<a
+      href='16-dedupe-caching.html#server'>§16.2</a
+    >). Handlers survive only for fetches that are genuinely born in the browser (<a
+      href='19-network-boundary.html#client-fetching'>§19.7</a
     >).
   </p>
 
@@ -650,10 +653,10 @@ flowchart TB
     >
   </Snippet>
   <p>
-    <strong>Where the fix lives:</strong> server layout checks with
-    <code>redirect()</code>/<code>notFound()</code> plus middleware for coarse auth (<a
-      href='09-server-resolvable-state.html#cookies'>§9.6</a
-    >).
+    <strong>Where the fix lives:</strong> authorization in the data access layer, checked next to every
+    read and mutation, with <code>redirect()</code>/<code>notFound()</code>/<code>forbidden()</code> on
+    the server (<a href='19-network-boundary.html#dal'>§19.4</a>), plus a thin proxy for the coarse
+    "signed in at all?" redirect (<a href='19-network-boundary.html#proxy'>§19.8</a>).
   </p>
 
   <h3 id='pattern-5'>
@@ -811,7 +814,7 @@ flowchart TB
     URL-addressable (<a href='09-server-resolvable-state.html#tabs'>§9.3</a>). No server actions
     despite dozens of form mutations. No
     <code>not-found.tsx</code> outside the roots. These are not exotic extras; they are the primitives
-    Part B and <a href='20-new-primitives.html'>§20</a> are about, and their absence is why the app re-implements
+    Part B and <a href='23-new-primitives.html'>§23</a> are about, and their absence is why the app re-implements
     what the framework provides.
   </p>
   <Snippet>
@@ -850,10 +853,52 @@ flowchart TB
     <strong>Where the fix lives:</strong> parallel routes and <code>default.tsx</code> (<a
       href='14-blocking-requests.html#parallel-routes'>§14.3</a
     >), server actions (<a href='05-client-server-boundaries.html#self-contained'>§5.7</a>,
-    <a href='20-new-primitives.html'>§20</a>).
+    <a href='23-new-primitives.html'>§23</a>).
   </p>
 
-  <h2 id='path'>19.5 The path out</h2>
+  <h2 id='chain'>22.5 How the patterns cause each other</h2>
+  <p>
+    The eight patterns read like a list, but in a real codebase they are usually one chain, and seeing
+    the chain is what makes the fix order obvious. It starts with a single decision: <strong>the browser
+    is made the API client</strong>. Everything after follows.
+  </p>
+  <ol>
+    <li>
+      Because the browser calls the API, <strong>the access token has to live in the browser</strong>
+      (<a href='19-network-boundary.html#credentials'>§19.3</a>).
+    </li>
+    <li>
+      Because data arrives in the browser, it is kept in <strong>client stores</strong>, usually several
+      of them (<a href='18-state-management.html#copies'>§18.1</a>).
+    </li>
+    <li>
+      Because there are copies, <strong>every mutation must patch every store by hand</strong>, and
+      <code>router.refresh()</code> and reloads fill the gaps (<a href='18-state-management.html#mutations'
+        >§18.3</a
+      >).
+    </li>
+    <li>
+      Because the stores and their providers are client-side, <strong>pages and layouts go client</strong>
+      (Pattern 2).
+    </li>
+    <li>
+      Because rendering happens in the browser, <strong>caching and streaming have nothing to work
+      on</strong> (Patterns 5 and 7).
+    </li>
+    <li>
+      Because callers are already client components, <strong>shared UI is designed around callbacks and
+      <code>router.push</code></strong> (<a href='20-component-library-design.html#links'>§20.2</a>),
+      which pushes the client boundary higher still.
+    </li>
+  </ol>
+  <p>
+    Read in reverse, the chain is the path out. Move the first link (reads and writes onto the server,
+    behind a data layer that holds the credentials) and each later link loses its reason to exist:
+    there is nothing to copy into a store, nothing to patch after a mutation, no reason for a page to be
+    a client component, and no caller that needs a callback.
+  </p>
+
+  <h2 id='path'>22.6 The path out</h2>
   <p>
     The fixes are ordered so that each one makes the next cheaper: server reads make leaf boundaries
     natural, leaf boundaries make streaming possible, streaming makes the hand-rolled state
@@ -904,11 +949,11 @@ flowchart TB
       <tr>
         <td>4</td>
         <td>
-          <strong>Move authorization server-side:</strong> guard components become server layout <code
-            >redirect()</code
-          > checks, plus middleware for coarse auth.
+          <strong>Move authorization and credentials server-side:</strong> guard components become
+          checks in the data access layer, tokens stay behind an opaque session, and the proxy only does
+          the coarse sign-in redirect.
         </td>
-        <td><a href='09-server-resolvable-state.html#cookies'>§9.6</a></td>
+        <td><a href='19-network-boundary.html'>§19</a></td>
       </tr>
       <tr>
         <td>5</td>
@@ -916,10 +961,11 @@ flowchart TB
           <strong>Kill fetch-in-useEffect.</strong> Server components for initial data; one client data
           paradigm (not three) for what genuinely loads client-side; the
           <code>key</code> prop instead of prop-sync effects; server actions plus
-          <code>revalidatePath</code> instead of the <code>consistencyToken</code> workaround.
+          <code>updateTag</code> instead of the <code>consistencyToken</code> workaround; retire client
+          stores that hold server data.
         </td>
         <td>
-          <a href='05-client-server-boundaries.html#self-contained'>§5.7</a>,
+          <a href='18-state-management.html'>§18</a>,
           <a href='16-dedupe-caching.html#client'>§16.3</a>
         </td>
       </tr>
@@ -931,6 +977,14 @@ flowchart TB
           <code>"use cache"</code> with tags for shared reference data.
         </td>
         <td><a href='16-dedupe-caching.html'>§16</a></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>
+          <strong>Fix the shared components</strong> so the boundary stays low: navigation as links,
+          data and elements instead of callbacks, CSS instead of viewport hooks.
+        </td>
+        <td><a href='20-component-library-design.html'>§20</a></td>
       </tr>
     </tbody>
   </table>
@@ -961,7 +1015,7 @@ flowchart TB
       ·
       <a href='https://react.dev/reference/rsc/use-client' target='_blank' rel='noopener'
         >React: "use client"</a
-      >. Full list in <a href='21-references.html'>§21</a>.
+      >. Full list in <a href='24-references.html'>§24</a>.
     </p>
   </GoDeeper>
 </GuidePage>

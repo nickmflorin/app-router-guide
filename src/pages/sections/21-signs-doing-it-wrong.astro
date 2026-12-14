@@ -9,7 +9,7 @@ import CompareCol from '../../components/CompareCol.astro';
 ---
 
 <GuidePage title="Signs You're Doing It Wrong - App Router Guide" root='..'>
-  <div class='kicker'>Chapter 18 · Part D: Applied</div>
+  <div class='kicker'>Chapter 21 · Part E: Applied</div>
   <h1>Signs You're Doing It Wrong</h1>
   <p class='lede'>
     A field guide to the tells. If you catch yourself doing one of these, you've probably drifted
@@ -19,13 +19,13 @@ import CompareCol from '../../components/CompareCol.astro';
 
   <p>
     These are smells, not sins. Every one of them has a legitimate exception, and every one of them
-    has a real example in <a href='19-anatomy-client-first-app.html'>§19</a>, because every one of
+    has a real example in <a href='22-anatomy-client-first-app.html'>§22</a>, because every one of
     them shows up in real production codebases. The point of a checklist is speed: something feels
     off, you scan, you find the row, you follow the link. Read it that way. But before the list, the
     single reframe that makes most of it unnecessary.
   </p>
 
-  <h2 id='the-question'>18.1 One question underneath all of them</h2>
+  <h2 id='the-question'>21.1 One question underneath all of them</h2>
   <p>
     Almost every sign below is a symptom of asking the wrong question first. The instinct carried
     over from years of client React is:
@@ -233,7 +233,7 @@ flowchart TB
     </Fragment>
   </Diagram>
 
-  <h2 id='questions'>18.2 The questions to keep asking</h2>
+  <h2 id='questions'>21.2 The questions to keep asking</h2>
   <p>
     Make these reflexive. If you ask them honestly on every component, most of the signs below never
     get a chance to appear.
@@ -260,12 +260,16 @@ flowchart TB
       looking at, the request already carries it; the server can resolve it.
     </li>
     <li>
+      <strong>Does the server already have this?</strong> If so, a client copy is a second source of
+      truth that someone now has to keep fresh. Read it on the server instead.
+    </li>
+    <li>
       <strong>Is this import needed in the first paint?</strong> If not, where is the dynamic boundary
       that keeps it out of the initial bundle?
     </li>
   </ul>
 
-  <h2 id='boundary'>18.3 The boundary is in the wrong place</h2>
+  <h2 id='boundary'>21.3 The boundary is in the wrong place</h2>
   <table class='tbl'>
     <thead>
       <tr>
@@ -317,7 +321,7 @@ flowchart TB
     </tbody>
   </table>
 
-  <h2 id='fetching'>18.4 Data is fetched the wrong way</h2>
+  <h2 id='fetching'>21.4 Data is fetched the wrong way</h2>
   <table class='tbl'>
     <thead>
       <tr>
@@ -353,7 +357,7 @@ flowchart TB
           > replaces the hand-written POST endpoint and gives you end-to-end type safety and cache revalidation
           for free. Fixed in
           <a href='05-client-server-boundaries.html#self-contained'>§5.7</a> and
-          <a href='20-new-primitives.html#use-server'>§20</a>.
+          <a href='23-new-primitives.html#use-server'>§23</a>.
         </td>
       </tr>
       <tr>
@@ -363,7 +367,7 @@ flowchart TB
           before paint, not bounce it through a route handler after hydration. Fixed in <a
             href='04-ssr.html'>§4</a
           >; seen in the wild in
-          <a href='19-anatomy-client-first-app.html#pattern-1'>§19</a>. <em>Exception:</em> reads genuinely
+          <a href='22-anatomy-client-first-app.html#pattern-1'>§22</a>. <em>Exception:</em> reads genuinely
           first needed after an interaction.
         </td>
       </tr>
@@ -378,7 +382,7 @@ flowchart TB
     </tbody>
   </table>
 
-  <h2 id='wiring'>18.5 Components are wired together that shouldn't be</h2>
+  <h2 id='wiring'>21.5 Components are wired together that shouldn't be</h2>
   <table class='tbl'>
     <thead>
       <tr>
@@ -426,7 +430,7 @@ flowchart TB
     </tbody>
   </table>
 
-  <h2 id='loading'>18.6 Loading states and containers are misplaced</h2>
+  <h2 id='loading'>21.6 Loading states and containers are misplaced</h2>
   <table class='tbl'>
     <thead>
       <tr>
@@ -492,7 +496,7 @@ flowchart TB
     </tbody>
   </table>
 
-  <h2 id='url-state'>18.7 State is living where the URL should own it</h2>
+  <h2 id='url-state'>21.7 State is living where the URL should own it</h2>
   <table class='tbl'>
     <thead>
       <tr>
@@ -524,7 +528,7 @@ flowchart TB
     </tbody>
   </table>
 
-  <h2 id='bundle'>18.8 Too much JavaScript ships on first render</h2>
+  <h2 id='bundle'>21.8 Too much JavaScript ships on first render</h2>
   <table class='tbl'>
     <thead>
       <tr>
@@ -561,11 +565,224 @@ flowchart TB
     </tbody>
   </table>
 
+  <h2 id='state'>21.9 Server data is being copied into client state</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th style='width: 34%'>The sign</th>
+        <th>What it means, and where it's fixed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Redux, thunks or a normalized client cache hold server data.</strong></td>
+        <td>
+          The store is a second copy of the database, with its own loading flags and a freshness problem
+          every mutation has to solve by hand. The server is the store. Fixed in
+          <a href='18-state-management.html#redux'>§18.2</a>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>A mutation is followed by refetches, cache patches, <code>router.refresh()</code> or a
+          reload.</strong>
+        </td>
+        <td>
+          The writer is guessing who the readers are. Mutate in a server action and name the tags it
+          touched. Fixed in <a href='18-state-management.html#mutations'>§18.3</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>An effect copies a prop into state, or hydrates a store from props.</strong></td>
+        <td>
+          The first render is wrong and then flips. Derive during render, reset with <code>key</code>.
+          Fixed in <a href='18-state-management.html#mirrors'>§18.5</a>.
+          <em>Exception:</em> a draft that should start from the server value, seeded once and reset by
+          <code>key</code>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>A store or "current request" variable lives at module scope in server code.</strong></td>
+        <td>
+          It is shared by every request in the process. Fixed in
+          <a href='18-state-management.html#request-scope'>§18.6</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>The root layout is a pyramid of providers.</strong></td>
+        <td>
+          Feature state and data hooks run on every route, and a gate may blank the tree. Fixed in
+          <a href='18-state-management.html#providers'>§18.7</a>.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id='network'>21.10 The browser is talking to someone else's server</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th style='width: 34%'>The sign</th>
+        <th>What it means, and where it's fixed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Client code calls an external API's URL.</strong></td>
+        <td>
+          The request bypasses rendering, the data cache, tags and dedupe, and needs credentials in the
+          browser. Fixed in <a href='19-network-boundary.html#one-rule'>§19.1</a>.
+          <em>Exception:</em> none; browser-born fetches go to your own route handlers (<a
+            href='19-network-boundary.html#client-fetching'>§19.7</a
+          >).
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>An access token or API key is readable in the browser</strong>, or a secret sits behind
+          <code>NEXT_PUBLIC_</code>.
+        </td>
+        <td>
+          The credential is public. Keep it server-side behind an opaque session. Fixed in
+          <a href='19-network-boundary.html#credentials'>§19.3</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>A server action takes a token, host or key as an argument, or skips auth.</strong></td>
+        <td>
+          Every action is a public endpoint. Fixed in
+          <a href='19-network-boundary.html#actions'>§19.6</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Each row of a list fetches its own detail.</strong></td>
+        <td>
+          An N+1 waterfall. Shape one query for the page on the server. Fixed in
+          <a href='19-network-boundary.html#reads'>§19.5</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Authorization lives in a client guard, a layout or the proxy matcher.</strong></td>
+        <td>
+          None of those protect the data. Check access in the data layer, next to every read. Fixed in
+          <a href='19-network-boundary.html#dal'>§19.4</a> and
+          <a href='19-network-boundary.html#proxy'>§19.8</a>.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id='components'>21.11 Shared components are designed around callbacks</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th style='width: 34%'>The sign</th>
+        <th>What it means, and where it's fixed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Tabs, pagination or sort take <code>onChange</code> and the caller calls <code>router.push</code>.</strong></td>
+        <td>
+          Navigation rendered as buttons, and a client boundary forced onto every caller. Render links.
+          Fixed in <a href='20-component-library-design.html#links'>§20.2</a>.
+          <em>Exception:</em> in-page state that isn't a location.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>A house link calls <code>preventDefault()</code> and <code>router.push</code>.</strong></td>
+        <td>
+          It drops new-tab, prefetch and scroll behavior. Fixed in
+          <a href='20-component-library-design.html#dont-rebuild-link'>§20.3</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Library components take <code>getHref</code>, <code>onNavigate</code> or <code>renderX</code> functions.</strong></td>
+        <td>
+          Closures don't serialize, so every consumer must be a client component. Pass data and elements.
+          Fixed in <a href='20-component-library-design.html#inject-elements'>§20.4</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>The shared UI package contains route strings, fetch calls or feature views.</strong></td>
+        <td>
+          The layering is defined by imports, not knowledge. Fixed in
+          <a href='20-component-library-design.html#layers'>§20.5</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>A <code>useIsMobile()</code> hook chooses the markup.</strong></td>
+        <td>
+          A hydration flip, a layout shift, and a forced client boundary. Use CSS. Fixed in
+          <a href='20-component-library-design.html#css-not-js'>§20.7</a>.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id='hygiene'>21.12 Server hygiene and build gates are switched off</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th style='width: 34%'>The sign</th>
+        <th>What it means, and where it's fixed</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>A module mixes secrets with code that ships to the client.</strong></td>
+        <td>
+          The server/client line is a convention instead of a compile-time fact. Add
+          <code>import "server-only"</code> and split server and public config. Fixed in
+          <a href='19-network-boundary.html#credentials'>§19.3</a>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong><code>ignoreBuildErrors</code> is on, or the hooks lint rule is disabled.</strong>
+        </td>
+        <td>
+          The build has stopped telling you about the bugs this guide describes. Turn both back on and
+          fix what they report; the hooks rule in particular catches the effect-sync patterns of
+          <a href='18-state-management.html#mirrors'>§18.5</a>.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>A shared library imports from the app.</strong></td>
+        <td>
+          Dependencies point the wrong way, and the library can no longer be reasoned about alone. Fixed
+          in <a href='20-component-library-design.html#layers'>§20.5</a>.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Dev playgrounds live in the production route tree</strong>, or production source maps are
+          public.
+        </td>
+        <td>
+          Internal tooling and readable source ship to every user. Keep playgrounds out of the
+          production build and upload source maps to your error tracker instead of serving them.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Legacy weight in the bundle</strong>: root <code>lodash</code> imports, several icon
+          sets, <code>forwardRef</code> and <code>Context.Provider</code> boilerplate.
+        </td>
+        <td>
+          Import per function, pick one icon system, and drop what React 19 made unnecessary
+          (<code>ref</code> is a prop; a context renders as <code>&lt;Context&gt;</code>). Fixed in
+          <a href='08-bundle-size-code-splitting.html'>§8</a>.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
   <Callout kind='voice' title='How to use this list'>
     <p>
       Don't treat it as a purity test. Treat it as a set of tripwires: when you catch yourself doing
       one, stop and ask the question from
-      <a href='#the-question'>§18.1</a> before you write the next line. Sometimes the honest answer lands
+      <a href='#the-question'>§21.1</a> before you write the next line. Sometimes the honest answer lands
       you on the exception, and that's fine, the exceptions are real and named on purpose. But most of
       the time the tripwire is telling you the truth, and the fix is one link away. The goal isn't zero
       client components; it's that every one of them is a decision you could defend out loud.

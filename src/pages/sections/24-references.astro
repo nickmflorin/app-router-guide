@@ -9,7 +9,7 @@ import CompareCol from '../../components/CompareCol.astro';
 ---
 
 <GuidePage title='References - App Router Guide' root='..'>
-  <div class='kicker'>Chapter 21 · Appendix</div>
+  <div class='kicker'>Chapter 24 · Appendix</div>
   <h1>References</h1>
   <p class='lede'>
     Every external source used in this guide, grouped by origin, with a note on what each one backs.
@@ -22,7 +22,7 @@ import CompareCol from '../../components/CompareCol.astro';
     documentation, and every chapter's "where to go deeper" links land here.
   </p>
 
-  <h2 id='nextjs'>21.1 Official docs: Next.js</h2>
+  <h2 id='nextjs'>24.1 Official docs: Next.js</h2>
   <ul>
     <li>
       <a href='https://nextjs.org/blog/next-16' target='_blank' rel='noopener'
@@ -200,7 +200,7 @@ import CompareCol from '../../components/CompareCol.astro';
         target='_blank'
         rel='noopener'>Form component</a
       >: string vs function action semantics, prefetching, progressive enhancement (<a
-        href='20-new-primitives.html#form'>§20</a
+        href='23-new-primitives.html#form'>§23</a
       >).
     </li>
     <li>
@@ -209,7 +209,7 @@ import CompareCol from '../../components/CompareCol.astro';
         target='_blank'
         rel='noopener'>useLinkStatus</a
       >: pending state of the enclosing Link; fixed-size-hint guidance (<a
-        href='20-new-primitives.html#use-link-status'>§20</a
+        href='23-new-primitives.html#use-link-status'>§23</a
       >).
     </li>
     <li>
@@ -217,11 +217,32 @@ import CompareCol from '../../components/CompareCol.astro';
         href='https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler'
         target='_blank'
         rel='noopener'>next.config.js: reactCompiler</a
-      >: enabling the React Compiler in Next.js (<a href='20-new-primitives.html#compiler'>§20</a>).
+      >: enabling the React Compiler in Next.js (<a href='23-new-primitives.html#compiler'>§23</a>).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/getting-started/revalidating' target='_blank' rel='noopener'>Getting Started: Revalidating</a>: <code>cacheTag</code>, <code>cacheLife</code>, <code>updateTag</code>, <code>revalidateTag(tag, "max")</code>, <code>revalidatePath</code> (<a href='18-state-management.html#mutations'>§18.3</a>).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/api-reference/functions/updateTag' target='_blank' rel='noopener'>API Reference: updateTag</a>: read-your-own-writes from server actions, and how it differs from <code>revalidateTag</code> (<a href='18-state-management.html'>§18</a>).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/guides/data-security' target='_blank' rel='noopener'>Guide: Data Security</a>: the data access layer, DTOs, <code>server-only</code>, and treating server actions as public endpoints (<a href='19-network-boundary.html'>§19</a>).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/guides/authentication' target='_blank' rel='noopener'>Guide: Authentication</a>: session verification and authorization in the data layer rather than in layouts or the proxy (<a href='19-network-boundary.html#dal'>§19.4</a>).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/api-reference/file-conventions/proxy' target='_blank' rel='noopener'>File Conventions: proxy.ts</a>: the Next.js 16 rename of middleware, and what belongs in it (<a href='19-network-boundary.html#proxy'>§19.8</a>).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/api-reference/functions/forbidden' target='_blank' rel='noopener'>API Reference: forbidden</a>: experimental 403 handling behind <code>authInterrupts</code> (<a href='12-error-boundaries.html#route-contract'>§12.8</a>).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/api-reference/functions/use-selected-layout-segment' target='_blank' rel='noopener'>API Reference: useSelectedLayoutSegment</a>: active state for link-driven tabs (<a href='20-component-library-design.html#links'>§20.2</a>).
     </li>
   </ul>
 
-  <h2 id='react'>21.2 Official docs: React</h2>
+  <h2 id='react'>24.2 Official docs: React</h2>
   <ul>
     <li>
       <a href='https://react.dev/blog/2025/10/01/react-19-2' target='_blank' rel='noopener'
@@ -283,14 +304,14 @@ import CompareCol from '../../components/CompareCol.astro';
       <a href='https://react.dev/reference/react/useDeferredValue' target='_blank' rel='noopener'
         >useDeferredValue</a
       >: deferred re-rendering for heavy subtrees (<a href='11-suspense-streaming.html'>§11</a>, <a
-        href='20-new-primitives.html#use-deferred-value'>§20</a
+        href='23-new-primitives.html#use-deferred-value'>§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/learn/you-might-not-need-an-effect' target='_blank' rel='noopener'
         >You Might Not Need an Effect</a
       >: the anti-pattern canon for fetch-in-effect, derived state, and prop-syncing (<a
-        href='19-anatomy-client-first-app.html#pattern-3'>§19</a
+        href='22-anatomy-client-first-app.html#pattern-3'>§22</a
       >).
     </li>
     <li>
@@ -298,7 +319,7 @@ import CompareCol from '../../components/CompareCol.astro';
         >Server Actions / "use server"</a
       >: server functions callable from the client (<a
         href='05-client-server-boundaries.html#self-contained'>§5.7</a
-      >, <a href='20-new-primitives.html#use-server'>§20</a>).
+      >, <a href='23-new-primitives.html#use-server'>§23</a>).
     </li>
     <li>
       <a href='https://react.dev/reference/rsc/use-client' target='_blank' rel='noopener'
@@ -342,14 +363,14 @@ import CompareCol from '../../components/CompareCol.astro';
     <li>
       <a href='https://react.dev/reference/react/use' target='_blank' rel='noopener'>use</a>:
       reading promises with Suspense semantics (<a href='11-suspense-streaming.html'>§11</a>, <a
-        href='20-new-primitives.html#use'>§20</a
+        href='23-new-primitives.html#use'>§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react/useActionState' target='_blank' rel='noopener'
         >useActionState</a
       >: an action's result as form state plus a pending flag; replaced useFormState (<a
-        href='20-new-primitives.html#use-action-state'>§20</a
+        href='23-new-primitives.html#use-action-state'>§23</a
       >).
     </li>
     <li>
@@ -358,19 +379,19 @@ import CompareCol from '../../components/CompareCol.astro';
         target='_blank'
         rel='noopener'>useFormStatus</a
       >: nearest-form pending state for composable submit buttons (<a
-        href='20-new-primitives.html#use-form-status'>§20</a
+        href='23-new-primitives.html#use-form-status'>§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react/useOptimistic' target='_blank' rel='noopener'
         >useOptimistic</a
       >: optimistic values with automatic revert on failure (<a
-        href='20-new-primitives.html#use-optimistic'>§20</a
+        href='23-new-primitives.html#use-optimistic'>§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react/useId' target='_blank' rel='noopener'>useId</a>:
-      hydration-safe unique ids (<a href='20-new-primitives.html#use-id'>§20</a>).
+      hydration-safe unique ids (<a href='23-new-primitives.html#use-id'>§23</a>).
     </li>
     <li>
       <a
@@ -378,52 +399,52 @@ import CompareCol from '../../components/CompareCol.astro';
         target='_blank'
         rel='noopener'>useSyncExternalStore</a
       >: external-store subscriptions with a server snapshot (<a
-        href='20-new-primitives.html#use-sync-external-store'>§20</a
+        href='23-new-primitives.html#use-sync-external-store'>§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react/useEffectEvent' target='_blank' rel='noopener'
         >useEffectEvent</a
       >: non-reactive effect logic; stable in 19.2 (<a
-        href='20-new-primitives.html#use-effect-event'>§20</a
+        href='23-new-primitives.html#use-effect-event'>§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react/Activity' target='_blank' rel='noopener'
         >Activity</a
-      >: hiding and restoring subtrees without unmounting (<a href='20-new-primitives.html#activity'
-        >§20</a
+      >: hiding and restoring subtrees without unmounting (<a href='23-new-primitives.html#activity'
+        >§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react/ViewTransition' target='_blank' rel='noopener'
         >ViewTransition</a
       >: canary-only status verified 2026-07-17; watch for stabilization (<a
-        href='20-new-primitives.html#view-transition'>§20</a
+        href='23-new-primitives.html#view-transition'>§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react/Profiler' target='_blank' rel='noopener'
         >Profiler</a
-      >: programmatic render-cost measurement (<a href='20-new-primitives.html#profiler'>§20</a>).
+      >: programmatic render-cost measurement (<a href='23-new-primitives.html#profiler'>§23</a>).
     </li>
     <li>
       <a href='https://react.dev/learn/react-compiler' target='_blank' rel='noopener'
         >React Compiler</a
-      >: automatic memoization and 1.0-era guidance (<a href='20-new-primitives.html#compiler'
-        >§20</a
+      >: automatic memoization and 1.0-era guidance (<a href='23-new-primitives.html#compiler'
+        >§23</a
       >).
     </li>
     <li>
       <a href='https://react.dev/reference/react-dom/components/form' target='_blank' rel='noopener'
         >form (react-dom)</a
       >: function-action form semantics underlying Next's Form (<a
-        href='20-new-primitives.html#form'>§20</a
+        href='23-new-primitives.html#form'>§23</a
       >).
     </li>
   </ul>
 
-  <h2 id='talks'>21.3 Talks and essays</h2>
+  <h2 id='talks'>24.3 Talks and essays</h2>
   <p>
     The primary sources for the "voices" table in
     <a href='01-introduction.html#direction'>§1</a>: the platform's authors saying server-first out
@@ -485,7 +506,7 @@ import CompareCol from '../../components/CompareCol.astro';
     </li>
   </ul>
 
-  <h2 id='ecosystem'>21.4 Vercel and ecosystem</h2>
+  <h2 id='ecosystem'>24.4 Vercel and ecosystem</h2>
   <ul>
     <li>
       <a
@@ -511,7 +532,7 @@ import CompareCol from '../../components/CompareCol.astro';
     </li>
   </ul>
 
-  <h2 id='community'>21.5 Community and secondary</h2>
+  <h2 id='community'>24.5 Community and secondary</h2>
   <p>
     Used for verification and narrative cross-checks only; where a claim matters, it is anchored to
     the official sources above.

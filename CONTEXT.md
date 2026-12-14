@@ -28,7 +28,7 @@ slide-deck authoring system (see below).
 
 ## Repo map
 
-- `src/pages/sections/NN-slug.astro` — the 21 chapters (the content). §19 is a generic client-first
+- `src/pages/sections/NN-slug.astro` — the 24 chapters (the content). §22 is a generic client-first
   anti-pattern case study; keep the guide free of employer/codebase-specific content.
 - `src/pages/index.astro` — the cover / TOC. `src/dev/deck.astro` — the deck view (dev-only route,
   injected by astro.config.mjs under `astro dev` only).
@@ -166,7 +166,9 @@ start a headless `claude -p` run. See `publish/README.md`.
 
 ## Status (update as things change)
 
-- Guide: 21 chapters, complete and building clean.
+- Guide: 24 chapters, complete and building clean. Part D "Own the Data" (§18 State Management,
+  §19 The Network Boundary, §20 Component Library Design) was added 2026-12-14; the old §18-21
+  became §21-24 (Part E: Applied, then the Appendix).
 - Notes system: done (create-on-type → DB, doc-wide panel, cross-page jump, cancel/click-out).
 - Deck system: Phase 1–3 built (models, `/api/deck`, deck mode + panel, `/deck` presentation,
   distributable, deck-surface + inclusion notes, stored/auto titles). The schema is in sync: the
