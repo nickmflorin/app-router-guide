@@ -527,7 +527,14 @@ flowchart TB
         >server cache for what the page is born with; client cache for what it learns afterwards.</strong
       >
       If you find most of a page's data flowing through SWR, the problem isn't the caching: the fetching
-      is on the wrong side of the boundary.
+      is on the wrong side of the boundary. It is also a second cache with its own invalidation:
+      <code>revalidateTag</code>, <code>revalidatePath</code> and <a
+        href='https://nextjs.org/docs/app/api-reference/functions/use-router'
+        target='_blank'
+        rel='noopener'><code>router.refresh()</code></a
+      > re-render server components and merge a fresh RSC payload, keeping client-side state as it was,
+      so none of them reaches SWR's entries. Only <code>mutate()</code> or SWR's own revalidation refreshes
+      those, and a page split across both caches has to invalidate both.
     </p>
   </Callout>
 
@@ -963,6 +970,12 @@ flowchart TB
         href='https://nextjs.org/docs/app/guides/migrating-to-cache-components'
         target='_blank'
         rel='noopener'>Next.js: Migrating to Cache Components</a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/api-reference/functions/use-router'
+        target='_blank'
+        rel='noopener'>Next.js: <code>router.refresh()</code></a
       >
       · <a href='https://swr.vercel.app' target='_blank' rel='noopener'>SWR docs</a>. Full list in <a
         href='24-references.html'>§24</a

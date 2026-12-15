@@ -156,8 +156,16 @@ import CompareCol from '../../components/CompareCol.astro';
         href='https://nextjs.org/docs/app/api-reference/functions/use-router'
         target='_blank'
         rel='noopener'>useRouter: router.refresh()</a
-      >: refresh for mutations outside server actions (<a
-        href='05-client-server-boundaries.html#refresh'>§5.8</a
+      >: refresh for mutations outside server actions; merges a fresh RSC payload and keeps
+      client-side state (<a href='05-client-server-boundaries.html#refresh'>§5.8</a>, <a
+        href='16-dedupe-caching.html#client'>§16.3</a
+      >).
+    </li>
+    <li>
+      <a href='https://nextjs.org/docs/app/guides/data-security' target='_blank' rel='noopener'
+        >Guide: Data Security</a
+      >: props passed to client components reach the client in full; pass only the fields rendered (<a
+        href='05-client-server-boundaries.html#what-it-means'>§5.1</a
       >).
     </li>
     <li>
@@ -326,6 +334,21 @@ import CompareCol from '../../components/CompareCol.astro';
         >'use client' directive</a
       >: module-graph semantics and serialization rules (<a href='05-client-server-boundaries.html'
         >§5</a
+      >).
+    </li>
+    <li>
+      <a
+        href='https://react.dev/reference/react-dom/client/hydrateRoot'
+        target='_blank'
+        rel='noopener'>hydrateRoot</a
+      >: hydration attaches client components to server HTML and must reproduce its output (<a
+        href='05-client-server-boundaries.html#what-it-means'>§5.1</a
+      >).
+    </li>
+    <li>
+      <a href='https://react.dev/reference/react/memo' target='_blank' rel='noopener'>memo</a>: a
+      wrapper that accepts JSX as children doesn't re-render them when its own state updates (<a
+        href='05-client-server-boundaries.html#children-pattern'>§5.4</a
       >).
     </li>
     <li>

@@ -297,7 +297,16 @@ flowchart LR
       <strong>Client components still render on the server once.</strong> "Client" doesn't mean "skips
       SSR": their initial HTML is server-rendered, then hydrated in the browser. What you lose at the
       boundary isn't the first paint; it's <code>async</code>/<code>await</code>
-      data access, zero-bundle rendering, and everything else in Part A.
+      data access, zero-bundle rendering, and everything else in Part A. Two consequences follow. The
+      directive alone never makes a route dynamic: client components are prerendered into the static shell
+      like everything else, and only request-time APIs (<code>cookies()</code>,
+      <code>headers()</code>, <code>searchParams</code>) and uncached data push work to request time
+      (<a href='04-ssr.html#page-cache'>§4.4</a>). And the render work is paid twice: hydration runs
+      every client component again in the browser before its handlers attach, while server
+      components are never sent to the browser at all, so a tree that is client from the top repeats
+      all of its rendering on the main thread before the page can respond to input (<a
+        href='11-suspense-streaming.html#streaming-vitals'>§11.2</a
+      >).
     </li>
     <li>
       <strong>Props crossing the boundary must be serializable.</strong> The server sends them over the
@@ -305,7 +314,12 @@ flowchart LR
       (<a href='https://react.dev/reference/rsc/use-server' target='_blank' rel='noopener'
         >Server Actions</a
       > and JSX are the special, allowed exceptions.) If you're fighting serialization errors, the boundary
-      is probably in the wrong place.
+      is probably in the wrong place. They also cross in full: props are serialized into the RSC payload
+      (<a href='04-ssr.html#routing'>§4.5</a>), which is inlined in the page's HTML on first load,
+      so a client component handed a whole 50-field record ships all 50 fields, rendered or not.
+      That is a security matter as well as a size one, because every field is readable in the page
+      source. Pass a client component only the fields it renders; a server component sends only its
+      output.
     </li>
     <li>
       <strong>The dependency arrow points one way.</strong> A client module can't import a server component;
@@ -771,6 +785,15 @@ flowchart TB
     > or <code>QueryClientProvider</code> is a client component, but rendered as a thin wrapper around
     <code>&#123;children&#125;</code> near the root, it converts nothing below it: the children pass through,
     still server components.
+  </p>
+  <p>
+    The slot also narrows re-renders. React re-renders a component whenever its parent re-renders,
+    so state held at the top of a client component that imports its subtree re-renders that whole
+    subtree on every change. When the wrapper receives its contents as <code>children</code>
+    instead, React knows they don't need to re-render when the wrapper's own state updates: toggling the
+    section above re-renders the shell and nothing inside it.
+    <Chip k='react' />
+    <Chip k='very' />
   </p>
 
   <h2 id='third-party'>5.5 Third-party components and boundary hygiene</h2>
@@ -1803,14 +1826,19 @@ flowchart LR
       <strong>No server components below it.</strong> An <code>async</code> component can't render under
       a client parent (only pass <em>through</em> one, via slots,
       <a href='#children-pattern'>§5.4</a>, which this shape never uses because it imports
-      everything it renders).
+      everything it renders). Under partial prerendering that also makes the static shell coarse:
+      the subtree can hold no async server component inside a Suspense boundary of its own, so
+      server data reaches it only as a promise a server component above it started and passed down,
+      read with <code>use()</code> (<a href='11-suspense-streaming.html#promises-as-props'>§11.2</a
+      >).
     </li>
     <li>
-      <strong>No first-paint content, no cached pages.</strong> The data loads after hydration, so the
+      <strong>No first-paint content, no cached content.</strong> The data loads after hydration, so the
       first response is a shell: nothing to stream (<a href='11-suspense-streaming.html#streaming'
         >§11.2</a
-      >), nothing for the route cache to keep (<a href='04-ssr.html#page-cache'>§4.4</a>). Every
-      visitor re-pays every fetch, forever.
+      >), nothing but that shell for the route cache to keep (<a href='04-ssr.html#page-cache'
+        >§4.4</a
+      >). Every visitor re-pays every fetch, forever.
     </li>
     <li>
       <strong>The timing problems return.</strong> Content depends on request ordering again: waterfalls
@@ -3011,13 +3039,26 @@ flowchart TB
       ·
       <a href='https://react.dev/reference/rsc/server-components' target='_blank' rel='noopener'
         >Server Components</a
-      >. Next.js docs:
+      >
+      ·
+      <a
+        href='https://react.dev/reference/react-dom/client/hydrateRoot'
+        target='_blank'
+        rel='noopener'>hydrateRoot</a
+      >
+      ·
+      <a href='https://react.dev/reference/react/memo' target='_blank' rel='noopener'>memo</a>
+      (JSX as children skips re-renders). Next.js docs:
       <a
         href='https://nextjs.org/docs/app/getting-started/server-and-client-components'
         target='_blank'
         rel='noopener'>Server and Client Components</a
       >
-      (composition patterns, third-party wrappers, context providers). Full list in
+      (composition patterns, third-party wrappers, context providers, props in the RSC payload) ·
+      <a href='https://nextjs.org/docs/app/guides/data-security' target='_blank' rel='noopener'
+        >Data Security</a
+      >
+      (what props expose to the client). Full list in
       <a href='24-references.html'>§24</a>.
     </p>
   </GoDeeper>
