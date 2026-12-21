@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 153" width="748" height="153" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-blue-ink { fill:#0757ba }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-gray { fill:#737373 }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-soft { fill:#e7f5ee }
+.fill-dg-ink { fill:#171717 }
+.fill-dg-teal-ink { fill:#0e7490 }
+.fill-dg-teal-soft { fill:#e0f5f9 }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-gray { stroke:#737373 }
+.stroke-dg-green { stroke:#2ea06d }
+.stroke-dg-teal { stroke:#0891b2 }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="152" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<defs>
+                <marker
+                  id="aFlt"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2 1 L 8.5 5 L 2 9"
+                    fill="none"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <text
+                class="fill-dg-ink"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                One filter change, one RSC round trip
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="8"
+                y="42"
+                width="140"
+                height="40"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-teal-ink" x="78" y="58" font-size="9" text-anchor="middle">
+                filter leaf
+              </text>
+              <text class="fill-dg-teal-ink" x="78" y="70" font-size="9" text-anchor="middle">
+                writes ?status
+              </text>
+              <text class="fill-dg-gray" x="179" y="54" font-size="7.5" text-anchor="middle">
+                transition
+              </text>
+              <path
+                class="stroke-dg-gray"
+                d="M 148 62 L 210 62"
+                fill="none"
+                stroke-width="1.3"
+                marker-end="url(#aFlt)"
+              ></path>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="212"
+                y="42"
+                width="104"
+                height="40"
+                rx="6"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="264"
+                y="62"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                URL changes
+              </text>
+              <text class="fill-dg-gray" x="347" y="54" font-size="7.5" text-anchor="middle">
+                RSC request
+              </text>
+              <path
+                class="stroke-dg-gray"
+                d="M 316 62 L 378 62"
+                fill="none"
+                stroke-width="1.3"
+                marker-end="url(#aFlt)"
+              ></path>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="380"
+                y="42"
+                width="140"
+                height="40"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="450" y="58" font-size="9" text-anchor="middle">
+                server re-renders
+              </text>
+              <text class="fill-dg-blue-ink" x="450" y="70" font-size="9" text-anchor="middle">
+                and refetches
+              </text>
+              <text class="fill-dg-gray" x="551" y="54" font-size="7.5" text-anchor="middle">
+                RSC payload
+              </text>
+              <path
+                class="stroke-dg-gray"
+                d="M 520 62 L 582 62"
+                fill="none"
+                stroke-width="1.3"
+                marker-end="url(#aFlt)"
+              ></path>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="584"
+                y="42"
+                width="128"
+                height="40"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-green-ink" x="648" y="58" font-size="9" text-anchor="middle">
+                table region
+              </text>
+              <text class="fill-dg-green-ink" x="648" y="70" font-size="9" text-anchor="middle">
+                swaps in place
+              </text>
+              <text class="fill-dg-gray" x="360" y="106" font-size="9" text-anchor="middle">
+                the chrome, sidebar, filters bar, and scroll position all persist;
+              </text>
+              <text class="fill-dg-gray" x="360" y="119" font-size="9" text-anchor="middle">
+                only the table subtree re-renders, with no document reload
+              </text>
+</svg>

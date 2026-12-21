@@ -115,27 +115,13 @@ the page's total length is also data-dependent, the scrollbar jumps as each tabl
 app chrome is the only thing standing still. Auto-height is not a neutral default; it is a decision
 to let the data lay out the page.
 
-```mermaid
-flowchart LR
-  G1("pre-data: 50/50 skeletons<br/>half each, plausible"):::amberdash
-  G1 -->|"data lands, skewed like real data always is"| G2("Assignments · 1 row: dead space in its half<br/>Submissions · 50 rows: crammed + scrolling"):::red
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
+![The 50/50 guess is stable (nothing moves when data lands) but wrong](diagrams/13-designing-for-the-unknown-1.svg)
 
 > The 50/50 guess is stable (nothing moves when data lands) but wrong: real row counts are skewed,
 > so one table drowns in dead space while the other scrolls inside a cramped half. Stability
 > achieved, usability lost.
 
-```mermaid
-flowchart LR
-  H1("pre-data: min-heights<br/>compact, tidy, a lie"):::amberdash
-  H1 -->|"30 rows land on top"| H2("top table grows tenfold<br/>Submissions shoved below the fold, every load"):::red
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
+![The min-height guess inverts the failure](diagrams/13-designing-for-the-unknown-2.svg)
 
 > The min-height guess inverts the failure: the pre-data state is compact and tidy, and then the
 > real content arrives and rewrites the page. The top table grows tenfold and the bottom table is
@@ -159,14 +145,7 @@ to be in the room:
   vertical axis entirely. If the user rarely needs both tables at once, the stack was the wrong
   composition to begin with.
 
-```mermaid
-flowchart LR
-  I1("pre-data: panes fixed by design<br/>Assignments 40% · Submissions 60%, reserved"):::blue
-  I1 -->|"data lands"| I2("same frame: the 1 row shows inside its pane<br/>the 50 rows scroll inside theirs · stable, still a compromise"):::amber
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-```
+![The stable version of the same page, drawn in the color it deserves](diagrams/13-designing-for-the-unknown-3.svg)
 
 > The stable version of the same page, drawn in the color it deserves: this is the better choice
 > among the survivable ones, not a good outcome. The panes' geometry is identical before and after
@@ -214,33 +193,7 @@ once for the largest step and let smaller steps breathe inside it, or anchor the
 only ever extends downward. Both are decisions about the _set_ of steps, which is precisely what a
 per-artboard mock never forces anyone to make.
 
-```mermaid
-flowchart LR
-  subgraph PS["Sized per step"]
-    direction LR
-    W1("Step 1 · pick items<br/>mid-size dialog"):::neutral
-    W1 --> W2("Confirm?<br/>small dialog, re-centered"):::amber
-    W2 --> W3("Step 3 · split-pane review<br/>large dialog, re-centered again"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style PS fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
-
-```mermaid
-flowchart LR
-  subgraph OF["One frame for the flow"]
-    direction LR
-    X1("Step 1 · pick items"):::green
-    X1 --> X2("Confirm?<br/>centered inside the same frame"):::green
-    X2 --> X3("Step 3 · split-pane review<br/>same frame; the buttons never move"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style OF fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The same three-step flow, mocked per artboard versus designed as a set](diagrams/13-designing-for-the-unknown-4.svg)
 
 > The same three-step flow, mocked per artboard versus designed as a set. In the top row every step
 > is individually fine and the flow is chaos: the frame and the actions relocate on each click. In
@@ -266,14 +219,7 @@ The failure mode is worth seeing before the fix. Give each step its own drawer c
 flow tears itself down on every advance: React sees a different element type each time, so it
 unmounts the entire tree the user is standing in and mounts a lookalike.
 
-```mermaid
-flowchart LR
-  D1("PickLearnersDrawer<br/>whole structure: header + content + footer"):::bad
-  D1 -->|"unmount, remount"| D2("ReviewConflictsDrawer<br/>whole structure: header + content + footer"):::bad
-  D2 -->|"unmount, remount"| D3("ConfirmAssignmentsDrawer<br/>whole structure: header + content + footer"):::bad
-  linkStyle default stroke:#b3261e,stroke-width:1.5px
-  classDef bad fill:#fdecea,stroke:#b3261e,color:#b3261e,stroke-dasharray:5 4
-```
+![A drawer per step](diagrams/13-designing-for-the-unknown-5.svg)
 
 > A drawer per step. The dashed red box is the entire drawer, and every frame is a near-clone of its
 > neighbors (same header, same content frame, same footer), yet all of it is unmounted and remounted
@@ -310,25 +256,7 @@ renders once per open; between the static pieces sits a **static content region*
 _inside_ that region changes, and the inner frame is what decides how to use the reserved space: cap
 at it and scroll, or take all of it and center.
 
-```mermaid
-flowchart LR
-  EM("empty / loading state<br/>fills full height & width; content centered"):::amber
-  LS("list state<br/>at most full height; scrolls inside"):::amber
-  EM -->|"slots in"| C1
-  LS -->|"slots in"| C1
-  subgraph SW["Wizard drawer · fills viewport height; disallows overflow"]
-    direction TB
-    h1("Drawer header · static"):::blue
-    h1 --> r1("content region · static: reserves & fills the space<br/>for the dynamic content below"):::blue
-    r1 --> C1("step content · dynamic"):::amberdash
-    C1 --> f1("Footer: Previous / Next · static"):::blue
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style SW fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#ffffff,stroke:#b45309,color:#8a5a00
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
+![The wizard-flow anatomy](diagrams/13-designing-for-the-unknown-6.svg)
 
 > The wizard-flow anatomy. The outer double-headed arrow: the drawer fills the viewport height and
 > disallows overflow, so the frame itself can never grow or scroll. The inner double-headed arrow:
@@ -426,24 +354,7 @@ When the "steps" aren't ordered, the shell gains a tab bar and loses the footer,
 doesn't change: the tab bar is part of the static frame, the content region below it is a static
 container, and only the panel inside that region swaps.
 
-```mermaid
-flowchart LR
-  EM("empty / loading state<br/>fills full height & width; content centered"):::amber
-  LS("list state<br/>at most full height; scrolls inside"):::amber
-  EM -->|"slots in"| C2
-  LS -->|"slots in"| C2
-  subgraph TD["Tabbed drawer · fills viewport height; disallows overflow"]
-    direction TB
-    h2("Drawer header + tab tiles · static<br/>active tab is the darker tile"):::blue
-    h2 --> r2("content region · static: reserves & fills the space<br/>for the dynamic content below"):::blue
-    r2 --> C2("tab content · dynamic"):::amberdash
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style TD fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#ffffff,stroke:#b45309,color:#8a5a00
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
+![The tabbed anatomy](diagrams/13-designing-for-the-unknown-7.svg)
 
 > The tabbed anatomy: the same two double-headed arrows (the drawer fills the viewport height and
 > disallows overflow; the static blue content region reserves and fills the space below the tab

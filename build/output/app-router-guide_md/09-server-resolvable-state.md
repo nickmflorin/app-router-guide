@@ -32,16 +32,7 @@ docs can point at a specific view), and **supportable** ("send me the link" repl
 dropdown you touched"). A view that lives in component state has none of these; it dies with the
 tab.
 
-```mermaid
-flowchart LR
-  U1("/programs/42 · route param"):::blue -->|"resolves to"| P1("page header: Program 42 · Algebra I"):::neutral
-  U2("/reports · route segment"):::blue -->|"resolves to"| P2("active tab: Reports"):::neutral
-  U3("?q=algebra · search param"):::blue -->|"resolves to"| P3("search input: algebra"):::neutral
-  U4("&page=3 · search param"):::blue -->|"resolves to"| P4("pagination: page 3"):::neutral
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-```
+![One URL, /programs/42/reports?q=algebra&page=3, is a complete, serialized description of this view](diagrams/09-server-resolvable-state-1.svg)
 
 > One URL, `/programs/42/reports?q=algebra&page=3`, is a complete, serialized description of this
 > view: the page, the active tab, the search text, and the pagination all resolve from it, on the
@@ -378,58 +369,7 @@ data and nearly the same code, where separate folders would be ceremony; and emb
 too minor to deserve routes. When you do use it, [§9.4](#url-writes)'s transition-plus-optimistic
 recipe is what keeps it feeling native.
 
-```mermaid
-flowchart LR
-  subgraph T1["1 · bar in each page"]
-    direction LR
-    p1("layout: persists"):::neutral --> p2("bar: re-renders, cheap"):::amber
-    p2 --> p3("panel: segment swaps in"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style T1 fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
-
-```mermaid
-flowchart LR
-  subgraph T2["2 · bar in the layout"]
-    direction LR
-    q1("layout: persists"):::neutral --> q2("bar: persists"):::neutral
-    q2 --> q3("panel: segment swaps in"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style T2 fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
-
-```mermaid
-flowchart LR
-  subgraph T3["3 · a @view slot"]
-    direction LR
-    r1("layout + siblings: persist"):::neutral --> r2("bar: persists"):::neutral
-    r2 --> r3("panel: slot swaps in"):::cyan
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style T3 fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
-
-```mermaid
-flowchart LR
-  subgraph T4["4 · ?tab= param"]
-    direction LR
-    s1("layout: persists"):::neutral --> s2("bar: re-renders"):::amber
-    s2 --> s3("panel: re-renders with the page"):::amber
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style T4 fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-```
+![The same tab click, four blast radii](diagrams/09-server-resolvable-state-2.svg)
 
 > The same tab click, four blast radii. Approaches 1 and 2 swap a route segment beneath a persistent
 > layout (2 additionally never repaints the bar); Approach 3 confines the swap to one slot while
@@ -548,18 +488,7 @@ inverts that: the only client code is the individual inputs, each writing one pa
 the table is a server component that reads those params and fetches. Nothing else on the page is
 interactive, so nothing else ships JavaScript.
 
-```mermaid
-flowchart TB
-  hdr("App chrome + page header · static"):::blue
-  hdr --> fb("Filters bar")
-  fb --> st("Status select · client leaf, writes ?status"):::cyan
-  fb --> q("Search input · client leaf, writes ?q"):::cyan
-  fb --> tbl("Programs table · server component<br/>reads searchParams, fetches, behind Suspense"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The same anatomy as everywhere else in the guide](diagrams/09-server-resolvable-state-3.svg)
 
 > The same anatomy as everywhere else in the guide: the chrome and the page header are static, the
 > two filter inputs are the page's only client leaves (each owns one control and writes one param),
@@ -732,16 +661,7 @@ transition; the router issues an RSC request for the same route; the server re-r
 place ([§4.5](04-ssr.md#routing)). The document never reloads, and the parts that did not change
 (the chrome, the sidebar, the filters bar and its focus, the scroll position) are never touched.
 
-```mermaid
-flowchart LR
-  leaf("filter leaf writes ?status"):::cyan -->|"transition"| url("URL changes"):::blue
-  url -->|"RSC request"| srv("server re-renders and refetches"):::blue
-  srv -->|"RSC payload"| tbl("table region swaps in place"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![One filter change is one small RSC round trip, not a page load](diagrams/09-server-resolvable-state-4.svg)
 
 > One filter change is one small RSC round trip, not a page load. Because the App Router runs the
 > navigation as a transition, the already-revealed Suspense boundary keeps the old rows on screen

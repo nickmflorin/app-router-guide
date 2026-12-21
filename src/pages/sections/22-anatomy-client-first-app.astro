@@ -288,39 +288,6 @@ import CodeCaption from '../../components/CodeCaption.astro';
       </text>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart TB
-  subgraph TD["Today: the browser assembles the page"]
-    direction TB
-    t1("Browser requests /programs/42<br/>the user is waiting from here · round trip 1"):::neutral
-    t1 --> t2("Server returns an empty shell<br/>no content in the HTML, just a bundle"):::amber
-    t2 --> t3("Bundle downloads, React hydrates<br/>effects fire only after mount"):::amber
-    t3 --> t4("fetch('/api/proxy/programs/42')<br/>route handler adds a hop upstream · round trips 2 + 3"):::amber
-    t4 --> t5("Data arrives, content renders<br/>first content: after 3 round trips + hydration"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style TD fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-%%split%%
-flowchart TB
-  subgraph MO["The model: the server sends the page"]
-    direction TB
-    m1("Browser requests /programs/42<br/>one round trip, one hop"):::neutral
-    m1 --> m2("Async server component runs<br/>calls the upstream API directly"):::blue
-    m2 --> m3("HTML streams, content included<br/>client JS only for interactive leaves"):::green
-    m3 --> m4("First content: in the first response"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style MO fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
-
     <Fragment slot='caption'>
       The representative trace: a 5-line server <code>page.tsx</code> hands off to a <code
         >"use client"</code
@@ -858,44 +825,51 @@ flowchart TB
 
   <h2 id='chain'>22.5 How the patterns cause each other</h2>
   <p>
-    The eight patterns read like a list, but in a real codebase they are usually one chain, and seeing
-    the chain is what makes the fix order obvious. It starts with a single decision: <strong>the browser
-    is made the API client</strong>. Everything after follows.
+    The eight patterns read like a list, but in a real codebase they are usually one chain, and
+    seeing the chain is what makes the fix order obvious. It starts with a single decision: <strong
+      >the browser is made the API client</strong
+    >. Everything after follows.
   </p>
   <ol>
     <li>
-      Because the browser calls the API, <strong>the access token has to live in the browser</strong>
+      Because the browser calls the API, <strong>the access token has to live in the browser</strong
+      >
       (<a href='19-network-boundary.html#credentials'>§19.3</a>).
     </li>
     <li>
-      Because data arrives in the browser, it is kept in <strong>client stores</strong>, usually several
-      of them (<a href='18-state-management.html#copies'>§18.1</a>).
+      Because data arrives in the browser, it is kept in <strong>client stores</strong>, usually
+      several of them (<a href='18-state-management.html#copies'>§18.1</a>).
     </li>
     <li>
       Because there are copies, <strong>every mutation must patch every store by hand</strong>, and
-      <code>router.refresh()</code> and reloads fill the gaps (<a href='18-state-management.html#mutations'
-        >§18.3</a
+      <code>router.refresh()</code> and reloads fill the gaps (<a
+        href='18-state-management.html#mutations'>§18.3</a
       >).
     </li>
     <li>
-      Because the stores and their providers are client-side, <strong>pages and layouts go client</strong>
+      Because the stores and their providers are client-side, <strong
+        >pages and layouts go client</strong
+      >
       (Pattern 2).
     </li>
     <li>
-      Because rendering happens in the browser, <strong>caching and streaming have nothing to work
-      on</strong> (Patterns 5 and 7).
+      Because rendering happens in the browser, <strong
+        >caching and streaming have nothing to work on</strong
+      > (Patterns 5 and 7).
     </li>
     <li>
-      Because callers are already client components, <strong>shared UI is designed around callbacks and
-      <code>router.push</code></strong> (<a href='20-component-library-design.html#links'>§20.2</a>),
-      which pushes the client boundary higher still.
+      Because callers are already client components, <strong
+        >shared UI is designed around callbacks and
+        <code>router.push</code></strong
+      > (<a href='20-component-library-design.html#links'>§20.2</a>), which pushes the client
+      boundary higher still.
     </li>
   </ol>
   <p>
-    Read in reverse, the chain is the path out. Move the first link (reads and writes onto the server,
-    behind a data layer that holds the credentials) and each later link loses its reason to exist:
-    there is nothing to copy into a store, nothing to patch after a mutation, no reason for a page to be
-    a client component, and no caller that needs a callback.
+    Read in reverse, the chain is the path out. Move the first link (reads and writes onto the
+    server, behind a data layer that holds the credentials) and each later link loses its reason to
+    exist: there is nothing to copy into a store, nothing to patch after a mutation, no reason for a
+    page to be a client component, and no caller that needs a callback.
   </p>
 
   <h2 id='path'>22.6 The path out</h2>
@@ -949,9 +923,9 @@ flowchart TB
       <tr>
         <td>4</td>
         <td>
-          <strong>Move authorization and credentials server-side:</strong> guard components become
-          checks in the data access layer, tokens stay behind an opaque session, and the proxy only does
-          the coarse sign-in redirect.
+          <strong>Move authorization and credentials server-side:</strong> guard components become checks
+          in the data access layer, tokens stay behind an opaque session, and the proxy only does the
+          coarse sign-in redirect.
         </td>
         <td><a href='19-network-boundary.html'>§19</a></td>
       </tr>
@@ -981,8 +955,8 @@ flowchart TB
       <tr>
         <td>7</td>
         <td>
-          <strong>Fix the shared components</strong> so the boundary stays low: navigation as links,
-          data and elements instead of callbacks, CSS instead of viewport hooks.
+          <strong>Fix the shared components</strong> so the boundary stays low: navigation as links, data
+          and elements instead of callbacks, CSS instead of viewport hooks.
         </td>
         <td><a href='20-component-library-design.html'>§20</a></td>
       </tr>

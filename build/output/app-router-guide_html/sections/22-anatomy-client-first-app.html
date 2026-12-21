@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Anatomy of a Client-First App - App Router Guide</title>
     <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+    <link rel="stylesheet" href="../_astro/GuidePage.qKp02hhQ.css" />
   </head>
   <body>
     <div class="shell">
@@ -554,37 +554,6 @@
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>flowchart TB
-  subgraph TD["Today: the browser assembles the page"]
-    direction TB
-    t1("Browser requests /programs/42<br/>the user is waiting from here · round trip 1"):::neutral
-    t1 --> t2("Server returns an empty shell<br/>no content in the HTML, just a bundle"):::amber
-    t2 --> t3("Bundle downloads, React hydrates<br/>effects fire only after mount"):::amber
-    t3 --> t4("fetch('/api/proxy/programs/42')<br/>route handler adds a hop upstream · round trips 2 + 3"):::amber
-    t4 --> t5("Data arrives, content renders<br/>first content: after 3 round trips + hydration"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style TD fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-%%split%%
-flowchart TB
-  subgraph MO["The model: the server sends the page"]
-    direction TB
-    m1("Browser requests /programs/42<br/>one round trip, one hop"):::neutral
-    m1 --> m2("Async server component runs<br/>calls the upstream API directly"):::blue
-    m2 --> m3("HTML streams, content included<br/>client JS only for interactive leaves"):::green
-    m3 --> m4("First content: in the first response"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style MO fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
-            </template>
             <figcaption>
               The representative trace: a 5-line server <code>page.tsx</code> hands off to a
               <code>"use client"</code> page whose children fetch through a proxy route after

@@ -18,30 +18,7 @@ renders an empty shell around them. **`Next.js`** **`Critical`** Everything this
 side of the wire. A request that goes from the browser straight to someone else's server goes
 _around_ all of it.
 
-```mermaid
-flowchart LR
-  B1("browser:<br/>token + API client"):::amber
-  E1("external API"):::amber
-  S1("your server:<br/>an empty shell"):::gray
-  B1 -->|"calls directly"| E1
-  B1 -.-|"bypassed"| S1
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef gray fill:#f2f2f2,stroke:#c9c9c9,color:#666666
-```
-
-```mermaid
-flowchart LR
-  B2("browser"):::blue
-  A2("your app:<br/>RSC · actions · route handlers"):::green
-  E2("external API"):::teal
-  B2 -->|"same origin"| A2
-  A2 -->|"credentials"| E2
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![Above, the server renders a shell and the browser does the data work itself, carrying the credentials to do it](diagrams/19-network-boundary-1.svg)
 
 > Above, the server renders a shell and the browser does the data work itself, carrying the
 > credentials to do it. Below, the browser makes same-origin requests only; your app holds the

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bootstrapping the First Paint - App Router Guide</title>
     <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+    <link rel="stylesheet" href="../_astro/GuidePage.qKp02hhQ.css" />
   </head>
   <body>
     <div class="shell">
@@ -526,34 +526,6 @@
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>flowchart LR
-  subgraph CO["Client-owned view"]
-    direction LR
-    c1("JS + hydrate"):::neutral --> c2("fetch the view's data"):::amber
-    c2 --> c3("content replaces the skeleton"):::blue
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CO fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-%%split%%
-flowchart LR
-  subgraph BS["Bootstrapped view"]
-    direction LR
-    b1("server: fetch + render the view"):::blue
-    b1 --> b2("paint: complete<br/>zero spinners, zero skeletons"):::green
-    b2 -->|"browser idle"| b3("client query unpauses<br/>validates against the server copy"):::cyan
-    b3 -->|"an interaction"| b4("client refetch: just this data<br/>the live hook refires on its own"):::cyan
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style BS fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-</pre>
-            </template>
             <figcaption>
               The trade the bootstrap makes. The client-owned lane pays for its flexibility at the
               worst moment: the first paint. The bootstrapped lane pays later and off the critical
@@ -875,35 +847,6 @@ flowchart LR
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>flowchart LR
-  subgraph GC["The gate chain (before)"]
-    direction LR
-    a1("JS + hydrate"):::neutral --> a2("auth0 session"):::amber
-    a2 --> a3("user query (GraphQL)"):::amber
-    a3 --> a4("flags init (CDN)"):::amber
-    a4 --> a5("page renders · seconds of TTI"):::blue
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style GC fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-%%split%%
-flowchart LR
-  subgraph BC["Bootstrapped (after)"]
-    direction LR
-    b1("server: session + user + flags<br/>one pass, already known"):::blue
-    b1 --> b2("paint: complete<br/>the loader is gone"):::green
-    b2 -->|"idle"| b3("twins wake:<br/>validate + subscribe"):::cyan
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style BC fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-</pre>
-            </template>
             <figcaption>
               The real chain from that app's auth and page-loading work, condensed. Before: four
               serialized client-side gates, each showing a full-page loading screen, all resolving
@@ -1239,27 +1182,6 @@ flowchart LR
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>flowchart LR
-  subgraph FP["/reports · first paint"]
-    direction TB
-    f1("filters, search, sort, pagination:<br/>real controls"):::blue
-    f1 --> f2("real rows, bootstrapped by the server<br/>no skeletons anywhere"):::green
-  end
-  subgraph AI["after a filter is applied"]
-    direction TB
-    g1("controls: changed by the user"):::blue
-    g1 --> g2("stale rows under a refresh indicator<br/>only the keyed client query refetches"):::cyan
-  end
-  FP -->|"interaction"| AI
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style FP fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  style AI fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-</pre>
-            </template>
             <figcaption>
               Both halves of the bargain. At t₀ the page is complete because the server sourced the
               default view: controls, rows, and pagination all real, nothing waiting on the client.

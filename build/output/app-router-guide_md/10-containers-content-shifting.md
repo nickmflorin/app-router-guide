@@ -24,31 +24,7 @@ its space having been reserved.** And SPA-style pages have it worst, because whe
 after hydration ([§3](03-mental-model.md)), _every region_ is a late arrival landing in unreserved
 space, one request at a time, in whatever order the network decides.
 
-```mermaid
-flowchart LR
-  subgraph NR["No reservation"]
-    direction LR
-    A1("t₀: user is reading,<br/>cursor on the Save button"):::neutral
-    A1 -->|"stats land; no space was held"| A2("everything below is pushed down<br/>the click hits whatever moved"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style NR fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
-
-```mermaid
-flowchart LR
-  subgraph RC["Reserved container"]
-    direction LR
-    B1("t₀: same page<br/>⏳ container holds the space"):::amberdash
-    B1 -->|"same response lands"| B2("stats land in the held space<br/>nothing below ever knew"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style RC fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The same late-arriving stats block, frame by frame](diagrams/10-containers-content-shifting-1.svg)
 
 > The same late-arriving stats block, frame by frame. Top: no space was held, so the landing
 > displaces the text and the Save button mid-click. Bottom: the container held the space from first
@@ -168,19 +144,7 @@ export default function ReportsLayout({ children }) {
 }
 ```
 
-```mermaid
-flowchart LR
-  AH("App header (app layout)"):::blue
-  SB("Sidebar (app layout)"):::blue
-  subgraph RL["ReportsLayout"]
-    direction TB
-    RH("ReportsHeader<br/>sized by content, never scrolls"):::blue
-    MN("main · grow · overflow-y-auto"):::green
-  end
-  style RL fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The flex-grow-and-scroll frame from the snippet above, on the page](diagrams/10-containers-content-shifting-2.svg)
 
 > The flex-grow-and-scroll frame from the snippet above, on the page. The app layout owns the
 > chrome: the app header bar across the top and the sidebar down the left. `ReportsLayout` is the
@@ -210,26 +174,7 @@ against _navigation itself_: moving from one program's report to another swaps w
 containers while the frame (header, tabs, table chrome) never repaints. The page stops feeling like
 a sequence of pages and starts feeling like an application.
 
-```mermaid
-flowchart LR
-  subgraph RA["/programs/42/report · Report tab"]
-    direction TB
-    L1("Layout: header + tabs + content container<br/>painted once"):::blue
-    L1 --> C1("the Report tab: a table"):::green
-  end
-  subgraph RB["/programs/42/people · People tab"]
-    direction TB
-    L2("same Layout: header + tabs + container<br/>NOT re-rendered"):::blue
-    L2 --> C2("the People tab: a profile"):::amber
-  end
-  RA -->|"switch tab: only the content swaps"| RB
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style RA fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
-  style RB fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-```
+![A tab change within one program, drawn as what actually re-renders](diagrams/10-containers-content-shifting-3.svg)
 
 > A tab change within one program, drawn as what actually re-renders. Everything blue is the
 > layout's scaffold (the program header, the tab bar, the content container): it was painted on the
@@ -262,26 +207,7 @@ tear it down and rebuild it.
 └── levels/page.tsx         /levels
 ```
 
-```mermaid
-flowchart LR
-  subgraph SG1["/learners"]
-    direction TB
-    G1("(program) layout: header + tabs + container<br/>painted once for the whole group"):::blue
-    G1 --> H1("the learners table · Learners tab active"):::green
-  end
-  subgraph SG2["/evaluators"]
-    direction TB
-    G2("(program) layout: NOT re-rendered<br/>siblings share it via the route group"):::blue
-    G2 --> H2("the evaluators detail · Evaluators tab active"):::amber
-  end
-  SG1 -->|"navigate: only the page content swaps"| SG2
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style SG1 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style SG2 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-```
+![The sibling version of the previous figure](diagrams/10-containers-content-shifting-4.svg)
 
 > The sibling version of the previous figure. The routes are peers with different paths, yet the
 > header, the tab bar, and the content container belong to the `(program)` group's layout, so a
@@ -302,17 +228,7 @@ Each layout renders its own chrome plus `{children}`, and the next layer down (a
 a page) renders into that slot. The header and sidebar are written once, in the root, and every page
 in the application renders within them.
 
-```mermaid
-flowchart TB
-  root("app/layout.tsx · app shell: header + sidebar (once)"):::blue
-  root -->|"renders {children} into"| main("<main> (app layout) · reserves the space, overflow-hidden"):::blue
-  main -->|"the section layout fills it"| sec("app/programs/[id]/layout.tsx · section header + tabs (once)"):::blue
-  sec -->|"renders {children} into"| smain("<main> (section layout) · reserves the space"):::blue
-  smain -->|"the page fills it"| page("reports/page.tsx · content, fills the slot"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![Layers of chrome, each owning exactly one slice of the frame](diagrams/10-containers-content-shifting-5.svg)
 
 > Layers of chrome, each owning exactly one slice of the frame. The root layout renders the app
 > header and sidebar and drops its `<main>` in the middle; that `<main>` is a fixed content slot

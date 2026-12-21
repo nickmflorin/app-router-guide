@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 668 318" width="668" height="318" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-blue-ink { fill:#0757ba }
+.fill-dg-blue-ink-soft { fill:#527dad }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-gray { fill:#737373 }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-skel { fill:#cfe9dd }
+.fill-dg-green-soft { fill:#e7f5ee }
+.fill-dg-ink { fill:#171717 }
+.fill-dg-surface { fill:#fafafa }
+.fill-dg-teal-ink { fill:#0e7490 }
+.fill-dg-teal-soft { fill:#e0f5f9 }
+.fill-dg-white { fill:#fff }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-border { stroke:#c9c9c9 }
+.stroke-dg-green { stroke:#2ea06d }
+.stroke-dg-line { stroke:#e0e0e0 }
+.stroke-dg-teal { stroke:#0891b2 }
+</style>
+<rect x="-13.5" y="-13.5" width="667" height="317" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<text
+                class="fill-dg-ink"
+                x="320"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                A filterable table: what is static, what is a client leaf, what is server-rendered
+              </text>
+              <!-- app chrome frame -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="20"
+                y="28"
+                width="600"
+                height="236"
+                rx="8"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="32"
+                y="40"
+                width="576"
+                height="16"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="32"
+                y="64"
+                width="44"
+                height="188"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="54"
+                y="158"
+                font-size="7.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+                transform="rotate(-90 54 158)"
+              >
+                sidebar
+              </text>
+              <!-- page header -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="88"
+                y="64"
+                width="520"
+                height="24"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="98"
+                y="76"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                Programs
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="600"
+                y="76"
+                font-size="8"
+                text-anchor="end"
+                dominant-baseline="central"
+              >
+                page header (static)
+              </text>
+              <!-- filters bar -->
+              <!-- data-lint-ignore: scene - toolbar; inputs left-aligned, label right by design -->
+              <rect
+                class="fill-dg-surface stroke-dg-line"
+                data-lint-ignore="scene"
+                x="88"
+                y="96"
+                width="520"
+                height="32"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="98"
+                y="102"
+                width="120"
+                height="20"
+                rx="4"
+              ></rect>
+              <circle
+                class="fill-dg-teal-soft stroke-dg-teal"
+                cx="108"
+                cy="112"
+                r="3.5"
+                stroke-width="1.5"
+              ></circle>
+              <text
+                class="fill-dg-teal-ink"
+                x="150"
+                y="112"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                Status
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="226"
+                y="102"
+                width="180"
+                height="20"
+                rx="4"
+              ></rect>
+              <circle
+                class="fill-dg-teal-soft stroke-dg-teal"
+                cx="236"
+                cy="112"
+                r="3.5"
+                stroke-width="1.5"
+              ></circle>
+              <text
+                class="fill-dg-teal-ink"
+                x="320"
+                y="112"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                Search
+              </text>
+              <text
+                class="fill-dg-teal-ink"
+                x="600"
+                y="112"
+                font-size="8"
+                text-anchor="end"
+                dominant-baseline="central"
+              >
+                client leaves: one per input
+              </text>
+              <!-- table (server) -->
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="88"
+                y="136"
+                width="520"
+                height="116"
+                rx="4"
+              ></rect>
+              <rect class="fill-dg-green-skel" x="96" y="144" width="504" height="16" rx="3"></rect>
+              <rect class="fill-dg-green-soft" x="96" y="166" width="504" height="12" rx="2"></rect>
+              <rect class="fill-dg-green-soft" x="96" y="182" width="504" height="12" rx="2"></rect>
+              <rect class="fill-dg-green-soft" x="96" y="198" width="504" height="12" rx="2"></rect>
+              <rect class="fill-dg-green-soft" x="96" y="214" width="504" height="12" rx="2"></rect>
+              <text class="fill-dg-green-ink" x="344" y="238" font-size="8" text-anchor="middle">
+                server component: reads searchParams, fetches, streams in behind Suspense
+              </text>
+              <!-- legend -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="20"
+                y="276"
+                width="12"
+                height="10"
+                rx="2"
+              ></rect>
+              <text class="fill-dg-gray" x="36" y="281" font-size="8" dominant-baseline="central">
+                static chrome
+              </text>
+              <circle
+                class="fill-dg-teal-soft stroke-dg-teal"
+                cx="150"
+                cy="281"
+                r="4"
+                stroke-width="1.5"
+              ></circle>
+              <text class="fill-dg-gray" x="160" y="281" font-size="8" dominant-baseline="central">
+                client leaf (use client)
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="300"
+                y="276"
+                width="12"
+                height="10"
+                rx="2"
+              ></rect>
+              <text class="fill-dg-gray" x="316" y="281" font-size="8" dominant-baseline="central">
+                server-rendered
+              </text>
+</svg>

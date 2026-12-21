@@ -15,10 +15,10 @@ import CodeCaption from '../../components/CodeCaption.astro';
   <h1>The Network Boundary</h1>
   <p class='lede'>
     One rule organizes everything about data access in the App Router:
-    <strong>the browser only ever talks to your app.</strong> Reads happen in server components,
-    writes happen in server actions, and the rare fetch that truly must start in the browser goes
-    through a route handler you own. The external services behind your app, and the credentials to
-    reach them, never meet the browser at all.
+    <strong>the browser only ever talks to your app.</strong> Reads happen in server components, writes
+    happen in server actions, and the rare fetch that truly must start in the browser goes through a route
+    handler you own. The external services behind your app, and the credentials to reach them, never meet
+    the browser at all.
   </p>
 
   <h2 id='one-rule'>19.1 The browser only ever talks to your app</h2>
@@ -62,7 +62,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
         your server: an empty shell
       </text>
       <text class='fill-dg-red' x='14' y='74' font-size='10'>
-        no data in the HTML, no data cache, no tags, no dedupe, and the credentials live in the browser
+        no data in the HTML, no data cache, no tags, no dedupe, and the credentials live in the
+        browser
       </text>
 
       <text class='fill-dg-green-ink' x='14' y='112' font-size='10.5' font-weight='500'>
@@ -76,8 +77,13 @@ import CodeCaption from '../../components/CodeCaption.astro';
       <text class='fill-dg-green-ink' x='207' y='141' font-size='9' text-anchor='middle'>
         same origin
       </text>
-      <rect class='fill-dg-green-soft stroke-dg-green' x='250' y='122' width='260' height='30' rx='5'
-      ></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='250'
+        y='122'
+        width='260'
+        height='30'
+        rx='5'></rect>
       <text class='fill-dg-green-ink' x='380' y='141' font-size='9.5' text-anchor='middle'>
         your app: RSC · actions · route handlers
       </text>
@@ -94,31 +100,6 @@ import CodeCaption from '../../components/CodeCaption.astro';
       </text>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  B1("browser:<br/>token + API client"):::amber
-  E1("external API"):::amber
-  S1("your server:<br/>an empty shell"):::gray
-  B1 -->|"calls directly"| E1
-  B1 -.-|"bypassed"| S1
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef gray fill:#f2f2f2,stroke:#c9c9c9,color:#666666
-%%split%%
-flowchart LR
-  B2("browser"):::blue
-  A2("your app:<br/>RSC · actions · route handlers"):::green
-  E2("external API"):::teal
-  B2 -->|"same origin"| A2
-  A2 -->|"credentials"| E2
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-</pre>
-
     <Fragment slot='caption'>
       Above, the server renders a shell and the browser does the data work itself, carrying the
       credentials to do it. Below, the browser makes same-origin requests only; your app holds the
@@ -129,9 +110,9 @@ flowchart LR
 
   <h2 id='what-it-costs'>19.2 What a browser-to-API call gives up</h2>
   <p>
-    It is easy to think of client-side fetching as "the same data, fetched later". It is not the same
-    data path at all. Each layer below exists only on the server, and a request that never touches
-    your server can't use any of them. <Chip k='next' />
+    It is easy to think of client-side fetching as "the same data, fetched later". It is not the
+    same data path at all. Each layer below exists only on the server, and a request that never
+    touches your server can't use any of them. <Chip k='next' />
     <Chip k='critical' />
   </p>
   <table class='tbl'>
@@ -159,12 +140,19 @@ flowchart LR
       </tr>
       <tr>
         <td>Data cache, <code>"use cache"</code></td>
-        <td>Shares one result across requests and users (<a href='16-dedupe-caching.html'>§16</a>).</td>
+        <td
+          >Shares one result across requests and users (<a href='16-dedupe-caching.html'>§16</a
+          >).</td
+        >
         <td>Every browser asks the API again.</td>
       </tr>
       <tr>
         <td>Tag invalidation</td>
-        <td>Lets a mutation refresh every reader at once (<a href='18-state-management.html#mutations'>§18.3</a>).</td>
+        <td
+          >Lets a mutation refresh every reader at once (<a
+            href='18-state-management.html#mutations'>§18.3</a
+          >).</td
+        >
         <td>Each client cache needs its own manual refetch.</td>
       </tr>
       <tr>
@@ -178,7 +166,10 @@ flowchart LR
       </tr>
       <tr>
         <td>Streaming and parallel fetching</td>
-        <td>Starts every read at once, at request time (<a href='14-blocking-requests.html'>§14</a>).</td>
+        <td
+          >Starts every read at once, at request time (<a href='14-blocking-requests.html'>§14</a
+          >).</td
+        >
         <td>A waterfall that starts after hydration.</td>
       </tr>
       <tr>
@@ -190,17 +181,17 @@ flowchart LR
   </table>
   <p>
     The bundle pays too: the API client, the query documents and the cache runtime all ship to every
-    user. And because nothing above happened, the app usually ends up adding client stores to hold the
-    results, which is where <a href='18-state-management.html'>§18</a>'s drift problems begin.
+    user. And because nothing above happened, the app usually ends up adding client stores to hold
+    the results, which is where <a href='18-state-management.html'>§18</a>'s drift problems begin.
   </p>
 
   <h2 id='credentials'>19.3 Credentials stay on the server</h2>
   <p>
     If the browser calls the API, the browser needs the credentials. <Chip k='next' />
-    <Chip k='critical' /> That one consequence is how upstream bearer tokens end up copied into the
-    client-visible session object, serialized into props, refreshed by client-side timers, and
-    readable by any script on the page. With one cross-site scripting bug, a stolen session cookie
-    expires with the session; a stolen upstream token works from anywhere until it expires.
+    <Chip k='critical' /> That one consequence is how upstream bearer tokens end up copied into the client-visible
+    session object, serialized into props, refreshed by client-side timers, and readable by any script
+    on the page. With one cross-site scripting bug, a stolen session cookie expires with the session;
+    a stolen upstream token works from anywhere until it expires.
   </p>
 
   <Compare>
@@ -246,22 +237,22 @@ flowchart LR
   <span class="tok-kw">return</span> (<span class="tok-kw">await</span> res.<span class="tok-fn">json</span>()).<span class="tok-fn">map</span>(toLearnerDTO);
 }</pre>
         <CodeCaption>
-          The browser holds an HttpOnly session cookie that means nothing outside your app. The server
-          resolves it to the upstream credential and returns a minimal DTO, not the raw upstream
-          record.
+          The browser holds an HttpOnly session cookie that means nothing outside your app. The
+          server resolves it to the upstream credential and returns a minimal DTO, not the raw
+          upstream record.
         </CodeCaption>
       </Snippet>
     </CompareCol>
   </Compare>
 
   <p>
-    This is the backend-for-frontend shape, and the App Router gives it to you for free: your Next.js
-    server <em>is</em> the backend for your frontend. The same discipline applies to configuration.
+    This is the backend-for-frontend shape, and the App Router gives it to you for free: your
+    Next.js server <em>is</em> the backend for your frontend. The same discipline applies to configuration.
     Anything prefixed <code>NEXT_PUBLIC_</code>, and anything in the <code>env</code> block of
     <code>next.config</code>, is inlined into client bundles at build time, so it is public by
-    definition: never put a key there and call it a secret. Keep server configuration in a module that
-    starts with <code>import "server-only"</code>, read at runtime, and keep the public configuration in
-    a separate module so the two can't be mixed by accident.
+    definition: never put a key there and call it a secret. Keep server configuration in a module
+    that starts with <code>import "server-only"</code>, read at runtime, and keep the public
+    configuration in a separate module so the two can't be mixed by accident.
   </p>
 
   <Snippet>
@@ -275,9 +266,10 @@ flowchart LR
 <span class="tok-com">// lib/config.public.ts: safe anywhere, by construction</span>
 <span class="tok-kw">export const</span> appName = process.env.NEXT_PUBLIC_APP_NAME;</pre>
     <CodeCaption>
-      <code>server-only</code> turns "this must never reach the browser" from a code-review hope into a
-      compile-time fact (<a href='05-client-server-boundaries.html#third-party'>§5.5</a>). A missing
-      server variable should fail loudly at startup, never fall back to a hard-coded value in source.
+      <code>server-only</code> turns "this must never reach the browser" from a code-review hope into
+      a compile-time fact (<a href='05-client-server-boundaries.html#third-party'>§5.5</a>). A
+      missing server variable should fail loudly at startup, never fall back to a hard-coded value
+      in source.
     </CodeCaption>
   </Snippet>
 
@@ -288,9 +280,9 @@ flowchart LR
     modules with one function per resource that every server component, action and route handler calls.
     It is where the session is verified, where authorization is checked, where credentials are attached,
     where caching is declared, and where upstream records are reduced to the DTOs the UI is allowed to
-    see. The failure it prevents is the one where the same entity is reachable through a GraphQL hook, a
-    REST client, two route handlers and a store, each with its own cache, its own error handling and its
-    own idea of who may see it.
+    see. The failure it prevents is the one where the same entity is reachable through a GraphQL hook,
+    a REST client, two route handlers and a store, each with its own cache, its own error handling and
+    its own idea of who may see it.
   </p>
 
   <Snippet>
@@ -338,21 +330,21 @@ flowchart LR
       built from the function's arguments, so there is no hand-written key to get wrong (<a
         href='16-dedupe-caching.html#cache-keys'>§16.9</a
       >). Per-user data uses React's <code>cache()</code> for per-request dedupe only. Protected data
-      checks access with the session on every call, then reads through a cached, tagged record
-      function; the check is never inside the cache, because a cached function can't read cookies and
-      must not decide who the user is.
+      checks access with the session on every call, then reads through a cached, tagged record function;
+      the check is never inside the cache, because a cached function can't read cookies and must not decide
+      who the user is.
     </CodeCaption>
   </Snippet>
 
   <p>
     Authorization belongs here, next to the data, rather than where the UI is drawn. A client guard
-    that renders and then redirects in an effect has already shipped what it was guarding. A check in a
-    layout doesn't protect the pages under it either: layouts don't re-render when you navigate between
-    their children, and server actions and route handlers never pass through them at all. When every
-    read calls the data layer and the data layer checks, the protection holds no matter which page,
-    action or handler asked. Use <code>redirect()</code>, <code>notFound()</code> or
-    <code>forbidden()</code> from there, on the server (<a href='12-error-boundaries.html#route-contract'
-      >§12.8</a
+    that renders and then redirects in an effect has already shipped what it was guarding. A check
+    in a layout doesn't protect the pages under it either: layouts don't re-render when you navigate
+    between their children, and server actions and route handlers never pass through them at all.
+    When every read calls the data layer and the data layer checks, the protection holds no matter
+    which page, action or handler asked. Use <code>redirect()</code>, <code>notFound()</code> or
+    <code>forbidden()</code> from there, on the server (<a
+      href='12-error-boundaries.html#route-contract'>§12.8</a
     >).
   </p>
 
@@ -360,8 +352,8 @@ flowchart LR
   <p>
     With a data layer in place, reads are just async server components calling it, in parallel (<a
       href='14-blocking-requests.html'>§14</a
-    >), streamed behind Suspense where they are slow (<a href='11-suspense-streaming.html'>§11</a>), or
-    started on the server and handed to a client leaf as a promise. <Chip k='next' />
+    >), streamed behind Suspense where they are slow (<a href='11-suspense-streaming.html'>§11</a>),
+    or started on the server and handed to a client leaf as a promise. <Chip k='next' />
     <Chip k='very' /> The thing to watch for is the shape of the query. Client-first apps grow N+1 patterns
     naturally, because each row component fetches its own detail: fifty rows, fifty requests, all after
     hydration.
@@ -409,8 +401,8 @@ flowchart LR
   /&gt;
 ));</pre>
         <CodeCaption>
-          Two requests, started together on the server; <code>LearnerRow</code> becomes a plain
-          component with no data dependency at all.
+          Two requests, started together on the server; <code>LearnerRow</code> becomes a plain component
+          with no data dependency at all.
         </CodeCaption>
       </Snippet>
     </CompareCol>
@@ -418,18 +410,23 @@ flowchart LR
 
   <h2 id='actions'>19.6 Writes: every server action is a public endpoint</h2>
   <p>
-    Server actions are the write path (<a href='05-client-server-boundaries.html#server-actions'>§5.10</a
-    >), and the most common misunderstanding about them is what <code>"use server"</code> means. It
-    does not mean "keep this code on the server". It means
-    <strong>"expose this function as an HTTP endpoint the browser can call"</strong>. <Chip k='next' />
+    Server actions are the write path (<a href='05-client-server-boundaries.html#server-actions'
+      >§5.10</a
+    >), and the most common misunderstanding about them is what <code>"use server"</code> means. It does
+    not mean "keep this code on the server". It means
+    <strong>"expose this function as an HTTP endpoint the browser can call"</strong>. <Chip
+      k='next'
+    />
     <Chip k='critical' /> Anyone can call it, with any arguments, whether or not your UI ever renders
-    the button that calls it. (To keep a module off the client, use <code>import "server-only"</code>.)
+    the button that calls it. (To keep a module off the client, use <code>import "server-only"</code
+    >.)
   </p>
   <p>
     So an action must do what any public endpoint does: derive identity from the session, never from
-    its arguments; validate its input; authorize the specific change; mutate; and declare what changed.
-    An action that takes a token, a base URL or an API key from its caller is worse than unauthenticated:
-    it lets anyone make your server send authenticated requests to a host of their choosing.
+    its arguments; validate its input; authorize the specific change; mutate; and declare what
+    changed. An action that takes a token, a base URL or an API key from its caller is worse than
+    unauthenticated: it lets anyone make your server send authenticated requests to a host of their
+    choosing.
   </p>
 
   <Compare>
@@ -486,23 +483,22 @@ flowchart LR
     </CompareCol>
   </Compare>
   <p>
-    Two more habits follow from "public endpoint". Expensive actions and handlers deserve rate limits
-    like any other endpoint. And actions are for writes: they run one at a time per client and are always
-    POSTs, so using them to load data (a list for a dropdown, a page of results) gives up caching and
-    parallelism for no benefit. Reads belong in server components, or in a route handler when the
-    browser has to start them.
+    Two more habits follow from "public endpoint". Expensive actions and handlers deserve rate
+    limits like any other endpoint. And actions are for writes: they run one at a time per client
+    and are always POSTs, so using them to load data (a list for a dropdown, a page of results)
+    gives up caching and parallelism for no benefit. Reads belong in server components, or in a
+    route handler when the browser has to start them.
   </p>
 
   <h2 id='client-fetching'>19.7 When the browser must fetch, it fetches from you</h2>
   <p>
-    Some data genuinely has to be requested from the browser (<a href='16-dedupe-caching.html#when-client'
-      >§16.7</a
-    >): results for what the user is typing right now, the next page of an infinite list, a job status
-    that changes while they watch. <Chip k='next' />
-    <Chip k='critical' /> These are legitimate, and they still don't justify calling the external
-    service from the browser. The browser calls <strong>your</strong> route handler; the handler
-    verifies the session, calls the data layer (which holds the credentials and can cache), and returns
-    a DTO.
+    Some data genuinely has to be requested from the browser (<a
+      href='16-dedupe-caching.html#when-client'>§16.7</a
+    >): results for what the user is typing right now, the next page of an infinite list, a job
+    status that changes while they watch. <Chip k='next' />
+    <Chip k='critical' /> These are legitimate, and they still don't justify calling the external service
+    from the browser. The browser calls <strong>your</strong> route handler; the handler verifies the
+    session, calls the data layer (which holds the credentials and can cache), and returns a DTO.
   </p>
 
   <Snippet>
@@ -537,19 +533,20 @@ flowchart LR
   );
 }</pre>
     <CodeCaption>
-      Same origin, no credentials in the browser, and the external search service is an implementation
-      detail of <code>searchLearners</code>. Polling is the same shape with
+      Same origin, no credentials in the browser, and the external search service is an
+      implementation detail of <code>searchLearners</code>. Polling is the same shape with
       <code>refreshInterval</code>; infinite scroll renders the first page on the server and fetches
       the rest from a handler.
     </CodeCaption>
   </Snippet>
 
   <p>
-    This is not the pass-through proxy from <a href='22-anatomy-client-first-app.html#pattern-1'>§22</a
-    >. That anti-pattern is a handler that exists only to forward a token so the browser can load data
-    the server could have rendered. A handler earns its place when the request is genuinely born in the
-    browser, or when the caller is not your UI at all: a webhook, a partner integration, a mobile client.
-    For everything else there is a better path:
+    This is not the pass-through proxy from <a href='22-anatomy-client-first-app.html#pattern-1'
+      >§22</a
+    >. That anti-pattern is a handler that exists only to forward a token so the browser can load
+    data the server could have rendered. A handler earns its place when the request is genuinely
+    born in the browser, or when the caller is not your UI at all: a webhook, a partner integration,
+    a mobile client. For everything else there is a better path:
   </p>
   <table class='tbl'>
     <thead>
@@ -573,7 +570,10 @@ flowchart LR
       </tr>
       <tr>
         <td>An external caller (webhook, integration)</td>
-        <td>Route handler, authenticated for that caller; <code>revalidateTag(tag, "max")</code> if it changes data.</td>
+        <td
+          >Route handler, authenticated for that caller; <code>revalidateTag(tag, "max")</code> if it
+          changes data.</td
+        >
       </tr>
       <tr>
         <td>The browser calling the external service</td>
@@ -584,8 +584,8 @@ flowchart LR
 
   <h2 id='proxy'>19.8 The proxy is a thin gate</h2>
   <p>
-    Next.js 16 renamed <code>middleware.ts</code> to <code>proxy.ts</code>, and the new name is a good
-    description of the job: a thin layer in front of every request. <Chip k='next' />
+    Next.js 16 renamed <code>middleware.ts</code> to <code>proxy.ts</code>, and the new name is a
+    good description of the job: a thin layer in front of every request. <Chip k='next' />
     <Chip k='very' /> It runs on every navigation and every prefetch, so it is the wrong place for an
     application. Proxies that accumulate hundreds of lines of entitlement rules, database lookups per
     request, path regexes that serve as the real access control, and legacy redirect tables slow every
@@ -609,19 +609,21 @@ flowchart LR
   matcher: [<span class="tok-str">"/((?!login|api/webhooks|_next|favicon.ico).*)"</span>],
 };</pre>
     <CodeCaption>
-      The proxy makes a cheap, cookie-only redirect for signed-out users. Real authorization lives in
-      the data layer (<a href='#dal'>§19.4</a>), and static redirects live in the
+      The proxy makes a cheap, cookie-only redirect for signed-out users. Real authorization lives
+      in the data layer (<a href='#dal'>§19.4</a>), and static redirects live in the
       <code>redirects</code> option of <code>next.config</code>.
     </CodeCaption>
   </Snippet>
 
   <p>
-    One proxy habit deserves its own warning: injecting the pathname into a request header so layouts
-    can read it and look up their title or chrome from a central registry. Layouts don't re-render on
-    navigation between their children, so the header they read goes stale after the first soft
-    navigation, and reading headers forces the whole subtree to render dynamically. Per-route
-    configuration belongs with the route: pages receive <code>params</code>, metadata comes from
-    <code>generateMetadata</code>, and the rare piece of chrome that depends on the current path reads
+    One proxy habit deserves its own warning: injecting the pathname into a request header so
+    layouts can read it and look up their title or chrome from a central registry. Layouts don't
+    re-render on navigation between their children, so the header they read goes stale after the
+    first soft navigation, and reading headers forces the whole subtree to render dynamically.
+    Per-route configuration belongs with the route: pages receive <code>params</code>, metadata
+    comes from
+    <code>generateMetadata</code>, and the rare piece of chrome that depends on the current path
+    reads
     <code>usePathname()</code> in a small client leaf.
   </p>
 
@@ -637,16 +639,16 @@ flowchart LR
     <tbody>
       <tr>
         <td>
-          <strong>The browser only ever talks to your app.</strong> Never call an external service
-          from client code.
+          <strong>The browser only ever talks to your app.</strong> Never call an external service from
+          client code.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='critical' /></td>
       </tr>
       <tr>
         <td>
-          <strong>Credentials never reach the browser</strong>: opaque HttpOnly session, upstream tokens
-          attached server-side, no secrets behind <code>NEXT_PUBLIC_</code> or the config
+          <strong>Credentials never reach the browser</strong>: opaque HttpOnly session, upstream
+          tokens attached server-side, no secrets behind <code>NEXT_PUBLIC_</code> or the config
           <code>env</code> block.
         </td>
         <td><Chip k='next' /></td>
@@ -654,8 +656,8 @@ flowchart LR
       </tr>
       <tr>
         <td>
-          <strong>One <code>server-only</code> data access layer</strong>, one function per resource:
-          session, authorization, credentials, caching and DTOs all live there.
+          <strong>One <code>server-only</code> data access layer</strong>, one function per
+          resource: session, authorization, credentials, caching and DTOs all live there.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='critical' /></td>
@@ -663,16 +665,16 @@ flowchart LR
       <tr>
         <td>
           <strong>Every server action is a public endpoint</strong>: identity from the session,
-          validated input, an authorization check, then mutate and <code>updateTag</code>. Never accept
-          hosts, tokens or keys as arguments.
+          validated input, an authorization check, then mutate and <code>updateTag</code>. Never
+          accept hosts, tokens or keys as arguments.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='critical' /></td>
       </tr>
       <tr>
         <td>
-          Browser-born fetches (search, polling, infinite scroll) go to <strong>your</strong> route
-          handlers, which call the data layer.
+          Browser-born fetches (search, polling, infinite scroll) go to <strong>your</strong> route handlers,
+          which call the data layer.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='very' /></td>
@@ -704,16 +706,22 @@ flowchart LR
         >Authentication</a
       >
       (the data access layer) ·
-      <a href='https://nextjs.org/docs/app/api-reference/file-conventions/route' target='_blank' rel='noopener'
-        >Route Handlers</a
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/route'
+        target='_blank'
+        rel='noopener'>Route Handlers</a
       >
       ·
-      <a href='https://nextjs.org/docs/app/api-reference/file-conventions/proxy' target='_blank' rel='noopener'
-        >proxy.ts</a
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/proxy'
+        target='_blank'
+        rel='noopener'>proxy.ts</a
       >
       ·
-      <a href='https://nextjs.org/docs/app/api-reference/functions/forbidden' target='_blank' rel='noopener'
-        >forbidden</a
+      <a
+        href='https://nextjs.org/docs/app/api-reference/functions/forbidden'
+        target='_blank'
+        rel='noopener'>forbidden</a
       >. Full list in <a href='24-references.html'>§24</a>.
     </p>
   </GoDeeper>

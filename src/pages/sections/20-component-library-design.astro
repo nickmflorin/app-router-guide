@@ -17,27 +17,27 @@ import CodeCaption from '../../components/CodeCaption.astro';
     because every page inherits its choices. A library designed for client-rendered React quietly
     forces its callers to the client. This chapter is about designing one for server components:
     navigation is a link with an <code>href</code>, components accept data and elements rather than
-    functions, client code sits at the leaves, and the line between library and business code is drawn
-    by what a component knows, not by what it imports.
+    functions, client code sits at the leaves, and the line between library and business code is
+    drawn by what a component knows, not by what it imports.
   </p>
 
   <h2 id='api-decides'>20.1 A component's API decides where its callers render</h2>
   <p>
     The props that cross from a server component into a client component have to be serializable:
-    strings, numbers, plain objects, dates, promises, React elements, and server actions. An ordinary
-    function is not on the list. <Chip k='next' />
-    <Chip k='critical' /> That one rule turns API design into architecture. If a library component
-    requires an <code>onChange</code>, an <code>onNavigate</code>, a <code>getHref</code> or a
-    <code>renderRow</code>, then whoever renders it must be a client component, because only a client
-    component can create that function. Every callback prop in a shared component is a
+    strings, numbers, plain objects, dates, promises, React elements, and server actions. An
+    ordinary function is not on the list. <Chip k='next' />
+    <Chip k='critical' /> That one rule turns API design into architecture. If a library component requires
+    an <code>onChange</code>, an <code>onNavigate</code>, a <code>getHref</code> or a
+    <code>renderRow</code>, then whoever renders it must be a client component, because only a
+    client component can create that function. Every callback prop in a shared component is a
     <code>"use client"</code> directive waiting to be added to its callers.
   </p>
   <p>
     It compounds. The caller that became a client component to supply the callback is now where
-    <code>router.push</code>, client fetching and local copies of server data accumulate, because it is
-    already on the client and those are the tools at hand. Teams then wrap the library in per-app
-    "adapter" components whose only job is to create closures, and the client boundary climbs another
-    level. The fix is in the library's API, not in the pages.
+    <code>router.push</code>, client fetching and local copies of server data accumulate, because it
+    is already on the client and those are the tools at hand. Teams then wrap the library in per-app
+    "adapter" components whose only job is to create closures, and the client boundary climbs
+    another level. The fix is in the library's API, not in the pages.
   </p>
 
   <h2 id='links'>20.2 Navigation is a link, not a callback</h2>
@@ -45,8 +45,9 @@ import CodeCaption from '../../components/CodeCaption.astro';
     The flagship example is tabs. <Chip k='next' />
     <Chip k='critical' /> The client-rendered habit is a <code>Tabs</code> component that takes
     <code>items</code>, a <code>value</code> and an <code>onChange</code>, with the caller wiring
-    <code>onChange</code> to <code>router.push</code>. When the tabs represent routes, which they usually
-    do (<a href='09-server-resolvable-state.html#tabs'>§9.3</a>), that API is wrong in every direction.
+    <code>onChange</code> to <code>router.push</code>. When the tabs represent routes, which they
+    usually do (<a href='09-server-resolvable-state.html#tabs'>§9.3</a>), that API is wrong in every
+    direction.
   </p>
 
   <Compare>
@@ -69,8 +70,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
 }</pre>
         <CodeCaption>
           Each tab is a <code>&lt;button&gt;</code>: no <code>href</code>, no prefetch, no
-          open-in-new-tab, nothing works before hydration, and the layout that renders it has to be a
-          client component or wrap one.
+          open-in-new-tab, nothing works before hydration, and the layout that renders it has to be
+          a client component or wrap one.
         </CodeCaption>
       </Snippet>
     </CompareCol>
@@ -90,17 +91,17 @@ import CodeCaption from '../../components/CodeCaption.astro';
 &lt;/<span class="tok-fn">TabList</span>&gt;</pre>
         <CodeCaption>
           A server layout renders the tabs with strings only. Each tab is a real
-          <code>&lt;Link&gt;</code>: prefetched, crawlable, cmd-clickable, and working the instant the
-          HTML arrives.
+          <code>&lt;Link&gt;</code>: prefetched, crawlable, cmd-clickable, and working the instant
+          the HTML arrives.
         </CodeCaption>
       </Snippet>
     </CompareCol>
   </Compare>
 
   <p>
-    The only client code is the leaf that needs the browser: the piece that knows which tab is active
-    and whether its navigation is pending. Everything else, including the list, the labels and the
-    hrefs, stays on the server.
+    The only client code is the leaf that needs the browser: the piece that knows which tab is
+    active and whether its navigation is pending. Everything else, including the list, the labels
+    and the hrefs, stays on the server.
   </p>
 
   <Snippet>
@@ -126,7 +127,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
   <span class="tok-kw">return</span> &lt;span <span class="tok-prop">className</span>=<span class="tok-str">"tab-pending"</span> data-<span class="tok-prop">pending</span>={pending || <span class="tok-kw">undefined</span>} /&gt;;
 }</pre>
     <CodeCaption>
-      Active state comes from the router (<code>useSelectedLayoutSegment</code>) in a tiny leaf, or from
+      Active state comes from the router (<code>useSelectedLayoutSegment</code>) in a tiny leaf, or
+      from
       <code>params</code> when a server component renders the tab. Pending state comes from
       <code>useLinkStatus</code> (<a href='23-new-primitives.html#use-link-status'>§23.4</a>). No
       caller re-implements either, and <code>TabList</code> itself needs no directive at all.
@@ -134,21 +136,22 @@ import CodeCaption from '../../components/CodeCaption.astro';
   </Snippet>
 
   <p>
-    The same reasoning covers every control whose state belongs in the URL: pagination, sort headers,
-    filter chips, segmented view switchers. A server component that already has
+    The same reasoning covers every control whose state belongs in the URL: pagination, sort
+    headers, filter chips, segmented view switchers. A server component that already has
     <code>searchParams</code> can render each option as a link to the URL it represents, with
-    <code>&lt;Link href=&#123;&#123; query: &#123; ...query, page: 3 &#125; &#125;&#125;&gt;</code>, and
-    there is nothing for the client to do. Keep a <code>value</code>/<code>onChange</code> variant of
-    the primitive for the cases where the state genuinely isn't a location, such as tabs inside a dialog
+    <code>&lt;Link href=&#123;&#123; query: &#123; ...query, page: 3 &#125; &#125;&#125;&gt;</code>,
+    and there is nothing for the client to do. Keep a <code>value</code>/<code>onChange</code> variant
+    of the primitive for the cases where the state genuinely isn't a location, such as tabs inside a dialog
     that switch between two halves of a form. One primitive, two variants, chosen by whether the state
     is in the URL.
   </p>
 
   <h2 id='dont-rebuild-link'>20.3 Don't re-implement the link</h2>
   <p>
-    A close cousin of callback navigation is the house <code>Link</code> that wraps an anchor,
-    calls <code>preventDefault()</code>, and navigates with <code>router.push</code> inside a
-    transition so it can show a pending style. <Chip k='next' />
+    A close cousin of callback navigation is the house <code>Link</code> that wraps an anchor, calls <code
+      >preventDefault()</code
+    >, and navigates with <code>router.push</code> inside a transition so it can show a pending style.
+    <Chip k='next' />
     <Chip k='very' /> It looks like a thin wrapper, and it quietly drops everything the real link does.
   </p>
 
@@ -174,7 +177,9 @@ import CodeCaption from '../../components/CodeCaption.astro';
   );
 }</pre>
         <CodeCaption>
-          Cmd-click and middle-click no longer open a tab, <code>target</code> and <code>scroll</code>
+          Cmd-click and middle-click no longer open a tab, <code>target</code> and <code
+            >scroll</code
+          >
           are ignored, object hrefs break, and nothing prefetches.
         </CodeCaption>
       </Snippet>
@@ -201,8 +206,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
   </Compare>
   <p>
     The same goes for buttons and selects that navigate, and for prefetching turned off globally
-    "for performance". If clicking it changes the URL, render a link. If you need to run something as a
-    navigation starts (cancel it on unsaved changes, log it), <code>Link</code>'s
+    "for performance". If clicking it changes the URL, render a link. If you need to run something
+    as a navigation starts (cancel it on unsaved changes, log it), <code>Link</code>'s
     <code>onNavigate</code> prop is the hook for that. Reserve <code>router.push</code> for navigation
     that follows an action, and prefer <code>redirect()</code> inside the action when you can.
   </p>
@@ -211,9 +216,10 @@ import CodeCaption from '../../components/CodeCaption.astro';
   <p>
     Libraries that want to stay framework-free often get there by dependency injection through
     callbacks: <code>onNavigate</code>, <code>onTrack</code>, <code>getRowHref</code>,
-    <code>renderEmpty</code>, <code>renderIndicators</code>, <code>action=&#123;&#123; onClick &#125;&#125;</code>.
-    The intent is right; the mechanism forces every consumer to the client (<a href='#api-decides'
-      >§20.1</a
+    <code>renderEmpty</code>, <code>renderIndicators</code>, <code
+      >action=&#123;&#123; onClick &#125;&#125;</code
+    >. The intent is right; the mechanism forces every consumer to the client (<a
+      href='#api-decides'>§20.1</a
     >). <Chip k='react' />
     <Chip k='very' /> Inject the two things that do serialize instead: <strong>data</strong> (an
     <code>href</code> string, an id, a label) and <strong>elements</strong> (<code>children</code> and
@@ -264,21 +270,21 @@ import CodeCaption from '../../components/CodeCaption.astro';
   </Compare>
 
   <p>
-    Two details make this work in practice. First, export compound parts as separate named exports
-    (<code>DataTableRow</code>, not <code>DataTable.Row</code>): a server component can't dot into a
-    client module's export. Second, when a client wrapper needs to expose its state to the content
-    inside it (an accordion that is open, a row that is selected), expose it as a data attribute or CSS
-    state rather than a render prop. <code>&lt;div data-state="open"&gt;</code> lets server-rendered
-    children style themselves with plain CSS, and a small context covers the rare child that really
-    needs the value in JavaScript. For links, the <code>asChild</code> pattern from <a
-      href='#dont-rebuild-link'>§20.3</a
-    > is the element-based answer to "let the caller choose the link component".
+    Two details make this work in practice. First, export compound parts as separate named exports (<code
+      >DataTableRow</code
+    >, not <code>DataTable.Row</code>): a server component can't dot into a client module's export.
+    Second, when a client wrapper needs to expose its state to the content inside it (an accordion
+    that is open, a row that is selected), expose it as a data attribute or CSS state rather than a
+    render prop. <code>&lt;div data-state="open"&gt;</code> lets server-rendered children style themselves
+    with plain CSS, and a small context covers the rare child that really needs the value in JavaScript.
+    For links, the <code>asChild</code> pattern from <a href='#dont-rebuild-link'>§20.3</a> is the element-based
+    answer to "let the caller choose the link component".
   </p>
 
   <h2 id='layers'>20.5 Three layers: primitives, composites, features</h2>
   <p>
-    "Library versus business code" is usually enforced by imports alone: the shared UI package doesn't
-    import the router, the store or the app, so it is considered pure. <Chip k='react' />
+    "Library versus business code" is usually enforced by imports alone: the shared UI package
+    doesn't import the router, the store or the app, so it is considered pure. <Chip k='react' />
     <Chip k='very' /> That rule is easy to satisfy while being wrong. A package can avoid importing the
     router and still contain whole feature views, hard-coded route strings, <code>fetch</code> calls,
     storage keys and domain rules, and alias back into the app through a path mapping. Draw the line by
@@ -304,16 +310,16 @@ import CodeCaption from '../../components/CodeCaption.astro';
       <tr>
         <td><strong>Composites</strong></td>
         <td>
-          Domain-free assemblies: a data table, a filter bar shell, a page shell with header and action
-          slots.
+          Domain-free assemblies: a data table, a filter bar shell, a page shell with header and
+          action slots.
         </td>
         <td>Anything a product manager would name.</td>
       </tr>
       <tr>
         <td><strong>Features</strong></td>
         <td>
-          The roster table, the enroll dialog, the program header. They know the domain, call the data
-          layer and live with the feature's routes.
+          The roster table, the enroll dialog, the program header. They know the domain, call the
+          data layer and live with the feature's routes.
         </td>
         <td>Nothing is forbidden; they are just not in the library.</td>
       </tr>
@@ -330,35 +336,35 @@ import CodeCaption from '../../components/CodeCaption.astro';
       props; the library never decides where things are.
     </li>
     <li>
-      <strong>Can you describe it without a product noun?</strong> "A table with sortable headers"
-      belongs; "the learners table" doesn't.
+      <strong>Can you describe it without a product noun?</strong> "A table with sortable headers" belongs;
+      "the learners table" doesn't.
     </li>
   </ul>
   <p>
-    Enforce the layers with tooling, not memory: lint rules that ban app imports and path aliases from
-    the library, ban <code>fetch</code> and storage APIs inside it, and flag string literals that look
-    like routes. The import rule is still worth having; it is just the floor.
+    Enforce the layers with tooling, not memory: lint rules that ban app imports and path aliases
+    from the library, ban <code>fetch</code> and storage APIs inside it, and flag string literals that
+    look like routes. The import rule is still worth having; it is just the floor.
   </p>
 
   <h2 id='leaves'>20.6 Client boundaries at the leaves of the library</h2>
   <p>
     A server-first app is only possible if its library is server-first. <Chip k='next' />
-    <Chip k='critical' /> Most of a design system has no business on the client: cards, badges,
-    layout primitives, typography, table shells and page shells render from props and need no
-    JavaScript. Only the parts that handle events or read browser state carry
+    <Chip k='critical' /> Most of a design system has no business on the client: cards, badges, layout
+    primitives, typography, table shells and page shells render from props and need no JavaScript. Only
+    the parts that handle events or read browser state carry
     <code>"use client"</code>, and they should be as small as <a href='#links'>§20.2</a>'s
-    <code>PendingIndicator</code>. The same applies to how the library is used: a page that does nothing
-    but render <code>&lt;ProgramPageClient &#123;...everything&#125; /&gt;</code> has moved its
-    boundary to the top (<a href='05-client-server-boundaries.html#push-down'>§5.3</a>), and persistent
-    chrome such as the nav belongs once, in the highest layout that shares it, not re-mounted inside
-    every page.
+    <code>PendingIndicator</code>. The same applies to how the library is used: a page that does
+    nothing but render <code>&lt;ProgramPageClient &#123;...everything&#125; /&gt;</code> has moved its
+    boundary to the top (<a href='05-client-server-boundaries.html#push-down'>§5.3</a>), and
+    persistent chrome such as the nav belongs once, in the highest layout that shares it, not
+    re-mounted inside every page.
   </p>
   <p>Directive hygiene is where libraries most often go wrong:</p>
   <ul>
     <li>
-      <strong><code>"use client"</code> on files with no client features</strong> turns a server
-      component into a client one for nothing. The directive belongs exactly where hooks, event
-      handlers or browser APIs are used.
+      <strong><code>"use client"</code> on files with no client features</strong> turns a server component
+      into a client one for nothing. The directive belongs exactly where hooks, event handlers or browser
+      APIs are used.
     </li>
     <li>
       <strong>Hook-using files without the directive</strong> work only because every current importer
@@ -372,9 +378,9 @@ import CodeCaption from '../../components/CodeCaption.astro';
       >).
     </li>
     <li>
-      <strong>Guard both directions</strong>: <code>import "server-only"</code> in modules that must
-      never ship, <code>import "client-only"</code> in modules that touch <code>window</code>, and a
-      lint rule that checks directives against hook usage.
+      <strong>Guard both directions</strong>: <code>import "server-only"</code> in modules that must never
+      ship, <code>import "client-only"</code> in modules that touch <code>window</code>, and a lint
+      rule that checks directives against hook usage.
     </li>
   </ul>
 
@@ -385,8 +391,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
     <Chip k='very' /> The server can't know the viewport, so it renders one branch, the client renders
     the other after hydration, and the layout shifts (<a href='10-containers-content-shifting.html'
       >§10</a
-    >). Worse, any layout that calls it must be a client component, and in practice this hook alone can
-    be the reason a whole family of layouts went client.
+    >). Worse, any layout that calls it must be a client component, and in practice this hook alone
+    can be the reason a whole family of layouts went client.
   </p>
 
   <Compare>
@@ -424,8 +430,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
   );
 }</pre>
         <CodeCaption>
-          Breakpoints and container queries decide what shows, correctly in the first paint. Only the
-          toggle that opens the mobile drawer is a client leaf.
+          Breakpoints and container queries decide what shows, correctly in the first paint. Only
+          the toggle that opens the mobile drawer is a client leaf.
         </CodeCaption>
       </Snippet>
     </CompareCol>
@@ -437,15 +443,15 @@ import CodeCaption from '../../components/CodeCaption.astro';
     <Chip k='imp' /> The first is the giant component: a table or editor of a thousand lines or more that
     fetches, persists its own preferences, virtualizes, and renders, so it can only ever be used whole
     and only ever on the client. Split it the way <a href='17-component-breakdown.html'>§17</a> splits
-    any component: a headless hook for the behavior, a persistence adapter that lives at the feature
-    layer (where it knows the storage key), and presentational parts that render from props.
+    any component: a headless hook for the behavior, a persistence adapter that lives at the feature layer
+    (where it knows the storage key), and presentational parts that render from props.
   </p>
   <p>
     The second is parallel primitives: two or three tab systems, several tables, each added because
-    the existing one couldn't do a new thing. Every duplicate doubles the surface to keep accessible,
-    themed and server-friendly. Keep one canonical primitive per concept, with variants for the real
-    differences (link-driven and state-driven tabs, a static and a virtualized table body), and make
-    extending it cheaper than forking it.
+    the existing one couldn't do a new thing. Every duplicate doubles the surface to keep
+    accessible, themed and server-friendly. Keep one canonical primitive per concept, with variants
+    for the real differences (link-driven and state-driven tabs, a static and a virtualized table
+    body), and make extending it cheaper than forking it.
   </p>
 
   <Callout kind='voice' title='The test for every prop'>
@@ -469,8 +475,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
     <tbody>
       <tr>
         <td>
-          <strong>Navigation is a link</strong>: tabs, pagination, sort and filters that change the URL
-          render <code>&lt;Link href&gt;</code>, never <code>onChange</code> plus
+          <strong>Navigation is a link</strong>: tabs, pagination, sort and filters that change the
+          URL render <code>&lt;Link href&gt;</code>, never <code>onChange</code> plus
           <code>router.push</code>.
         </td>
         <td><Chip k='next' /></td>
@@ -478,7 +484,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
       </tr>
       <tr>
         <td>
-          Active state comes from the URL (<code>params</code>, <code>useSelectedLayoutSegment</code>,
+          Active state comes from the URL (<code>params</code>, <code>useSelectedLayoutSegment</code
+          >,
           <code>usePathname</code> in a leaf); pending state from <code>useLinkStatus</code>.
         </td>
         <td><Chip k='next' /></td>
@@ -486,24 +493,24 @@ import CodeCaption from '../../components/CodeCaption.astro';
       </tr>
       <tr>
         <td>
-          <strong>Never re-implement <code>Link</code></strong>; compose it (<code>asChild</code>) and
-          use <code>onNavigate</code> for side effects.
+          <strong>Never re-implement <code>Link</code></strong>; compose it (<code>asChild</code>)
+          and use <code>onNavigate</code> for side effects.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='very' /></td>
       </tr>
       <tr>
         <td>
-          <strong>Shared components take data and elements, not functions</strong>: <code>href</code>s,
-          ids, <code>children</code> and slots instead of callbacks and render props.
+          <strong>Shared components take data and elements, not functions</strong>: <code>href</code
+          >s, ids, <code>children</code> and slots instead of callbacks and render props.
         </td>
         <td><Chip k='react' /></td>
         <td><Chip k='critical' /></td>
       </tr>
       <tr>
         <td>
-          Three layers (primitives, composites, features), enforced by lint: no domain nouns, routes or
-          I/O in the library.
+          Three layers (primitives, composites, features), enforced by lint: no domain nouns, routes
+          or I/O in the library.
         </td>
         <td><Chip k='react' /></td>
         <td><Chip k='very' /></td>
@@ -522,7 +529,10 @@ import CodeCaption from '../../components/CodeCaption.astro';
         <td><Chip k='very' /></td>
       </tr>
       <tr>
-        <td>One canonical primitive per concept, with variants; giant components split into hook, adapter and parts.</td>
+        <td
+          >One canonical primitive per concept, with variants; giant components split into hook,
+          adapter and parts.</td
+        >
         <td><Chip k='react' /></td>
         <td><Chip k='imp' /></td>
       </tr>
@@ -532,12 +542,16 @@ import CodeCaption from '../../components/CodeCaption.astro';
   <GoDeeper>
     <p>
       Next.js docs:
-      <a href='https://nextjs.org/docs/app/api-reference/components/link' target='_blank' rel='noopener'
-        >Link</a
+      <a
+        href='https://nextjs.org/docs/app/api-reference/components/link'
+        target='_blank'
+        rel='noopener'>Link</a
       >
       (including <code>onNavigate</code>) ·
-      <a href='https://nextjs.org/docs/app/api-reference/functions/use-link-status' target='_blank' rel='noopener'
-        >useLinkStatus</a
+      <a
+        href='https://nextjs.org/docs/app/api-reference/functions/use-link-status'
+        target='_blank'
+        rel='noopener'>useLinkStatus</a
       >
       ·
       <a

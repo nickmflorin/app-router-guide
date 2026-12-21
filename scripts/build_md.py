@@ -13,9 +13,10 @@ Reads build/output/app-router-guide_html/ (the FINAL multi-page site) and writes
 Content only: no sidebar, no pager, no search, no draft layer (the html input
 is already final). index.md opens with a generated table of contents.
 
-Diagrams are NOT converted (that step needs judgment, later a Mermaid pass);
-each becomes an HTML comment placeholder carrying the figure's caption so the
-future pass knows what to draw.
+Diagrams are not converted: each is exported as a standalone .svg file
+(scripts/build_diagram_svgs.py, into app-router-guide_md/diagrams/) and the
+Markdown links it as an image with the caption beneath, so the Markdown shows
+exactly the diagram the HTML does.
 """
 import argparse
 import os
@@ -23,6 +24,9 @@ import re
 import shutil
 import sys
 from html.parser import HTMLParser
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_diagram_svgs  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "build", "output", "app-router-guide_html")
@@ -105,11 +109,6 @@ def parse(fragment):
 
 
 # ---------------- conversion ----------------
-# NOTE on mermaid theming: third-party renderers (VS Code preview, GitHub)
-# ignore or sanitize init-directive theming (themeCSS, font variables) and
-# measure labels with their own fonts. Twins therefore style everything
-# IN-DIAGRAM (classDef, style, linkStyle default), which is part of the
-# mermaid language and portable; no init block is injected here.
 SP = re.compile(r"\s+")
 
 
@@ -121,9 +120,10 @@ class Converter:
     """One page -> markdown blocks. link_map rewrites 'NN-slug.html#a' style
     targets; anchor(id) formats heading anchors (namespacing for file form)."""
 
-    def __init__(self, link_map, anchor):
+    def __init__(self, link_map, anchor, diagram_dir="diagrams"):
         self.link_map = link_map
         self.anchor = anchor
+        self.diagram_dir = diagram_dir
 
     # ---- inline ----
     def inline(self, node, table=False):
@@ -289,43 +289,25 @@ class Converter:
         return "\n".join(out)
 
     def diagram_block(self, n):
-        cap_md, cap_plain, mermaid = "", "", None
+        cap_md, cap_plain = "", ""
         for c in n.children:
             if isinstance(c, str):
                 continue
             if c.tag == "figcaption":
                 cap_md = squash(self.inline(c))
                 cap_plain = squash(self.inline_plain(c))
-            elif c.tag == "template" and "data-mermaid" in c.attrs:
-                mermaid = self.raw_text(c).strip("\n").strip()
-        if mermaid:
-            # A twin may contain several charts separated by a %%split%% line
-            # (e.g. compared lanes). Separate fences stack via document flow,
-            # which avoids inter-lane edges (some previewers render mermaid's
-            # "invisible" ~~~ links as visible lines).
-            charts = [c.strip() for c in mermaid.split("%%split%%") if c.strip()]
-            out = "\n\n".join(f"```mermaid\n{c}\n```" for c in charts)
-            if cap_md:
-                out += f"\n\n> {cap_md}"
-            return out
-        print(f"WARNING: diagram without a mermaid twin (caption: {cap_plain[:60]!r})",
-              file=sys.stderr)
-        desc = cap_plain or "an illustration for this section (the source figure has no caption)"
-        desc = desc.replace("--", "- -")  # '--' is illegal inside html comments
-        return ("<!-- DIAGRAM PLACEHOLDER: to be converted to a Mermaid diagram "
-                "in a later pass. The diagram shows: " + desc + " -->")
-
-    def raw_text(self, node):
-        # text with <br/> re-emitted literally (mermaid line breaks in labels)
-        out = []
-        for ch in node.children:
-            if isinstance(ch, str):
-                out.append(ch)
-            elif ch.tag == "br":
-                out.append("<br/>")
-            else:
-                out.append(self.raw_text(ch))
-        return "".join(out)
+        cid = n.attrs.get("data-content-id")
+        if not cid:
+            print(f"WARNING: diagram without a content id (caption: {cap_plain[:60]!r})",
+                  file=sys.stderr)
+            return ""
+        # Alt text: the caption's first sentence, without characters that end the alt.
+        alt = re.split(r"(?<=[.;:])\s", cap_plain, maxsplit=1)[0] if cap_plain else "Diagram"
+        alt = alt.replace("[", "(").replace("]", ")").rstrip(".;:")
+        out = f"![{alt}]({self.diagram_dir}/{build_diagram_svgs.file_name(cid)})"
+        if cap_md:
+            out += f"\n\n> {cap_md}"
+        return out
 
     def inline_plain(self, node):
         # like inline(), but plain text (used inside comments: no md markup)
@@ -464,8 +446,8 @@ def toc_md(link_to):
     return "\n".join(lines).rstrip()
 
 
-def convert_page(path, page, link_map, anchor):
-    conv = Converter(link_map, anchor)
+def convert_page(path, page, link_map, anchor, diagram_dir="diagrams"):
+    conv = Converter(link_map, anchor, diagram_dir)
     root = parse(extract_inner(read(path)))
     blocks = [b for b in conv.blocks(root, page) if b]
     # drop the cover's in-page "Contents" heading (grid already dropped)
@@ -480,6 +462,7 @@ def build_folder():
     if os.path.isdir(outdir):
         shutil.rmtree(outdir)
     os.makedirs(outdir, exist_ok=True)
+    build_diagram_svgs.export(os.path.join(outdir, "diagrams"))
 
     def link_map(href):
         if not href or href.startswith(("http", "mailto")):
@@ -509,6 +492,10 @@ def build_folder():
 
 
 def build_file():
+    # The file form links the diagrams in the folder form beside it.
+    md_dir = os.path.join(ROOT, "build", "output", "app-router-guide_md")
+    build_diagram_svgs.export(os.path.join(md_dir, "diagrams"))
+    diagram_dir = "app-router-guide_md/diagrams"
     def anchor_for(page_ch, hid):
         return f"{page_ch}-{hid}" if hid else page_ch
 
@@ -532,7 +519,7 @@ def build_file():
 
     parts = []
     cover_blocks = convert_page(os.path.join(SITE, "index.html"), "cover",
-                                make_link_map("cover"), lambda p, h: h and f"cover-{h}")
+                                make_link_map("cover"), lambda p, h: h and f"cover-{h}", diagram_dir)
     toc = '<a id="contents"></a>\n\n' + toc_md(lambda it: f"#ch{it['n']}")
     insert_at = 1
     for i, b in enumerate(cover_blocks[:4]):
@@ -544,7 +531,7 @@ def build_file():
     for it in FLAT:
         ch = f"ch{it['n']}"
         blocks = convert_page(os.path.join(SITE, "sections", it["file"]), ch,
-                              make_link_map(ch), lambda p, h, c=ch: f"{c}-{h}")
+                              make_link_map(ch), lambda p, h, c=ch: f"{c}-{h}", diagram_dir)
         blocks.insert(0, f'<a id="{ch}"></a>')
         parts.append("\n\n".join(blocks))
 

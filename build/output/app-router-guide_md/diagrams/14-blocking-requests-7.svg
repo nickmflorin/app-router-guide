@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 236" width="748" height="236" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-amber-ink { fill:#8a5a00 }
+.fill-dg-amber-soft { fill:#fdf3e3 }
+.fill-dg-fill { fill:#f2f2f2 }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-ink-soft { fill:#3e7d5c }
+.fill-dg-ink { fill:#171717 }
+.fill-dg-muted { fill:#666 }
+.fill-dg-red { fill:#b3261e }
+.fill-dg-teal-ink { fill:#0e7490 }
+.fill-dg-teal-soft { fill:#e0f5f9 }
+.stroke-dg-amber { stroke:#b45309 }
+.stroke-dg-border { stroke:#c9c9c9 }
+.stroke-dg-teal { stroke:#0891b2 }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="235" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<text
+                class="fill-dg-ink"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                The same three reads at depth: structure decides the clock
+              </text>
+
+              <!-- LANE 1: serial by structure -->
+              <text
+                class="fill-dg-red"
+                x="12"
+                y="58"
+                font-size="10.5"
+                font-weight="500"
+                dominant-baseline="central"
+              >
+                Serial by structure
+              </text>
+              <text class="fill-dg-red" x="12" y="71" font-size="9" dominant-baseline="central">
+                (each layer gates the next)
+              </text>
+              <rect
+                class="fill-dg-fill stroke-dg-border"
+                x="175"
+                y="36"
+                width="90"
+                height="18"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-muted"
+                x="220"
+                y="45"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                JS + hydrate
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="269"
+                y="36"
+                width="110"
+                height="18"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="324"
+                y="45"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                page fetch
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="383"
+                y="62"
+                width="110"
+                height="18"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="438"
+                y="71"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                section fetch
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="497"
+                y="88"
+                width="110"
+                height="18"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="552"
+                y="97"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                widget fetch
+              </text>
+              <text class="fill-dg-red" x="615" y="93" font-size="9.5" font-weight="500">
+                3 spinner
+              </text>
+              <text class="fill-dg-red" x="615" y="105" font-size="9.5" font-weight="500">
+                generations
+              </text>
+
+              <!-- LANE 2: parallel by design -->
+              <text
+                class="fill-dg-teal-ink"
+                x="12"
+                y="168"
+                font-size="10.5"
+                font-weight="500"
+                dominant-baseline="central"
+              >
+                Parallel by design
+              </text>
+              <text
+                class="fill-dg-teal-ink"
+                x="12"
+                y="181"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                (keys known up front)
+              </text>
+              <rect
+                class="fill-dg-fill stroke-dg-border"
+                x="175"
+                y="146"
+                width="90"
+                height="58"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-muted"
+                x="220"
+                y="175"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                JS + hydrate
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="269"
+                y="146"
+                width="110"
+                height="16"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="324"
+                y="154"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                page fetch
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="269"
+                y="166"
+                width="110"
+                height="16"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="324"
+                y="174"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                section fetch
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="269"
+                y="186"
+                width="110"
+                height="16"
+                rx="3"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="324"
+                y="194"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                widget fetch
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="395"
+                y="168"
+                font-size="9.5"
+                font-weight="500"
+                dominant-baseline="central"
+              >
+                one spinner generation; the slowest request sets the clock
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="395"
+                y="181"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                still worse than the server tree, which starts pre-bundle
+              </text>
+</svg>

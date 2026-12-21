@@ -29,26 +29,7 @@ the server, the page's structure, its static content, and any data the server ca
 knowable _before the first byte reaches the browser_. The App Router **exists to make that surface
 as large as possible**. Treat it like an SPA and you shrink the known back down to a spinner.
 
-```mermaid
-flowchart LR
-  NAV("Top navigation: layout.tsx"):::blue
-  SB("Sidebar: layout.tsx"):::blue
-  subgraph HDR["Header container (known)"]
-    direction TB
-    H1("await program → title, status"):::amberdash
-    H2("actions ✦ interactive leaf"):::cyan
-  end
-  subgraph TBL["Table container (known)"]
-    direction TB
-    T1("search ✦ interactive leaf"):::cyan
-    T2("await rows → TableBody"):::amberdash
-  end
-  style HDR fill:#eaf3fe,stroke:#0070f3,color:#0757ba,rx:8px,ry:8px
-  style TBL fill:#eaf3fe,stroke:#0070f3,color:#0757ba,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![The anatomy of a page under this model](diagrams/02-goals-1.svg)
 
 > The anatomy of a page under this model: the structure and containers are known and render
 > immediately; data-dependent regions are unknown and stream into space reserved for them;

@@ -23,36 +23,7 @@ laying it out), the parent is just a wire, and wires should be deleted. Legitima
 identity (an `id` the child will use to ask its own questions), composition (`children` and other
 slots), and configuration the parent genuinely owns (a variant, a size).
 
-```mermaid
-flowchart TB
-  subgraph DR["Prop drilling: the coupling layer"]
-    direction TB
-    DF("fetch: everything · all the data"):::amber
-    DF --> DPar("Parent: knows everyone's requirements"):::amber
-    DPar -->|"props & data"| DA("Child A"):::neutral
-    DPar -->|"props & data"| DB("Child B"):::neutral
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style DR fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-```
-
-```mermaid
-flowchart TB
-  subgraph IN["Independent components"]
-    direction TB
-    IP("Parent: layout only"):::blue
-    IP -->|"id only"| IA("Child A: asks itself"):::green
-    IP -->|"id only"| IB("Child B: asks itself"):::green
-    IA --> DL("Data layer, deduped<br/>getProgram(id) · 1 real request"):::blue
-    IB --> DL
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style IN fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The same three components, wired two ways](diagrams/15-minimize-the-wires-1.svg)
 
 > The same three components, wired two ways. Left: the parent fetches once and drills: every
 > requirement change touches three files. Right: children ask the data layer themselves; the dedupe
@@ -140,22 +111,7 @@ either way; the redundancy costs nothing, and what it buys is the decoupling: ea
 itself, neither knows the other exists, and no wire or bespoke per-component query has to be
 maintained.
 
-```mermaid
-flowchart LR
-  subgraph PG["/programs/42"]
-    direction TB
-    hh("ProgramHeader<br/>needs: name · status"):::blue
-    cc("ProgramDetails<br/>needs: description · status"):::green
-  end
-  hh --> Q("getProgram(42)<br/>asked twice · React.cache(): runs once"):::blue
-  cc --> Q
-  Q --> DB("database · 1 query, total"):::amber
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style PG fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-```
+![Two regions of the same page, needing overlapping-but-different fields of the same program](diagrams/15-minimize-the-wires-2.svg)
 
 > Two regions of the same page, needing overlapping-but-different fields of the same program. Each
 > calls the one canonical `getProgram(42)` and reads the fields it cares about; the cache collapses
@@ -200,35 +156,7 @@ above the parent: the whole subtree is one all-or-nothing unit, gated by its slo
 children fetch for themselves, each child gets its own boundary inside the parent: the structure
 renders instantly and each region streams in as its answer arrives.
 
-```mermaid
-flowchart TB
-  subgraph ON["Parent fetches & drills"]
-    direction TB
-    OS("⏳ Suspense: forced above Parent"):::amberdash
-    OS --> OP("Parent: awaits everything"):::amber
-    OP --> OA("Child A"):::neutral
-    OP --> OB("Child B"):::neutral
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style ON fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-```
-
-```mermaid
-flowchart TB
-  subgraph MA["Children fetch for themselves"]
-    direction TB
-    MP("Parent: renders instantly"):::blue
-    MP --> M1("⏳ Suspense → Child A: self-fetching"):::amberdash
-    MP --> M2("⏳ Suspense → Child B: self-fetching"):::amberdash
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style MA fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
+![Boundary placement follows the data](diagrams/15-minimize-the-wires-3.svg)
 
 > Boundary placement follows the data. Drilled props force one big boundary above the parent;
 > self-fetching children let each region suspend (and stream) on its own. Full treatment of boundary
@@ -338,34 +266,7 @@ on the client, a search param it reads itself) moves as **one line of JSX**. The
 [§16](16-dedupe-caching.md) are what make this free: wherever the component lands, its question
 collapses into the cache with everyone else's.
 
-```mermaid
-flowchart LR
-  subgraph WI["Wired"]
-    direction LR
-    WA("Page A: fetches, owns state<br/>passes rows · loading · onRefresh"):::amber
-    WA --> WS("ProgramStats"):::neutral
-    WS -->|"move it"| WB("Page B: must fetch<br/>+ re-wire all three"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style WI fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
-
-```mermaid
-flowchart LR
-  subgraph SE["Self-contained"]
-    direction LR
-    SA("Page A: just places it"):::blue
-    SA --> SS("ProgramStats<br/>asks for its own data, by key"):::green
-    SS -->|"move it: one line"| SB("Page B: same key,<br/>same cache (§16)"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style SE fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![Why wires cost more than maintenance](diagrams/15-minimize-the-wires-4.svg)
 
 > Why wires cost more than maintenance. The wired component's requirements live in its host, so
 > every move re-plumbs them; the self-contained component names its data and can be placed on any

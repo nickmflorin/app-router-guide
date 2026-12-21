@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 188" width="748" height="188" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-blue-fill { fill:#d8e8fc }
+.fill-dg-blue-ink { fill:#0757ba }
+.fill-dg-blue-ink-soft { fill:#527dad }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-green { fill:#2ea06d }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-soft { fill:#e7f5ee }
+.fill-dg-ink { fill:#171717 }
+.fill-dg-muted { fill:#666 }
+.fill-dg-teal { fill:#0891b2 }
+.fill-dg-teal-soft { fill:#e0f5f9 }
+.fill-dg-white { fill:#fff }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-gray { stroke:#737373 }
+.stroke-dg-green { stroke:#2ea06d }
+.stroke-dg-line-strong { stroke:#d4d4d4 }
+.stroke-dg-teal { stroke:#0891b2 }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="187" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<defs>
+                <marker
+                  id="navArr"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <!-- first visit -->
+              <text class="fill-dg-muted" x="14" y="12" font-size="10.5" font-weight="500">
+                first visit: server routing
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                x="14"
+                y="22"
+                width="200"
+                height="46"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="114" y="49" font-size="10" text-anchor="middle">
+                GET /programs/42
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="218"
+                y1="45"
+                x2="252"
+                y2="45"
+                stroke-width="1.5"
+                marker-end="url(#navArr)"
+              ></line>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="260"
+                y="22"
+                width="200"
+                height="46"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="360" y="41" font-size="10" text-anchor="middle">
+                server renders the route
+              </text>
+              <text class="fill-dg-blue-ink-soft" x="360" y="56" font-size="9" text-anchor="middle">
+                layouts, page, data
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="464"
+                y1="45"
+                x2="498"
+                y2="45"
+                stroke-width="1.5"
+                marker-end="url(#navArr)"
+              ></line>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="506"
+                y="22"
+                width="200"
+                height="46"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="606" y="41" font-size="10" text-anchor="middle">
+                a full HTML document
+              </text>
+              <text class="fill-dg-green" x="606" y="56" font-size="9" text-anchor="middle">
+                content paints before JS loads
+              </text>
+
+              <!-- navigations -->
+              <text class="fill-dg-muted" x="14" y="100" font-size="10.5" font-weight="500">
+                every navigation after: client routing
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="14"
+                y="110"
+                width="200"
+                height="46"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text class="fill-dg-teal" x="114" y="129" font-size="10" text-anchor="middle">
+                &lt;Link&gt; click
+              </text>
+              <text class="fill-dg-teal" x="114" y="144" font-size="9" text-anchor="middle">
+                no document reload
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="218"
+                y1="133"
+                x2="252"
+                y2="133"
+                stroke-width="1.5"
+                marker-end="url(#navArr)"
+              ></line>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="260"
+                y="110"
+                width="200"
+                height="46"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="360" y="129" font-size="10" text-anchor="middle">
+                server renders only the
+              </text>
+              <text class="fill-dg-blue-ink" x="360" y="144" font-size="10" text-anchor="middle">
+                changing segments
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="464"
+                y1="133"
+                x2="498"
+                y2="133"
+                stroke-width="1.5"
+                marker-end="url(#navArr)"
+              ></line>
+              <rect
+                class="fill-dg-blue-fill stroke-dg-blue"
+                x="506"
+                y="110"
+                width="200"
+                height="46"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="606" y="129" font-size="10" text-anchor="middle">
+                RSC payload
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="606"
+                y="144"
+                font-size="9"
+                text-anchor="middle"
+              >
+                segments swap; layouts persist
+              </text>
+</svg>

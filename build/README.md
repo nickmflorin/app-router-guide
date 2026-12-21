@@ -5,10 +5,8 @@ and React 19 in their projects. The guide was originally built using Astro but t
 distributable that the project builds to. The contents of this folder represent the various forms
 that the guide is built in, including HTML and Markdown versions.
 
-The content between HTML and `.md` versions is intended to be 1-1 equivalent. However, due to
-complexities around the conversion of HTML/`.svg` diagrams in the HTML distributable forms ->
-MermaidJS distributable forms in the `.md` formats, there may be slight differences in layout and
-appearance.
+The content between HTML and `.md` versions is 1-1 equivalent, diagrams included: the Markdown links
+each diagram as the same SVG the HTML draws.
 
 ## How this guide is intended to be used
 
@@ -23,9 +21,9 @@ The Markdown distributables exist for a different audience: **automated tooling*
 deterministic translations of the HTML content, produced so the guide can be integrated with coding
 agents, distilled into rule sets or instruction files, indexed for retrieval, and consumed by
 anything else that speaks Markdown. Be warned that they are comparatively hard for a human to read:
-the layout is flattened, long chapters run very long, and the Mermaid conversions of the diagrams
-are functional rather than pretty. That is an accepted trade-off; human readability lives in the
-HTML, and the Markdown's job is to make the same content easy to wire into agents.
+the layout is flattened and long chapters run very long. That is an accepted trade-off; human
+readability lives in the HTML, and the Markdown's job is to make the same content easy to wire into
+agents.
 
 One expectation worth setting: feeding the Markdown to an agent, or distilling it into rules, will
 not produce a hardened rule set that needs no further attention. The guide is a thorough starting
@@ -82,10 +80,8 @@ The distributables are provided in multiple formats to cater to different use ca
 HTML is ideal for interactive viewing in a web browser, while Markdown is suitable for editing,
 version control, and integration with other Markdown-based tools.
 
-The HTML forms contain the guide's original diagrams. In the Markdown forms, those diagrams are
-converted to Mermaid charts. The conversion is not perfect: Mermaid lays things out its own way, so
-proportions, positioning, and some visual detail differ from the originals, and a few diagrams don't
-translate at all (you'll find a comment describing what the figure shows in their place). The
-Mermaid versions are viewable and genuinely useful, especially for automated agents consuming the
-Markdown, but they are not direct one-to-one translations. When a diagram's exact layout matters,
-treat the HTML forms as the authoritative rendering.
+The Markdown forms show the guide's diagrams exactly as the HTML does: each diagram is exported as a
+standalone `.svg` file into `output/app-router-guide_md/diagrams/` and linked as an image, with its
+caption beneath. The single-file Markdown links the same folder, so keep it beside
+`output/app-router-guide_md/` when you move it. An agent reading the Markdown gets each diagram's
+caption as text, and the SVG files themselves are text too (their labels can be read from them).

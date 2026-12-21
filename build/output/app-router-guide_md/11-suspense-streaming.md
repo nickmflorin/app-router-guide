@@ -19,16 +19,7 @@ swaps the real content into the exact same slot. The component itself never know
 happened. That's the entire point: the waiting is handled _above_ the component, by structure, not
 _inside_ it, by state.
 
-```mermaid
-flowchart LR
-  F0("t₀: shell paints<br/>header known · container reserves space · ⏳ fallback"):::amberdash
-  F0 --> F1("t₁: data resolves<br/>content chunk streams down the wire · header untouched"):::blue
-  F1 --> F2("t₂: swap in place<br/>real content in the same slot · zero layout shift"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The lifecycle of one suspended region](diagrams/11-suspense-streaming-1.svg)
 
 > The lifecycle of one suspended region. The boundary lives inside a known container that reserves
 > space, so the fallback → content swap moves nothing around it; this is the mechanical link between
@@ -63,22 +54,7 @@ work_ is rendering (speculative, in memory, free to take as long as the data tak
 is the commit. Because the commit is flat, the new UI appears all at once: not a header, then rows,
 then a footer trickling onto the screen, but one instantaneous swap of finished work.
 
-```mermaid
-flowchart LR
-  subgraph VC["Suspense as version control"]
-    direction LR
-    v1("the committed UI, on screen<br/>analog: the main branch"):::green
-    v1 --> v2("the next UI renders in memory, suspends<br/>analog: a work branch forks"):::amberdash
-    v2 --> v3("the current UI keeps working<br/>analog: main keeps moving"):::green
-    v3 --> v4("the render completes in memory<br/>analog: HEAD at the finished branch"):::blue
-    v4 --> v5("commit: it all appears at once<br/>analog: merge, history is flat"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style VC fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-```
+![The analogy is the React team's own, from the talk that introduced Suspense](diagrams/11-suspense-streaming-2.svg)
 
 > The analogy is the React team's own, from the talk that introduced Suspense:
 > [Beyond React 16 (JSConf Iceland, 2018)](https://www.youtube.com/watch?v=nLF0n9SACd4&t=1740s), a
@@ -196,38 +172,7 @@ themselves small and parallel, rather than just
 [streaming](https://nextjs.org/docs/app/guides/streaming) around them, is
 [§14](14-blocking-requests.md)'s subject.)
 
-```mermaid
-flowchart LR
-  subgraph BK["Blocking SSR"]
-    direction LR
-    BA("fetch program (fast)"):::amber
-    BB("fetch report rows (slow)"):::amber
-    BA --> BR("render all"):::blue
-    BB --> BR
-    BR --> BP("send: the whole page at once<br/>TTFB and FCP both wait on the slowest fetch"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style BK fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
-
-```mermaid
-flowchart LR
-  subgraph ST["Streaming SSR"]
-    direction LR
-    SA("send: shell + fallbacks<br/>first paint too, but only the known: TTFB + FCP immediate"):::green
-    SA --> SB("fetch program resolves<br/>header rendered on the server"):::blue
-    SB --> SC("chunk streams: header swaps in<br/>rows skeleton still visible"):::bluesub
-    SC --> SD("fetch rows resolves: table rendered,<br/>streamed, swapped into its slot"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style ST fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef bluesub fill:#d8e8fc,stroke:#0070f3,color:#23507f
-```
+![Recreated from the Next.js docs' streaming illustration](diagrams/11-suspense-streaming-3.svg)
 
 > Recreated from the Next.js docs' streaming illustration: same fetches, same durations. Both lanes
 > have a "first paint"; the difference is what it contains and when it happens. Blocking SSR paints
@@ -257,20 +202,7 @@ Two placement rules follow: **`Next.js`** **`Critical`**
 It helps to see what these files literally _are_. You never write the wrappers; Next.js assembles
 them around your page from the files' presence alone:
 
-```mermaid
-flowchart TB
-  subgraph L["Layout: the known scaffold (§10)"]
-    subgraph E["ErrorBoundary · error.tsx"]
-      subgraph S["Suspense · loading.tsx"]
-        PG("Page: your content,<br/>aware of neither"):::green
-      end
-    end
-  end
-  style L fill:#eaf3fe,stroke:#0070f3,color:#0757ba,rx:8px,ry:8px
-  style E fill:#fdecea,stroke:#d93025,color:#b3261e,rx:8px,ry:8px
-  style S fill:#fdf3e3,stroke:#b45309,color:#8a5a00,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![loading.tsx and error.tsx are sugar for boundaries Next.js wraps around your page (pattern from the Next.js docs)](diagrams/11-suspense-streaming-4.svg)
 
 > loading.tsx and [error.tsx](https://nextjs.org/docs/app/api-reference/file-conventions/error) are
 > sugar for boundaries Next.js wraps around your page (pattern from the Next.js docs). In
@@ -294,15 +226,7 @@ instead, suspect the pipes: reverse proxies (nginx buffers by default), CDNs, se
 without response streaming, and even compression layers can buffer the chunks back into a single
 delayed response.
 
-```mermaid
-flowchart LR
-  c0("chunk 0 · static shell<br/>layout, nav, every fallback<br/>first paint; CSS/JS discovery starts"):::green
-  c0 -->|"concurrent, any order"| c1("chunk · the header resolves<br/>hidden HTML + inline script swaps the fallback"):::blue
-  c0 -->|"concurrent, any order"| c2("chunk · the table resolves<br/>whichever data finishes first arrives first"):::blue
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-```
+![One response, arriving in pieces](diagrams/11-suspense-streaming-5.svg)
 
 > One response, arriving in pieces. The first chunk is the whole static shell, which is why TTFB and
 > FCP stop depending on data; every later chunk is a resolved boundary's HTML plus the inline script
@@ -851,46 +775,7 @@ version of this rule, and what the misplaced await costs on the server, is
 [§14.5](14-blocking-requests.md#no-bystanders); the encapsulation pattern that lets a dialog carry
 its own state, data, and mutation is [§15.6](15-minimize-the-wires.md#dialogs).
 
-```mermaid
-flowchart TD
-  gm("getMembers()"):::amber
-  gi("getInvitablePeople()"):::amber
-  pa("await Promise.all([…])"):::amberline
-  subgraph SB["Suspense: whole panel"]
-    hd("Heading (known)"):::skel
-    bt("Invite button (known)"):::skel
-    rw("Member rows (waiting)"):::skel
-  end
-  gm --> pa
-  gi --> pa
-  pa --> SB
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef amberline fill:#ffffff,stroke:#b45309,color:#8a5a00
-  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
-  style SB fill:#ffffff,stroke:#b45309,stroke-dasharray:4 3,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-```
-
-```mermaid
-flowchart TD
-  hd2("Heading"):::blue
-  bt2("Invite button"):::blue
-  gm2("getMembers()"):::amber
-  gi2("getInvitablePeople()"):::amber
-  subgraph SR["Suspense: rows"]
-    rw2("Member rows"):::skel
-  end
-  dg("Dialog (on open)"):::teal
-  bt2 --- dg
-  gm2 --> SR
-  gi2 -. "unawaited promise, resolved on open" .-> dg
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  style SR fill:#ffffff,stroke:#b45309,stroke-dasharray:4 3,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-```
+![The blocking relationships, both ways](diagrams/11-suspense-streaming-6.svg)
 
 > The blocking relationships, both ways. Left: two fetches with different lifetimes meet in one
 > `Promise.all`, and one panel-wide boundary suspends everything beneath it, so the known heading
@@ -908,29 +793,7 @@ shifts layout twice for zero benefit. The rule, in stale-while-revalidate terms:
 is never replaced while new content loads; loading is only ever _indicated_, alongside the stale
 content.**
 
-```mermaid
-flowchart LR
-  subgraph FL["First load: the only fallback"]
-    direction LR
-    A1("⏳ skeleton (unknown)"):::amberdash --> A2("content"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style FL fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
-
-```mermaid
-flowchart LR
-  subgraph AF["Every load after that"]
-    direction LR
-    B1("stale content: visible, usable<br/>+ subtle indicator (corner spinner, dimmed rows)"):::green
-    B1 --> B2("fresh content, swapped when ready<br/>nothing unmounts, nothing shifts"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style AF fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The stale-while-revalidate presentation rule](diagrams/11-suspense-streaming-7.svg)
 
 > The stale-while-revalidate presentation rule. The fallback answers "what goes here?", asked once.
 > Refetch, revalidation, filter change, pagination: stale + indicator, always: loading is a status
@@ -1145,30 +1008,7 @@ This is also why the data layer must never default missing data to an empty arra
 empty state, and the classic bug appears: an "No results" flash on every first load, before the data
 arrives. `undefined` is information. Preserve it end to end, and let the leaf that renders decide.
 
-```mermaid
-flowchart LR
-  subgraph DF["data defaulted to an empty array"]
-    direction LR
-    E1("t₀: shows 'No results found'<br/>the request is still in flight"):::red
-    E1 -->|"t₁: response, 12 rows"| E2("the rows contradict the empty state<br/>a false flash on every first load"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style DF fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
-
-```mermaid
-flowchart LR
-  subgraph UD["undefined preserved: unknown stays unknown"]
-    direction LR
-    G1("t₀: ⏳ skeleton (unknown)"):::amberdash
-    G1 -->|"t₁: response, 12 rows"| G2("rows render; an empty state could only<br/>appear after a finished, empty response"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style UD fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The empty-state flash, frame by frame](diagrams/11-suspense-streaming-8.svg)
 
 > The empty-state flash, frame by frame. Same request, same 12 rows; the only difference is whether
 > the data layer erased `undefined`. Defaulting to `[]` makes the component answer "is it empty?"
@@ -1248,18 +1088,7 @@ known-empty list being refreshed keeps its empty state and gains the indicator, 
 populated list keeps its rows; the skeleton does not get to come back just because the container
 happens to be empty.
 
-```mermaid
-flowchart LR
-  SK("⏳ skeleton<br/>first load only"):::amberdash
-  SK -->|"finished: 0 rows"| EM("No programs yet<br/>known-empty: a real state, not a gap"):::neutral
-  EM -->|refetch| ER("same empty state, dimmed<br/>↻ refreshing · no skeleton"):::neutral
-  SK -->|"finished: 12 rows"| RW("rows"):::green
-  RW -->|refetch| RR("rows, dimmed<br/>↻ refreshing · content never unmounts"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![One container's whole life](diagrams/11-suspense-streaming-9.svg)
 
 > One container's whole life. The skeleton exists only in the first frame, while the answer is
 > unknown; after that the container always shows its truth (rows or a real empty state) and every

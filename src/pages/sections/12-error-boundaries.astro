@@ -195,31 +195,6 @@ import Snippet from '../../components/Snippet.astro';
       >
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  subgraph H["healthy"]
-    direction TB
-    L1("Layout: header (persists)"):::blue
-    L1 --> C1("content container: reserved & static"):::blue
-    C1 --> P1("the page renders"):::green
-  end
-  subgraph T["one throw"]
-    direction TB
-    L2("Layout: header (persists)"):::blue
-    L2 --> C2("content container: reserved & static"):::blue
-    C2 --> P2("error.tsx fallback + reset()"):::red
-  end
-  H -->|"a child throws"| T
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style H fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style T fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
-
     <Fragment slot='caption'>
       The layout draws the header and a static content container, and both persist. The error
       boundary wraps only what fills that container: on the healthy left it is the page; when a
@@ -362,17 +337,6 @@ flowchart LR
         dominant-baseline='central'>Retry</text
       >
     </svg>
-
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart TB
-  C("content container: reserved &amp; static (§10.4)"):::blue
-  C --> E("error fallback: image + message + retry, centered in the reserved space"):::red
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
 
     <Fragment slot='caption'>
       The container is drawn and sized by the layout; the double-headed arrow is the height it
@@ -527,29 +491,6 @@ flowchart TB
         dominant-baseline='central'>Retry</text
       >
     </svg>
-
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart TB
-  subgraph A["only app/error.tsx"]
-    direction TB
-    a1("app/error.tsx catches the throw"):::red
-    a1 --> a2("app header + program chrome + report: all gone"):::red
-  end
-  subgraph B["reports/error.tsx present"]
-    direction TB
-    b1("app header renders"):::blue
-    b1 --> b2("program header + tabs render"):::blue
-    b2 --> bc("report content: reserved & static"):::blue
-    bc --> b3("reports/error.tsx fallback fills the reserved slot"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style A fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style B fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
 
     <Fragment slot='caption'>
       The identical error, thrown in the report. With only a root boundary it bubbles all the way up
@@ -708,21 +649,6 @@ flowchart TB
         >the feed keeps streaming</text
       >
     </svg>
-
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart TB
-  L("app/programs/[id]/layout.tsx"):::neutral
-  L --> H("@header slot: renders"):::green
-  L --> S("@summary slot: reserved & static"):::neutral
-  S --> SE("error.tsx fallback: Summary unavailable · Retry"):::red
-  L --> F("@feed slot: keeps streaming"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
 
     <Fragment slot='caption'>
       Three parallel slots in one layout. The summary's data threw, so the summary slot keeps its
@@ -923,35 +849,39 @@ flowchart TB
     Errors are not the only way a segment can fail to render its content, and the others deserve the
     same server-side treatment. <Chip k='next' />
     <Chip k='very' /> The client-first versions are easy to spot: a page that fetches in an effect and,
-    when the record is missing, renders "Not found" with a <code>200</code> status (a soft 404 that
-    search engines index); a component that calls <code>router.push("/404")</code> during render; error
-    UIs that branch on a custom property of the thrown error, which works in development and silently
-    stops working in production, where server error messages and custom fields are stripped and only a
+    when the record is missing, renders "Not found" with a <code>200</code> status (a soft 404 that search
+    engines index); a component that calls <code>router.push("/404")</code> during render; error UIs that
+    branch on a custom property of the thrown error, which works in development and silently stops working
+    in production, where server error messages and custom fields are stripped and only a
     <code>digest</code> reaches the client.
   </p>
   <ul>
     <li>
-      <strong>Missing:</strong> call <code>notFound()</code> on the server where the data layer comes back
-      empty, and give the segment a <code>not-found.tsx</code> that renders inside its layout, so the shell
-      and navigation stay intact.
+      <strong>Missing:</strong> call <code>notFound()</code> on the server where the data layer comes
+      back empty, and give the segment a <code>not-found.tsx</code> that renders inside its layout, so
+      the shell and navigation stay intact.
     </li>
     <li>
-      <strong>Not allowed:</strong> <code>forbidden()</code> and <code>unauthorized()</code> do the same
-      for 403 and 401 with <code>forbidden.tsx</code> and <code>unauthorized.tsx</code>. They are still
-      experimental (behind <code>experimental.authInterrupts</code>); until you enable them,
+      <strong>Not allowed:</strong>
+      <code>forbidden()</code> and <code>unauthorized()</code> do the same for 403 and 401 with <code
+        >forbidden.tsx</code
+      > and <code>unauthorized.tsx</code>. They are still experimental (behind <code
+        >experimental.authInterrupts</code
+      >); until you enable them,
       <code>redirect()</code> to a sign-in or "no access" route is the stable equivalent. Call them from
       the data layer that performs the check (<a href='19-network-boundary.html#dal'>§19.4</a>).
     </li>
     <li>
-      <strong>Unexpected:</strong> <code>error.tsx</code> per segment, always wired to
+      <strong>Unexpected:</strong>
+      <code>error.tsx</code> per segment, always wired to
       <code>reset</code> so the user can try again, and showing the
       <code>digest</code> so a support request can be matched to the server log. Report the server side
-      from <code>instrumentation.ts</code>'s <code>onRequestError</code> hook rather than from the
-      client boundary, which never sees the real message.
+      from <code>instrumentation.ts</code>'s <code>onRequestError</code> hook rather than from the client
+      boundary, which never sees the real message.
     </li>
     <li>
-      <strong>Expected failures are values</strong>, as <a href='#no-own-errors'>§12.7</a> says: a
-      validation error returned from an action, not a throw.
+      <strong>Expected failures are values</strong>, as <a href='#no-own-errors'>§12.7</a> says: a validation
+      error returned from an action, not a throw.
     </li>
   </ul>
 
@@ -1017,7 +947,11 @@ flowchart TB
       </tr>
       <tr>
         <td>
-          Missing and forbidden are server decisions: <code>notFound()</code>, <code>forbidden()</code>/<code>unauthorized()</code> or <code>redirect()</code> from the data layer, never a soft 404 rendered by the client. Error UIs use <code>reset</code> and <code>digest</code>, not custom error fields.
+          Missing and forbidden are server decisions: <code>notFound()</code>, <code
+            >forbidden()</code
+          >/<code>unauthorized()</code> or <code>redirect()</code> from the data layer, never a soft 404
+          rendered by the client. Error UIs use <code>reset</code> and <code>digest</code>, not
+          custom error fields.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='very' /></td>

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Error Boundaries - App Router Guide</title>
     <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+    <link rel="stylesheet" href="../_astro/GuidePage.qKp02hhQ.css" />
   </head>
   <body>
     <div class="shell">
@@ -435,30 +435,6 @@
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>
-flowchart LR
-  subgraph H["healthy"]
-    direction TB
-    L1("Layout: header (persists)"):::blue
-    L1 --> C1("content container: reserved & static"):::blue
-    C1 --> P1("the page renders"):::green
-  end
-  subgraph T["one throw"]
-    direction TB
-    L2("Layout: header (persists)"):::blue
-    L2 --> C2("content container: reserved & static"):::blue
-    C2 --> P2("error.tsx fallback + reset()"):::red
-  end
-  H -->|"a child throws"| T
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style H fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style T fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
-            </template>
             <figcaption>
               The layout draws the header and a static content container, and both persist. The
               error boundary wraps only what fills that container: on the healthy left it is the
@@ -621,16 +597,6 @@ flowchart LR
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>
-flowchart TB
-  C("content container: reserved &amp; static (§10.4)"):::blue
-  C --> E("error fallback: image + message + retry, centered in the reserved space"):::red
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
-            </template>
             <figcaption>
               The container is drawn and sized by the layout; the double-headed arrow is the height
               it reserves. When the subtree throws, the boundary drops the fallback (an image and a
@@ -865,28 +831,6 @@ flowchart TB
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>
-flowchart TB
-  subgraph A["only app/error.tsx"]
-    direction TB
-    a1("app/error.tsx catches the throw"):::red
-    a1 --> a2("app header + program chrome + report: all gone"):::red
-  end
-  subgraph B["reports/error.tsx present"]
-    direction TB
-    b1("app header renders"):::blue
-    b1 --> b2("program header + tabs render"):::blue
-    b2 --> bc("report content: reserved & static"):::blue
-    bc --> b3("reports/error.tsx fallback fills the reserved slot"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style A fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style B fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
-            </template>
             <figcaption>
               The identical error, thrown in the report. With only a root boundary it bubbles all
               the way up and the whole app is replaced by one generic screen. With an
@@ -1102,20 +1046,6 @@ flowchart TB
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>
-flowchart TB
-  L("app/programs/[id]/layout.tsx"):::neutral
-  L --> H("@header slot: renders"):::green
-  L --> S("@summary slot: reserved & static"):::neutral
-  S --> SE("error.tsx fallback: Summary unavailable · Retry"):::red
-  L --> F("@feed slot: keeps streaming"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-</pre>
-            </template>
             <figcaption>
               Three parallel slots in one layout. The summary's data threw, so the summary slot
               keeps its reserved space and fills it with its own
@@ -1352,9 +1282,9 @@ flowchart TB
               inside its layout, so the shell and navigation stay intact.
             </li>
             <li>
-              <strong>Not allowed:</strong> <code>forbidden()</code> and
-              <code>unauthorized()</code> do the same for 403 and 401 with
-              <code>forbidden.tsx</code> and <code>unauthorized.tsx</code>. They are still
+              <strong>Not allowed:</strong>
+              <code>forbidden()</code> and <code>unauthorized()</code> do the same for 403 and 401
+              with <code>forbidden.tsx</code> and <code>unauthorized.tsx</code>. They are still
               experimental (behind <code>experimental.authInterrupts</code>); until you enable them,
               <code>redirect()</code> to a sign-in or "no access" route is the stable equivalent.
               Call them from the data layer that performs the check (<a
@@ -1363,11 +1293,12 @@ flowchart TB
               >).
             </li>
             <li>
-              <strong>Unexpected:</strong> <code>error.tsx</code> per segment, always wired to
-              <code>reset</code> so the user can try again, and showing the <code>digest</code> so a
-              support request can be matched to the server log. Report the server side from
-              <code>instrumentation.ts</code>'s <code>onRequestError</code> hook rather than from
-              the client boundary, which never sees the real message.
+              <strong>Unexpected:</strong>
+              <code>error.tsx</code> per segment, always wired to <code>reset</code> so the user can
+              try again, and showing the <code>digest</code> so a support request can be matched to
+              the server log. Report the server side from <code>instrumentation.ts</code>'s
+              <code>onRequestError</code> hook rather than from the client boundary, which never
+              sees the real message.
             </li>
             <li>
               <strong>Expected failures are values</strong>, as

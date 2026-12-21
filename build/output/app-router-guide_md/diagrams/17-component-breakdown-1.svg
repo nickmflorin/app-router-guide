@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 328" width="748" height="328" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-blue-ink { fill:#0757ba }
+.fill-dg-blue-ink-soft { fill:#527dad }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-gray { fill:#737373 }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-ink-soft { fill:#3e7d5c }
+.fill-dg-green-soft { fill:#e7f5ee }
+.fill-dg-ink { fill:#171717 }
+.fill-dg-white { fill:#fff }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-border { stroke:#c9c9c9 }
+.stroke-dg-gray { stroke:#737373 }
+.stroke-dg-green { stroke:#2ea06d }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="327" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<defs>
+                <marker
+                  id="a15s"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="110"
+                y="4"
+                width="390"
+                height="44"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="126" y="22" font-size="10.5" font-weight="500">
+                1 · Draw the known frame
+              </text>
+              <text class="fill-dg-blue-ink-soft" x="126" y="37" font-size="9">
+                layout, containers, chrome: renders on the first byte
+              </text>
+              <text class="fill-dg-gray" x="516" y="30" font-size="9">§2, §10</text>
+              <line
+                class="stroke-dg-gray"
+                x1="305"
+                y1="48"
+                x2="305"
+                y2="64"
+                stroke-width="1.5"
+                marker-end="url(#a15s)"
+              ></line>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="110"
+                y="66"
+                width="390"
+                height="44"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="126" y="84" font-size="10.5" font-weight="500">
+                2 · One async component per data question
+              </text>
+              <text class="fill-dg-gray" x="126" y="99" font-size="9">
+                independent questions fetch in parallel, never chained
+              </text>
+              <text class="fill-dg-gray" x="516" y="92" font-size="9">§14, §15</text>
+              <line
+                class="stroke-dg-gray"
+                x1="305"
+                y1="110"
+                x2="305"
+                y2="126"
+                stroke-width="1.5"
+                marker-end="url(#a15s)"
+              ></line>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="110"
+                y="128"
+                width="390"
+                height="44"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="126" y="146" font-size="10.5" font-weight="500">
+                3 · Contain each unknown
+              </text>
+              <text class="fill-dg-gray" x="126" y="161" font-size="9">
+                reserved container + Suspense + colocated skeleton
+              </text>
+              <text class="fill-dg-gray" x="516" y="154" font-size="9">§10, §11</text>
+              <line
+                class="stroke-dg-gray"
+                x1="305"
+                y1="172"
+                x2="305"
+                y2="188"
+                stroke-width="1.5"
+                marker-end="url(#a15s)"
+              ></line>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="110"
+                y="190"
+                width="390"
+                height="44"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="126" y="208" font-size="10.5" font-weight="500">
+                4 · Push interactivity into leaves
+              </text>
+              <text class="fill-dg-gray" x="126" y="223" font-size="9">
+                "use client" on interaction atoms; shells receive slots
+              </text>
+              <text class="fill-dg-gray" x="516" y="216" font-size="9">§5, §7</text>
+              <line
+                class="stroke-dg-gray"
+                x1="305"
+                y1="234"
+                x2="305"
+                y2="250"
+                stroke-width="1.5"
+                marker-end="url(#a15s)"
+              ></line>
+
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="110"
+                y="252"
+                width="390"
+                height="44"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-green-ink" x="126" y="270" font-size="10.5" font-weight="500">
+                5 · One component per file, always
+              </text>
+              <text class="fill-dg-green-ink-soft" x="126" y="285" font-size="9">
+                the file is the unit of the boundary; splits stay cheap
+              </text>
+              <text class="fill-dg-gray" x="516" y="278" font-size="9">§8, §17.5</text>
+</svg>

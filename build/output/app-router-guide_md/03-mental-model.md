@@ -38,21 +38,7 @@ components (only the subtrees you explicitly mark with
 [`"use client"`](https://react.dev/reference/rsc/use-client)) are the only parts that ship
 JavaScript, hydrate, and become interactive.
 
-```mermaid
-flowchart LR
-  SRV("Server"):::blue
-  SRV -->|"first paint HTML"| FP("1 · first paint<br/>known HTML painted; fallbacks hold reserved space;<br/>leaves are pre-rendered markup, not yet live"):::amber
-  SRV -->|"streaming HTML"| ST("2a · regions stream in<br/>fallbacks replaced by streamed HTML, in place"):::green
-  FP --> ST
-  FP --> HY("2b · leaves hydrate<br/>JS attaches handlers to the pre-rendered leaves"):::cyan
-  ST --> SET("3 · settled<br/>every region real, every leaf live"):::green
-  HY --> SET
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![The first page load, in the same visual language as the anatomy figure](diagrams/03-mental-model-1.svg)
 
 > The first page load, in the same visual language as the anatomy figure: blue is known and painted,
 > amber-dashed is a reserved fallback, and the small ring is an interactive leaf. The server
@@ -104,39 +90,7 @@ The dangerous thing about SPA-style code in the App Router is that **it works at
 renders. The data arrives. Nothing warns you. The costs arrive later, on real networks, at real
 scale, and by then they're structural:
 
-```mermaid
-flowchart LR
-  subgraph SPA["SPA-style page"]
-    direction LR
-    A1("HTML shell"):::neutral --> A2("download + parse JS"):::neutral
-    A2 --> A3("hydrate"):::neutral
-    A3 --> A4("fetch /users/me"):::amber
-    A4 --> A5("fetch page data"):::amber
-    A5 --> A6("content visible: T₅"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style SPA fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
-
-```mermaid
-flowchart LR
-  subgraph SF["Server-first page"]
-    direction LR
-    B1("server: fetch in parallel + render"):::blue
-    B1 --> B2("content visible: T₁"):::green
-    B2 --> B3("slow regions stream in"):::amberdash
-    B2 --> B4("leaves hydrate, concurrently"):::cyan
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style SF fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![The same page, same data, two architectures](diagrams/03-mental-model-2.svg)
 
 > The same page, same data, two architectures. The SPA chain serializes five steps (with a spinner
 > at each and a layout shift as each lands) before anything meaningful paints, and pays them again

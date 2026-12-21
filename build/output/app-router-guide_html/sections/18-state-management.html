@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>State Management - App Router Guide</title>
     <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+    <link rel="stylesheet" href="../_astro/GuidePage.qKp02hhQ.css" />
   </head>
   <body>
     <div class="shell">
@@ -326,35 +326,6 @@
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>flowchart LR
-  subgraph CP["Five copies of one enrollment"]
-    direction LR
-    C1("Redux slice"):::amber
-    C2("GraphQL cache"):::amber
-    C3("query cache"):::amber
-    C4("context provider"):::amber
-    C5("form useState"):::amber
-  end
-  M("every mutation must find<br/>and patch every copy"):::red
-  CP --> M
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CP fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-%%split%%
-flowchart LR
-  D("data layer:<br/>tagged enrollment-7"):::blue
-  R("server components<br/>render it"):::green
-  A("action:<br/>updateTag('enrollment-7')"):::teal
-  D --> R
-  A -->|"every reader of the tag re-renders"| R
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-</pre>
-            </template>
             <figcaption>
               Above, the same server entity copied into five client containers, each with its own
               lifecycle, and a mutation that has to know about all of them. Below, one source of

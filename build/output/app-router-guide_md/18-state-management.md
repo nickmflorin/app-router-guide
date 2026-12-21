@@ -33,36 +33,7 @@ render, the data cache keeps it, cache tags name it, server actions change it an
 they touched, and the router streams the fresh result back. None of that needs a copy in the
 browser.
 
-```mermaid
-flowchart LR
-  subgraph CP["Five copies of one enrollment"]
-    direction LR
-    C1("Redux slice"):::amber
-    C2("GraphQL cache"):::amber
-    C3("query cache"):::amber
-    C4("context provider"):::amber
-    C5("form useState"):::amber
-  end
-  M("every mutation must find<br/>and patch every copy"):::red
-  CP --> M
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CP fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
-
-```mermaid
-flowchart LR
-  D("data layer:<br/>tagged enrollment-7"):::blue
-  R("server components<br/>render it"):::green
-  A("action:<br/>updateTag('enrollment-7')"):::teal
-  D --> R
-  A -->|"every reader of the tag re-renders"| R
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![Above, the same server entity copied into five client containers, each with its own lifecycle, and a mutation that has to know about all of them](diagrams/18-state-management-1.svg)
 
 > Above, the same server entity copied into five client containers, each with its own lifecycle, and
 > a mutation that has to know about all of them. Below, one source of truth: the data layer tags

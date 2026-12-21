@@ -10,8 +10,8 @@ direction React/Vercel are heading. Nick presents to the team in ~2 weeks.
    canonical document. Styled, browser-renderable, native SVG/HTML diagrams. **We iterate on this
    alone until Nick explicitly says to start deriving other artifacts.**
 2. Markdown document — GENERATED (2026-07-19) deterministically from (1) by scripts/build_md.py,
-   both folder and single-file forms. SVG diagrams still pending: placeholders carry captions
-   for a future Mermaid conversion pass.
+   both folder and single-file forms. Diagrams are the same SVGs, exported as files and
+   linked as images (2026-12-20).
 3. PDF — generated later from (1).
 4. HTML slide deck — summarized (less detailed) version for the team presentation.
 
@@ -84,8 +84,8 @@ direction React/Vercel are heading. Nick presents to the team in ~2 weeks.
   further, edit token VALUES / names in tailwind.css @theme in one place. Constraints kept working: (1) scripts/svg_lint.py
   derives the token->hex map from tailwind.css and resolves classes, so C1 (marker vs line
   color) and D1 (divider) still check real colors; (2) build_artifact.py inlines the Astro
-  _astro/*.css Tailwind bundle into the single file, or diagrams lose color there; (3) mermaid
-  twins keep their own `classDef fill:#..` hex (Mermaid can't read CSS vars) — leave them.
+  _astro/*.css Tailwind bundle into the single file, or diagrams lose color there; (3) build_diagram_svgs.py
+  resolves the classes to hex when it exports a diagram as a standalone file.
   New diagrams: use fill-dg-*/stroke-dg-* classes, not hex; add a token if a color is new.
 
 ## Repo structure (reorganized 2026-07-16 — per Nick, so future distributables aren't crammed together)
@@ -99,8 +99,8 @@ direction React/Vercel are heading. Nick presents to the team in ~2 weeks.
   `app-router-guide_md/` + `app-router-guide.md` (markdown: deterministic conversion via
   scripts/build_md.py from the built html; content-only, generated TOC atop index.md,
   .md#anchor cross-links with <a id> heading anchors, chNN- namespacing in the single file;
-  diagrams convert via authored mermaid twins where present, placeholder comments otherwise;
-  build/README.md tells recipients the mermaid versions are approximations, not 1-1).
+  each diagram is exported as a standalone .svg into app-router-guide_md/diagrams/ by
+  scripts/build_diagram_svgs.py and linked as an image with its caption).
   `npm run dist [-- --output=html|md|all --packaging=folder|file|all]` orchestrates
   (scripts/build_dist.py; defaults all/all; "module" aliases "folder"). Never hand-edit;
   git-tracked so outputs stay shareable without building.
@@ -186,6 +186,10 @@ direction React/Vercel are heading. Nick presents to the team in ~2 weeks.
   worked example: page header + data table (parallel routes, containers in layout, suspense
   placement, deferred values, flex-grow scroll, deduped queries).
 
+- 2026-12-20: **Mermaid twins retired (per Nick).** They looked poor and fell out of date. The
+  Markdown now links each diagram's own SVG, exported as a standalone file with its colors
+  resolved (scripts/build_diagram_svgs.py); all 67 twins and the Diagram `mermaid` slot were
+  removed. The two entries below are history.
 - 2026-07-19: **MERMAID SYNC RULE (per Nick) + full rollout: ALL 40 diagrams now have twins.**
   THE RULE: the SVG in the Diagram is the SOURCE OF TRUTH. Whenever a diagram's SVG is
   modified, its mermaid twin MUST be updated to match IN THE SAME EDIT. Mermaid twins are
@@ -448,7 +452,7 @@ home per technique + cross-references).
   "same" + comment-text alignment) as a safety net only — authored lines should never wrap at normal
   widths.
 - **The guide should be diagram-heavy.** Detailed text too, but prefer a diagram wherever one can
-  carry the idea. Native SVG in the HTML doc (→ mermaid later in the Markdown derivation).
+  carry the idea. Native SVG in the HTML doc (the Markdown links the same SVGs as files).
 - Style/voice/visual template approved by Nick 2026-07-13 based on §1–§3.
 - **Every section must reference BOTH the Next.js docs AND the React 19 docs** (react.dev) in its
   "where to go deeper" links — not just Next.js. Log all in references.md.

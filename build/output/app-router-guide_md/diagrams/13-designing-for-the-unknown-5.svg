@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 252" width="748" height="252" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-amber-ink { fill:#8a5a00 }
+.fill-dg-amber-soft { fill:#fdf3e3 }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-gray { fill:#737373 }
+.fill-dg-red { fill:#b3261e }
+.fill-dg-red-soft { fill:#fdecea }
+.stroke-dg-amber { stroke:#b45309 }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-red { stroke:#b3261e }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="251" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<defs>
+                <marker
+                  id="aWzR"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-red"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <text
+                class="fill-dg-red"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                One flow, three drawers: the whole structure is swapped on every advance
+              </text>
+              <text class="fill-dg-gray" x="115" y="32" font-size="8.5" text-anchor="middle">
+                step 1 · PickLearnersDrawer
+              </text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="30"
+                y="40"
+                width="170"
+                height="148"
+                rx="8"
+                stroke-dasharray="5 4"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="40"
+                y="50"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="40"
+                y="74"
+                width="150"
+                height="80"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="115"
+                y="114"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                PickLearners
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="40"
+                y="160"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <text class="fill-dg-red" x="237" y="100" font-size="7.5" text-anchor="middle">
+                unmount,
+              </text>
+              <text class="fill-dg-red" x="237" y="109" font-size="7.5" text-anchor="middle">
+                remount
+              </text>
+              <line
+                class="stroke-dg-red"
+                x1="208"
+                y1="114"
+                x2="267"
+                y2="114"
+                stroke-width="1.2"
+                marker-end="url(#aWzR)"
+              ></line>
+              <text class="fill-dg-gray" x="360" y="32" font-size="8.5" text-anchor="middle">
+                step 2 · ReviewConflictsDrawer
+              </text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="275"
+                y="40"
+                width="170"
+                height="148"
+                rx="8"
+                stroke-dasharray="5 4"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="285"
+                y="50"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="285"
+                y="74"
+                width="150"
+                height="80"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="360"
+                y="114"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                ReviewConflicts
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="285"
+                y="160"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <text class="fill-dg-red" x="482" y="100" font-size="7.5" text-anchor="middle">
+                unmount,
+              </text>
+              <text class="fill-dg-red" x="482" y="109" font-size="7.5" text-anchor="middle">
+                remount
+              </text>
+              <line
+                class="stroke-dg-red"
+                x1="453"
+                y1="114"
+                x2="512"
+                y2="114"
+                stroke-width="1.2"
+                marker-end="url(#aWzR)"
+              ></line>
+              <text class="fill-dg-gray" x="605" y="32" font-size="8.5" text-anchor="middle">
+                step 3 · ConfirmAssignmentsDrawer
+              </text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="520"
+                y="40"
+                width="170"
+                height="148"
+                rx="8"
+                stroke-dasharray="5 4"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="530"
+                y="50"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="530"
+                y="74"
+                width="150"
+                height="80"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="605"
+                y="114"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                ConfirmAssignments
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="530"
+                y="160"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <text class="fill-dg-red" x="360" y="206" font-size="8.5" text-anchor="middle">
+                the dashed red box is the entire drawer: on every advance React unmounts all of it
+                and mounts a lookalike,
+              </text>
+              <text class="fill-dg-red" x="360" y="219" font-size="8.5" text-anchor="middle">
+                so the open animation replays, focus and scroll are lost, and the identical header,
+                content frame, and footer rebuild for no reason
+              </text>
+</svg>

@@ -1,0 +1,489 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 380" width="748" height="380" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-amber-border { fill:#f3e2c0 }
+.fill-dg-amber-ink { fill:#8a5a00 }
+.fill-dg-amber-soft { fill:#fdf3e3 }
+.fill-dg-blue-ink { fill:#0757ba }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-border { fill:#c9c9c9 }
+.fill-dg-fill { fill:#f2f2f2 }
+.fill-dg-gray { fill:#737373 }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-skel { fill:#cfe9dd }
+.fill-dg-green-soft { fill:#e7f5ee }
+.fill-dg-ink { fill:#171717 }
+.fill-dg-muted { fill:#666 }
+.fill-dg-white { fill:#fff }
+.stroke-dg-amber { stroke:#b45309 }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-border { stroke:#c9c9c9 }
+.stroke-dg-gray { stroke:#737373 }
+.stroke-dg-green { stroke:#2ea06d }
+.stroke-dg-line { stroke:#e0e0e0 }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="379" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<defs>
+                <marker
+                  id="aQ"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <!-- file tree -->
+              <!-- data-lint-ignore: tree indentation makes the pill inset asymmetric by design -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                data-lint-ignore="scene"
+                x="14"
+                y="2"
+                width="240"
+                height="204"
+                rx="8"
+              ></rect>
+              <text
+                class="fill-dg-ink"
+                x="30"
+                y="22"
+                font-size="11"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                app/programs/[id]/
+              </text>
+              <text
+                class="fill-dg-muted"
+                x="30"
+                y="44"
+                font-size="11"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                └── layout.tsx
+              </text>
+              <text
+                class="fill-dg-muted"
+                x="30"
+                y="66"
+                font-size="11"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                └── @header/
+              </text>
+              <text
+                class="fill-dg-muted"
+                x="44"
+                y="94"
+                font-size="11"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                └──
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="74"
+                y="78"
+                width="156"
+                height="24"
+                rx="5"
+              ></rect>
+              <circle class="fill-dg-white stroke-dg-blue" cx="88" cy="90" r="8"></circle>
+              <text
+                class="fill-dg-blue-ink"
+                x="88"
+                y="90"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                H
+              </text>
+              <text
+                class="fill-dg-blue-ink"
+                x="102"
+                y="94"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                page.tsx
+              </text>
+              <text
+                class="fill-dg-muted"
+                x="30"
+                y="122"
+                font-size="11"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                └── @summary/
+              </text>
+              <text
+                class="fill-dg-muted"
+                x="44"
+                y="150"
+                font-size="11"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                └──
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="74"
+                y="134"
+                width="156"
+                height="24"
+                rx="5"
+              ></rect>
+              <circle class="fill-dg-white stroke-dg-amber" cx="88" cy="146" r="8"></circle>
+              <text
+                class="fill-dg-amber-ink"
+                x="88"
+                y="146"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                S
+              </text>
+              <text
+                class="fill-dg-amber-ink"
+                x="102"
+                y="150"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                page.tsx
+              </text>
+              <text
+                class="fill-dg-muted"
+                x="30"
+                y="186"
+                font-size="11"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                └──
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="60"
+                y="170"
+                width="182"
+                height="24"
+                rx="5"
+              ></rect>
+              <circle class="fill-dg-white stroke-dg-green" cx="74" cy="182" r="8"></circle>
+              <text
+                class="fill-dg-green-ink"
+                x="74"
+                y="182"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                C
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="88"
+                y="186"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                page.tsx - children
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="258"
+                y1="114"
+                x2="282"
+                y2="114"
+                stroke-width="1.5"
+                marker-end="url(#aQ)"
+              ></line>
+
+              <!-- browser mockup -->
+              <!-- data-lint-ignore: browser scene - chrome bar sits above the content grid -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                data-lint-ignore="scene"
+                x="286"
+                y="2"
+                width="420"
+                height="224"
+                rx="8"
+              ></rect>
+              <circle class="fill-dg-border" cx="304" cy="16" r="4"></circle>
+              <circle class="fill-dg-border" cx="318" cy="16" r="4"></circle>
+              <circle class="fill-dg-border" cx="332" cy="16" r="4"></circle>
+              <rect
+                class="fill-dg-fill stroke-dg-line"
+                x="346"
+                y="8"
+                width="200"
+                height="16"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-gray" x="356" y="20" font-size="9">
+                app.example.com/programs/42
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="302"
+                y="34"
+                width="388"
+                height="36"
+                rx="5"
+              ></rect>
+              <circle class="fill-dg-white stroke-dg-blue" cx="318" cy="52" r="8"></circle>
+              <text
+                class="fill-dg-blue-ink"
+                x="318"
+                y="52"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                H
+              </text>
+              <text
+                class="fill-dg-blue-ink"
+                x="332"
+                y="52"
+                font-size="10"
+                dominant-baseline="central"
+              >
+                &#123;header&#125;
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="302"
+                y="80"
+                width="250"
+                height="130"
+                rx="5"
+              ></rect>
+              <circle class="fill-dg-white stroke-dg-green" cx="318" cy="96" r="8"></circle>
+              <text
+                class="fill-dg-green-ink"
+                x="318"
+                y="96"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                C
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="332"
+                y="96"
+                font-size="10"
+                dominant-baseline="central"
+              >
+                &#123;children&#125;
+              </text>
+              <rect class="fill-dg-green-skel" x="318" y="114" width="218" height="8" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="318" y="130" width="218" height="8" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="318" y="146" width="160" height="8" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="318" y="162" width="218" height="8" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="318" y="178" width="218" height="8" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="318" y="194" width="160" height="8" rx="3"></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="562"
+                y="80"
+                width="128"
+                height="130"
+                rx="5"
+              ></rect>
+              <circle class="fill-dg-white stroke-dg-amber" cx="578" cy="96" r="8"></circle>
+              <text
+                class="fill-dg-amber-ink"
+                x="578"
+                y="96"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                S
+              </text>
+              <text
+                class="fill-dg-amber-ink"
+                x="592"
+                y="96"
+                font-size="10"
+                dominant-baseline="central"
+              >
+                &#123;summary&#125;
+              </text>
+              <rect
+                class="fill-dg-amber-border"
+                x="578"
+                y="114"
+                width="96"
+                height="8"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="578"
+                y="130"
+                width="96"
+                height="8"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="578"
+                y="146"
+                width="70"
+                height="8"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="578"
+                y="162"
+                width="96"
+                height="8"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="578"
+                y="178"
+                width="96"
+                height="8"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="578"
+                y="194"
+                width="70"
+                height="8"
+                rx="3"
+              ></rect>
+
+              <!-- layout code -->
+              <!-- data-lint-ignore: code mock - inline slot pills sit mid-line -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                data-lint-ignore="scene"
+                x="14"
+                y="242"
+                width="692"
+                height="108"
+                rx="8"
+              ></rect>
+              <text
+                class="fill-dg-muted"
+                x="30"
+                y="260"
+                font-size="10"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                layout.tsx
+              </text>
+              <line class="stroke-dg-line" x1="15" y1="272" x2="705" y2="272"></line>
+              <text
+                class="fill-dg-ink"
+                x="30"
+                y="290"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                export default function ProgramLayout(&#123; children, header, summary &#125;)
+                &#123;
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="104"
+                y="297"
+                width="55"
+                height="17"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="161"
+                y="297"
+                width="67"
+                height="17"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="230"
+                y="297"
+                width="61"
+                height="17"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-ink"
+                x="43"
+                y="309"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                return &lt;&gt;
+              </text>
+              <text
+                class="fill-dg-blue-ink"
+                x="108"
+                y="309"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                &#123;header&#125;
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="165"
+                y="309"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                &#123;children&#125;
+              </text>
+              <text
+                class="fill-dg-amber-ink"
+                x="234"
+                y="309"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                &#123;summary&#125;
+              </text>
+              <text
+                class="fill-dg-ink"
+                x="295"
+                y="309"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                &lt;/&gt;;
+              </text>
+              <text
+                class="fill-dg-ink"
+                x="30"
+                y="328"
+                font-size="10.5"
+                font-family="Geist Mono, ui-monospace, monospace"
+              >
+                &#125;
+              </text>
+</svg>

@@ -108,8 +108,8 @@ and are validated on every write.
 
 1. `npm run build` → exit 0, dev layer stripped.
 2. `python3 scripts/svg_lint.py` → `CLEAN.` (diagram geometry rules; see PROJECT.md).
-3. Every `<Diagram>` must keep its Mermaid twin in sync (`<pre slot="mermaid">`); `build_md.py`
-   warns on a missing twin.
+3. A `<Diagram>` has one form, its SVG: the Markdown build exports each one to
+   `app-router-guide_md/diagrams/` (`scripts/build_diagram_svgs.py`) and links it as an image.
 4. Broken-link / compare-budget / em-dash checks as applicable.
 5. `npm run dist` regenerates all distributables (incl. the deck).
 

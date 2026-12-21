@@ -22,38 +22,7 @@ So the rule is positional: **await where the data is used, not where it's conven
 independence argument: self-fetching children don't just decouple the code, they shrink each
 request's blast radius to the component that needed it.
 
-```mermaid
-flowchart LR
-  subgraph TG["Await at the top: one gate"]
-    direction TB
-    T1("header: static, but waiting"):::amber
-    T2("nav: static, but waiting"):::amber
-    T3("stats: needs fetch A (fast)<br/>ready long ago; held by fetch B"):::amber
-    T4("table: needs fetch B (slow)<br/>the one honest wait"):::amberdash
-  end
-  TG --> TP("first paint: after fetch B,<br/>for everything"):::red
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style TG fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
-
-```mermaid
-flowchart LR
-  subgraph PD["Awaits pushed down: three small gates"]
-    direction TB
-    D1("header: painted at t₀"):::green
-    D2("nav: painted at t₀"):::green
-    D3("⏳ stats: waits for fetch A only<br/>streams in when A resolves"):::amberdash
-    D4("⏳ table: waits for fetch B only<br/>streams in when B resolves"):::amberdash
-  end
-  PD --> DP("first paint at t₀<br/>each region pays only its own fetch"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style PD fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
+![The same page, same two fetches](diagrams/14-blocking-requests-1.svg)
 
 > The same page, same two fetches. Blocking scope is positional: an await at the page level gates
 > everything behind the slowest request; awaits pushed into the regions that use the data gate only
@@ -151,22 +120,7 @@ them **independently - each with its own
 [`error.tsx`](https://nextjs.org/docs/app/api-reference/file-conventions/error), its own streaming
 lifecycle.** **`Next.js`** **`Very important`**
 
-```mermaid
-flowchart LR
-  subgraph FS["app/programs/[id]/"]
-    direction TB
-    N1("layout.tsx"):::blue
-    N2("@header/page.tsx · H"):::blue
-    N3("@summary/page.tsx · S"):::amber
-    N4("page.tsx · C, the children"):::green
-  end
-  FS -->|"slots arrive as layout props"| LO("ProgramLayout receives<br/>children, header, summary<br/>and places each in the page"):::blue
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style FS fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![Slots are filesystem convention becoming layout props (redrawn from the Next.js parallel-routes docs)](diagrams/14-blocking-requests-2.svg)
 
 > Slots are filesystem convention becoming layout props (redrawn from the Next.js parallel-routes
 > docs). Each `@folder` is a mini-page; the layout receives it as a prop and places it - H, S, and C
@@ -198,31 +152,7 @@ when the current URL doesn't match anything inside it (typically: re-render noth
 return `null`) - omit it and navigation into unmatched states 404s the whole route. Define it for
 every slot. **`Next.js`** **`Critical`**
 
-```mermaid
-flowchart LR
-  subgraph LD["@summary still loading"]
-    direction TB
-    L1("header slot: rendered"):::green
-    L2("children: rendered"):::green
-    L3("⏳ summary: behind its own loading.tsx"):::amberdash
-  end
-  style LD fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
-
-```mermaid
-flowchart LR
-  subgraph ER["@summary throws"]
-    direction TB
-    M1("header slot: rendered"):::green
-    M2("children: rendered"):::green
-    M3("summary: its own error.tsx<br/>scoped to the slot"):::red
-  end
-  style ER fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-```
+![Route-level independence in practice](diagrams/14-blocking-requests-3.svg)
 
 > Route-level independence in practice. Left: the summary slot streams behind its own `loading.tsx`
 > while the header and children shipped at first paint. Right: the same slot throwing renders its
@@ -235,18 +165,7 @@ with their own data, loading, and error lifecycles, and the layout picks per req
 role branching, and - because the choice happens on the server - **the admin code never ships to
 non-admin users**. **`Next.js`** **`Very important`**
 
-```mermaid
-flowchart LR
-  LO("layout.tsx<br/>const role = await checkUserRole()"):::blue
-  LO --> Q{"role === 'admin' ?"}:::neutral
-  Q -->|admin| AA("@admin/page.tsx"):::green
-  Q -->|user| UU("@user/page.tsx"):::cyan
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![Conditional slots (redrawn from the Next.js parallel-routes docs)](diagrams/14-blocking-requests-4.svg)
 
 > Conditional slots (redrawn from the Next.js parallel-routes docs): the layout picks a slot per
 > request, so one URL serves two fully separated code trees - and the unchosen one never reaches the
@@ -270,25 +189,7 @@ each of them renders its `default.tsx` instead (the implicit `children` slot inc
 exactly why the rule below insists every slot defines one: a missing `default.tsx` turns a reload of
 a perfectly valid URL into a 404.
 
-```mermaid
-flowchart LR
-  subgraph U1["/programs/42"]
-    direction TB
-    a1("@summary · page.tsx, recent"):::amber
-    a2("header + children rendered"):::green
-  end
-  subgraph U2["/programs/42/archived"]
-    direction TB
-    b1("@summary · archived/page.tsx"):::amber
-    b2("header + children: state kept,<br/>not re-rendered"):::green
-  end
-  U1 -->|"Link: soft navigation"| U2
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style U1 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style U2 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![A nested route inside the @summary slot gives one pane its own sub-navigation](diagrams/14-blocking-requests-5.svg)
 
 > A nested route inside the `@summary` slot gives one pane its own sub-navigation. Following the
 > link is a soft navigation: the summary pane re-renders against its `archived` subtree while the
@@ -315,50 +216,7 @@ for current user") and the server resolves the intermediate steps; and where cli
 legitimate ([§16.3](16-dedupe-caching.md#client)), **make sibling queries independent** - two hooks
 with no `enabled:` coupling fire in parallel.
 
-```mermaid
-flowchart LR
-  subgraph CW["Client waterfall: 3 serial round trips"]
-    direction LR
-    p1("profile"):::amber --> p2("org id"):::amber --> p3("dashboard"):::amber
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CW fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-```
-
-```mermaid
-flowchart LR
-  subgraph SV["On the server: 1 round trip"]
-    q1("all three: dependencies become<br/>in-datacenter hops in one request"):::blue
-  end
-  style SV fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-```
-
-```mermaid
-flowchart LR
-  subgraph PV["Parallel server: 1 round trip"]
-    r1("query A · own Suspense · next to the data"):::blue
-    r2("query B · own Suspense · next to the data"):::blue
-    r3("query C · own Suspense · next to the data"):::blue
-  end
-  style PV fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-```
-
-```mermaid
-flowchart LR
-  subgraph PC["Parallel client (when unavoidable)"]
-    s0("JS + hydrate first"):::neutral
-    s0 --> s1("query A · browser round trip"):::cyan
-    s0 --> s2("query B · browser round trip"):::cyan
-    s0 --> s3("query C · browser round trip"):::cyan
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style PC fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
-  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![The same three reads, four ways](diagrams/14-blocking-requests-6.svg)
 
 > The same three reads, four ways. Chained on the client, each one waits for the last, so latency
 > stacks. Moved to the server, the dependency chain becomes in-datacenter hops inside a single round
@@ -443,35 +301,7 @@ export function ProgramSection({ programId }: { programId: string }) {
 > layered content, which is the deeper argument for putting the chain on the server in the first
 > place.
 
-```mermaid
-flowchart LR
-  subgraph SD["Serial by structure"]
-    direction LR
-    d0("JS + hydrate"):::neutral
-    d0 --> d1("page fetch"):::amber
-    d1 --> d2("section fetch · starts when page renders"):::amber
-    d2 --> d3("widget fetch · third spinner generation"):::amber
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style SD fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-```
-
-```mermaid
-flowchart LR
-  subgraph PD2["Parallel by design"]
-    direction LR
-    e0("JS + hydrate"):::neutral
-    e0 --> e1("page fetch · key known up front"):::cyan
-    e0 --> e2("section fetch · key known up front"):::cyan
-    e0 --> e3("widget fetch · key known up front"):::cyan
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style PD2 fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
-  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-```
+![The same three reads, decided by component structure](diagrams/14-blocking-requests-7.svg)
 
 > The same three reads, decided by component structure. In the serial lane nobody wrote "wait for
 > the previous request"; the nesting wrote it, because each layer's hook can't run until the layer
@@ -509,22 +339,7 @@ version of this failure is drawn out in full in
 one `Promise.all` fused a closed dialog's lookup to the rows' data and buried the panel's own chrome
 beneath both, three bystanders behind one gate.
 
-```mermaid
-flowchart LR
-  g("await getRows(): 500 ms"):::amber --> p("Header, Toolbar, Rows, Footer: one paint, at 500 ms"):::blue
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  linkStyle default stroke:#737373,stroke-width:1.5px
-```
-
-```mermaid
-flowchart LR
-  s("Header, Toolbar, Footer: painted at 0 ms"):::blue
-  k("Rows: skeleton in a reserved container"):::skel --> r("Rows: painted at 500 ms"):::blue
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
-  linkStyle default stroke:#737373,stroke-width:1.5px
-```
+![The bystander cost, drawn as paint times](diagrams/14-blocking-requests-8.svg)
 
 > The bystander cost, drawn as paint times. Both lanes run the same 500 ms fetch; the only thing
 > that moves is the gate. Top: the await sits above everything, so header, toolbar, and footer, none

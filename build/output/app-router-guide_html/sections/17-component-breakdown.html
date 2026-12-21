@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Component Breakdown - App Router Guide</title>
     <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+    <link rel="stylesheet" href="../_astro/GuidePage.qKp02hhQ.css" />
   </head>
   <body>
     <div class="shell">
@@ -693,19 +693,6 @@
               <text class="fill-dg-gray" x="516" y="278" font-size="9">§8, §17.5</text>
             </svg>
 
-            <template data-mermaid>
-              <pre>flowchart TB
-  S1("1 · Draw the known frame<br/>layout, containers, chrome: renders on the first byte · §2, §10"):::blue
-  S1 --> S2("2 · One async component per data question<br/>independent questions fetch in parallel, never chained · §14, §15"):::neutral
-  S2 --> S3("3 · Contain each unknown<br/>reserved container + Suspense + colocated skeleton · §10, §11"):::neutral
-  S3 --> S4("4 · Push interactivity into leaves<br/>'use client' on interaction atoms; shells receive slots · §5, §7"):::neutral
-  S4 --> S5("5 · One component per file, always<br/>the file is the unit of the boundary; splits stay cheap · §8"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
-            </template>
             <figcaption>
               The decomposition sequence. Frame first, then data, then containment, then
               interactivity; the one-component-per-file rule at the end is what keeps every earlier
@@ -1272,38 +1259,6 @@
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>
-flowchart TD
-  rt("app/layout.tsx · await getUnreadCount()"):::amber
-  subgraph CL["use client: the entire nav"]
-    d1("Dashboard"):::teal
-    p1("Programs"):::teal
-    n1("Notifications · badge via prop drill"):::teal
-    f1("Preferences · onClick"):::teal
-  end
-  rt -- "unread, as a prop" --> CL
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  style CL fill:#e0f5f9,stroke:#0891b2,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-%%split%%
-flowchart TD
-  rt2("app/layout.tsx · no gate"):::blue
-  subgraph SV["MyAppNav (server)"]
-    d2("Dashboard"):::blue
-    p2("Programs"):::blue
-    n2("Notifications · badge awaits its own count"):::amber
-    f2("Preferences · the one client leaf"):::teal
-  end
-  rt2 --> SV
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  style SV fill:#ffffff,stroke:#0070f3,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-</pre>
-            </template>
             <figcaption>
               The same nav, both architectures, colored by fate. Left: the config API makes the
               whole nav one client module (teal), so three static links ship as JavaScript, the

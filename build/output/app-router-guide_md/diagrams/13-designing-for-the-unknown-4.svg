@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 360" width="748" height="360" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-amber-border { fill:#f3e2c0 }
+.fill-dg-amber-ink { fill:#8a5a00 }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-skel { fill:#cfe9dd }
+.fill-dg-green-soft { fill:#e7f5ee }
+.fill-dg-red { fill:#b3261e }
+.fill-dg-surface { fill:#fafafa }
+.fill-dg-white { fill:#fff }
+.stroke-dg-amber { stroke:#b45309 }
+.stroke-dg-gray { stroke:#737373 }
+.stroke-dg-green { stroke:#2ea06d }
+.stroke-dg-line-strong { stroke:#d4d4d4 }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="359" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<defs>
+                <marker
+                  id="aDU2"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <text
+                class="fill-dg-red"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Sized per step: the dialog resizes and re-centers on every click
+              </text>
+
+              <!-- LANE 1: three screens, dialogs of different sizes, all centered -->
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="40"
+                y="24"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="70"
+                y="44"
+                width="120"
+                height="70"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="130" y="60" font-size="8.5" text-anchor="middle">
+                Step 1 · pick items
+              </text>
+              <rect class="fill-dg-amber-border" x="80" y="68" width="100" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="80" y="80" width="100" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="146"
+                y="94"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="228"
+                y1="79"
+                x2="262"
+                y2="79"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="270"
+                y="24"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="325"
+                y="59"
+                width="70"
+                height="40"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="360" y="74" font-size="8.5" text-anchor="middle">
+                Confirm?
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="354"
+                y="82"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="458"
+                y1="79"
+                x2="492"
+                y2="79"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="500"
+                y="24"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="515"
+                y="34"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="590" y="50" font-size="8.5" text-anchor="middle">
+                Step 3 · split-pane review
+              </text>
+              <rect class="fill-dg-amber-border" x="525" y="58" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="525" y="70" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="595" y="58" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="595" y="70" width="60" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="619"
+                y="104"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-red" x="360" y="156" font-size="9.5" text-anchor="middle">
+                three sizes, three centers: the confirm button is somewhere new on every step
+              </text>
+
+              <text
+                class="fill-dg-green-ink"
+                x="360"
+                y="184"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                One frame for the flow: sized for the largest step, steps change inside it
+              </text>
+
+              <!-- LANE 2: three screens, one fixed dialog frame -->
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="40"
+                y="196"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-green"
+                x="55"
+                y="206"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="130" y="222" font-size="8.5" text-anchor="middle">
+                Step 1 · pick items
+              </text>
+              <rect class="fill-dg-green-skel" x="65" y="230" width="130" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="65" y="242" width="130" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="159"
+                y="276"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="228"
+                y1="251"
+                x2="262"
+                y2="251"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="270"
+                y="196"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <!-- data-lint-ignore: sparse step content centered in the shared frame is the point -->
+              <rect
+                class="fill-dg-white stroke-dg-green"
+                data-lint-ignore="scene"
+                x="285"
+                y="206"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="360" y="248" font-size="8.5" text-anchor="middle">
+                Confirm?
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="389"
+                y="276"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="458"
+                y1="251"
+                x2="492"
+                y2="251"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="500"
+                y="196"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-green"
+                x="515"
+                y="206"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="590" y="222" font-size="8.5" text-anchor="middle">
+                Step 3 · split-pane review
+              </text>
+              <rect class="fill-dg-green-skel" x="525" y="230" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="525" y="242" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="595" y="230" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="595" y="242" width="60" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="619"
+                y="276"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-green-ink" x="360" y="328" font-size="9.5" text-anchor="middle">
+                one size, one center: the confirm button never moves between steps
+              </text>
+</svg>

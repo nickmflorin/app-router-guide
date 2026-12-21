@@ -336,49 +336,6 @@ import Snippet from '../../components/Snippet.astro';
       </text>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart TB
-  subgraph SR["Server: during one request"]
-    direction TB
-    Hd("Header"):::neutral
-    St("Stats"):::neutral
-    Bc("Breadcrumbs"):::neutral
-    RC("React.cache(): per-request memo<br/>getProgram(42) ×3 in, 1 execution out"):::blue
-    UC("'use cache': cross-request<br/>cacheLife · cacheTag('program-42') · opt-in"):::amberdash
-    OR("Origin: upstream API / database"):::amber
-    Hd --> RC
-    St --> RC
-    Bc --> RC
-    RC --> UC
-    UC -->|"0 or 1 requests"| OR
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style SR fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-%%split%%
-flowchart TB
-  subgraph CL["Client: during one session"]
-    direction TB
-    FB("FilterBar"):::neutral
-    RB("ResultsBadge"):::neutral
-    SW("SWR cache, key 'programs/42'<br/>useProgram(42) ×2 in, 1 shared entry<br/>revalidates on focus / interval / mutate()"):::cyan
-    NW("Network: route handler / API"):::amber
-    FB --> SW
-    RB --> SW
-    SW -->|"1 request"| NW
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CL fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-</pre>
-
     <Fragment slot='caption'>
       Both sides of the boundary have a dedupe stack. Server: any number of components call the same
       cached function during a request: one execution, and with
@@ -820,22 +777,24 @@ flowchart TB
   <p>
     The most frustrating caching bug is the configuration that looks right and does nothing.
     <Chip k='next' />
-    <Chip k='very' /> Three versions recur. A page exports <code>revalidate = 3600</code> while a
-    parent segment forces dynamic rendering, so the page is rendered per request regardless. A custom
-    HTTP client (an SDK, an axios instance, a hand-rolled wrapper) is used for every call, so the
-    extended <code>fetch</code> from <a href='#extends-fetch'>§16.5</a> never runs and none of its
-    options mean anything. And whole trees are forced dynamic because one leaf reads a cookie, so data
-    that is identical for every user is fetched again for each of them.
+    <Chip k='very' /> Three versions recur. A page exports <code>revalidate = 3600</code> while a parent
+    segment forces dynamic rendering, so the page is rendered per request regardless. A custom HTTP client
+    (an SDK, an axios instance, a hand-rolled wrapper) is used for every call, so the extended <code
+      >fetch</code
+    > from <a href='#extends-fetch'>§16.5</a> never runs and none of its options mean anything. And whole
+    trees are forced dynamic because one leaf reads a cookie, so data that is identical for every user
+    is fetched again for each of them.
   </p>
   <p>
-    The fix is to make the decision <strong>per data source</strong>, at the data layer, instead of per
-    route. Shared data that changes on known events gets <code>"use cache"</code> with a
-    <code>cacheTag</code> and a <code>cacheLife</code>, whatever client library fetches it underneath;
-    per-user data stays uncached and is rendered inside a Suspense boundary (<a
+    The fix is to make the decision <strong>per data source</strong>, at the data layer, instead of
+    per route. Shared data that changes on known events gets <code>"use cache"</code> with a
+    <code>cacheTag</code> and a <code>cacheLife</code>, whatever client library fetches it
+    underneath; per-user data stays uncached and is rendered inside a Suspense boundary (<a
       href='11-suspense-streaming.html#static-shell'>§11.8</a
-    >). With <code>cacheComponents</code> enabled, the segment-level switches
-    (<code>dynamic</code>, <code>revalidate</code>, <code>fetchCache</code>) are replaced by exactly
-    this model, which removes the possibility of the two disagreeing.
+    >). With <code>cacheComponents</code> enabled, the segment-level switches (<code>dynamic</code>, <code
+      >revalidate</code
+    >, <code>fetchCache</code>) are replaced by exactly this model, which removes the possibility of
+    the two disagreeing.
   </p>
 
   <h2 id='cache-keys'>16.9 Let the cache build the key</h2>
@@ -887,8 +846,8 @@ flowchart TB
     </CompareCol>
   </Compare>
   <p>
-    Tag by entity rather than by caller (<a href='18-state-management.html#mutations'>§18.3</a>), keep
-    one data-layer function per resource so there is one key per query (<a
+    Tag by entity rather than by caller (<a href='18-state-management.html#mutations'>§18.3</a>),
+    keep one data-layer function per resource so there is one key per query (<a
       href='19-network-boundary.html#dal'>§19.4</a
     >), and use React's <code>cache()</code> when all you want is per-request dedupe, since it shares
     nothing across requests and so can't leak.
@@ -941,14 +900,16 @@ flowchart TB
       </tr>
       <tr>
         <td>
-          <strong>Decide caching per data source</strong>, at the data layer; never rely on segment config a parent can override or on options a custom HTTP client ignores.
+          <strong>Decide caching per data source</strong>, at the data layer; never rely on segment
+          config a parent can override or on options a custom HTTP client ignores.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='very' /></td>
       </tr>
       <tr>
         <td>
-          <strong>Let <code>"use cache"</code> build the key from arguments</strong>; read the session outside the cached function and pass the user in.
+          <strong>Let <code>"use cache"</code> build the key from arguments</strong>; read the
+          session outside the cached function and pass the user in.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='critical' /></td>

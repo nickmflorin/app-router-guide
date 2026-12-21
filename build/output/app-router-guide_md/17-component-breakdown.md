@@ -229,18 +229,7 @@ index you skim while decomposing a feature.
 
 Applied in order, the axes become a repeatable procedure for any page or feature:
 
-```mermaid
-flowchart TB
-  S1("1 · Draw the known frame<br/>layout, containers, chrome: renders on the first byte · §2, §10"):::blue
-  S1 --> S2("2 · One async component per data question<br/>independent questions fetch in parallel, never chained · §14, §15"):::neutral
-  S2 --> S3("3 · Contain each unknown<br/>reserved container + Suspense + colocated skeleton · §10, §11"):::neutral
-  S3 --> S4("4 · Push interactivity into leaves<br/>'use client' on interaction atoms; shells receive slots · §5, §7"):::neutral
-  S4 --> S5("5 · One component per file, always<br/>the file is the unit of the boundary; splits stay cheap · §8"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-```
+![The decomposition sequence](diagrams/17-component-breakdown-1.svg)
 
 > The decomposition sequence. Frame first, then data, then containment, then interactivity; the
 > one-component-per-file rule at the end is what keeps every earlier step reversible and every later
@@ -480,38 +469,7 @@ become a component, because components are the only unit that can carry a bounda
 ([§15.6](15-minimize-the-wires.md#dialogs)), and be wrapped in Suspense
 ([§11.4](11-suspense-streaming.md#skeletons)) on its own.
 
-```mermaid
-flowchart TD
-  rt("app/layout.tsx · await getUnreadCount()"):::amber
-  subgraph CL["use client: the entire nav"]
-    d1("Dashboard"):::teal
-    p1("Programs"):::teal
-    n1("Notifications · badge via prop drill"):::teal
-    f1("Preferences · onClick"):::teal
-  end
-  rt -- "unread, as a prop" --> CL
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  style CL fill:#e0f5f9,stroke:#0891b2,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-```
-
-```mermaid
-flowchart TD
-  rt2("app/layout.tsx · no gate"):::blue
-  subgraph SV["MyAppNav (server)"]
-    d2("Dashboard"):::blue
-    p2("Programs"):::blue
-    n2("Notifications · badge awaits its own count"):::amber
-    f2("Preferences · the one client leaf"):::teal
-  end
-  rt2 --> SV
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  style SV fill:#ffffff,stroke:#0070f3,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-```
+![The same nav, both architectures, colored by fate](diagrams/17-component-breakdown-2.svg)
 
 > The same nav, both architectures, colored by fate. Left: the config API makes the whole nav one
 > client module (teal), so three static links ship as JavaScript, the badge arrives by prop drill,

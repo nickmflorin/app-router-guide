@@ -39,34 +39,7 @@ the toolbar, the headers, the rows, the sorting, the virtualization, and the foo
 package. You have just fused everything back together. The frame that was knowable is now trapped
 inside a client component that cannot render until its bundle downloads and its data arrives.
 
-```mermaid
-flowchart LR
-  subgraph WH["Wholesale: one fused client component"]
-    direction TB
-    U1("Header + toolbar"):::amber
-    U1 --> U2("Body rows: the only real unknown"):::amberdash
-    U2 --> U3("Footer + pagination"):::amber
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style WH fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
-
-```mermaid
-flowchart LR
-  subgraph CO["Composed: known frame, unknown rows"]
-    direction TB
-    V1("Toolbar + title: server, instant"):::blue
-    V1 --> V2("Column headers: server, instant"):::blue
-    V2 --> V3("Suspense: body rows<br/>streams when the data resolves"):::amberdash
-    V3 --> V4("Footer + pagination: server"):::blue
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CO fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
+![The same table, two architectures](diagrams/08-bundle-size-code-splitting-1.svg)
 
 > The same table, two architectures. On the left, a wholesale grid fuses the knowable frame to the
 > unknowable rows, so nothing appears until the bundle and the data both arrive. On the right, the
@@ -107,34 +80,7 @@ The same contrast, seen as an actual page rather than a stack of boxes, makes th
 It is the anatomy view from [§2](02-goals.md), aimed at one region: watch what happens to the table
 when the frame is fused to the rows versus kept separate from them.
 
-```mermaid
-flowchart LR
-  subgraph WG["Wholesale grid: the whole table waits"]
-    direction TB
-    R1("Page header: server, instant"):::blue
-    R1 --> R2("MUI DataGrid: one client component<br/>toolbar, columns, rows, footer, fused<br/>nothing renders until bundle + data"):::amberdash
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style WG fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
-
-```mermaid
-flowchart LR
-  subgraph CG["Composed: only the rows wait"]
-    direction TB
-    W1("Page header: server, instant"):::blue
-    W1 --> W2("Toolbar: server"):::blue
-    W2 --> W3("Column headers: server"):::blue
-    W3 --> W4("Body rows: Suspense<br/>streams into reserved space"):::amberdash
-    W4 --> W5("Footer + pagination: server"):::blue
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CG fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-```
+![The reports page, laid out both ways](diagrams/08-bundle-size-code-splitting-2.svg)
 
 > The reports page, laid out both ways. On the left, the wholesale grid makes the entire table
 > region one blocked client component: the header above it can paint, but the table is blank until

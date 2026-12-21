@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Network Boundary - App Router Guide</title>
     <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+    <link rel="stylesheet" href="../_astro/GuidePage.qKp02hhQ.css" />
   </head>
   <body>
     <div class="shell">
@@ -299,29 +299,6 @@
               </text>
             </svg>
 
-            <template data-mermaid>
-              <pre>flowchart LR
-  B1("browser:<br/>token + API client"):::amber
-  E1("external API"):::amber
-  S1("your server:<br/>an empty shell"):::gray
-  B1 -->|"calls directly"| E1
-  B1 -.-|"bypassed"| S1
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef gray fill:#f2f2f2,stroke:#c9c9c9,color:#666666
-%%split%%
-flowchart LR
-  B2("browser"):::blue
-  A2("your app:<br/>RSC · actions · route handlers"):::green
-  E2("external API"):::teal
-  B2 -->|"same origin"| A2
-  A2 -->|"credentials"| E2
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-</pre>
-            </template>
             <figcaption>
               Above, the server renders a shell and the browser does the data work itself, carrying
               the credentials to do it. Below, the browser makes same-origin requests only; your app

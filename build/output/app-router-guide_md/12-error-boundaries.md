@@ -33,28 +33,7 @@ and `reset()`, a function that re-renders the segment to retry. The symmetry wit
 `<ErrorBoundary><Suspense>{page}</Suspense></ErrorBoundary>`: the layout persists, Suspense contains
 the waiting, the boundary contains the failing.
 
-```mermaid
-flowchart LR
-  subgraph H["healthy"]
-    direction TB
-    L1("Layout: header (persists)"):::blue
-    L1 --> C1("content container: reserved & static"):::blue
-    C1 --> P1("the page renders"):::green
-  end
-  subgraph T["one throw"]
-    direction TB
-    L2("Layout: header (persists)"):::blue
-    L2 --> C2("content container: reserved & static"):::blue
-    C2 --> P2("error.tsx fallback + reset()"):::red
-  end
-  H -->|"a child throws"| T
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style H fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style T fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-```
+![The layout draws the header and a static content container, and both persist](diagrams/12-error-boundaries-1.svg)
 
 > The layout draws the header and a static content container, and both persist. The error boundary
 > wraps only what fills that container: on the healthy left it is the page; when a child throws, the
@@ -105,14 +84,7 @@ drew and sized. Keep the fallback itself plain, an image and a message centered 
 space, so a failure reads as "this region could not load" and not as a hole where a region used to
 be.
 
-```mermaid
-flowchart TB
-  C("content container: reserved & static (§10.4)"):::blue
-  C --> E("error fallback: image + message + retry, centered in the reserved space"):::red
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-```
+![The container is drawn and sized by the layout](diagrams/12-error-boundaries-2.svg)
 
 > The container is drawn and sized by the layout; the double-headed arrow is the height it reserves.
 > When the subtree throws, the boundary drops the fallback (an image and a message, centered) into
@@ -156,26 +128,7 @@ app/
 > never find out. Delete the deep ones and the same failure bubbles up until it blanks a much larger
 > region.
 
-```mermaid
-flowchart TB
-  subgraph A["only app/error.tsx"]
-    direction TB
-    a1("app/error.tsx catches the throw"):::red
-    a1 --> a2("app header + program chrome + report: all gone"):::red
-  end
-  subgraph B["reports/error.tsx present"]
-    direction TB
-    b1("app header renders"):::blue
-    b1 --> b2("program header + tabs render"):::blue
-    b2 --> bc("report content: reserved & static"):::blue
-    bc --> b3("reports/error.tsx fallback fills the reserved slot"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style A fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  style B fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-```
+![The identical error, thrown in the report](diagrams/12-error-boundaries-3.svg)
 
 > The identical error, thrown in the report. With only a root boundary it bubbles all the way up and
 > the whole app is replaced by one generic screen. With an `error.tsx` in the report segment, it is
@@ -230,18 +183,7 @@ slot's fallback while the header and the feed keep rendering and streaming, unto
 finest isolation the file system alone can express: one region's failure contained to that region,
 decided by the route tree.
 
-```mermaid
-flowchart TB
-  L("app/programs/[id]/layout.tsx"):::neutral
-  L --> H("@header slot: renders"):::green
-  L --> S("@summary slot: reserved & static"):::neutral
-  S --> SE("error.tsx fallback: Summary unavailable · Retry"):::red
-  L --> F("@feed slot: keeps streaming"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef red fill:#fdecea,stroke:#b3261e,color:#b3261e
-```
+![Three parallel slots in one layout](diagrams/12-error-boundaries-4.svg)
 
 > Three parallel slots in one layout. The summary's data threw, so the summary slot keeps its
 > reserved space and fills it with its own `error.tsx` fallback, while the header and the feed,

@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 748 340" width="748" height="340" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-blue-ink { fill:#0757ba }
+.fill-dg-blue-ink-soft { fill:#527dad }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-green-skel { fill:#cfe9dd }
+.fill-dg-ink { fill:#171717 }
+.fill-dg-muted { fill:#666 }
+.fill-dg-white { fill:#fff }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-border { stroke:#c9c9c9 }
+.stroke-dg-gray { stroke:#737373 }
+.stroke-dg-green { stroke:#2ea06d }
+</style>
+<rect x="-13.5" y="-13.5" width="747" height="339" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<text
+                class="fill-dg-ink"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Chrome nests: each layer is declared once, in its own layout
+              </text>
+
+              <defs>
+                <marker
+                  id="aFill"
+                  viewBox="0 0 10 10"
+                  refX="5"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2 2 L 5 5 L 2 8"
+                    fill="none"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <!-- root layout: the app shell -->
+              <!-- data-lint-ignore: scene - nested layout regions, chrome laid out by design -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                data-lint-ignore="scene"
+                x="20"
+                y="40"
+                width="680"
+                height="268"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-muted" x="30" y="53" font-size="8">app/layout.tsx</text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="32"
+                y="58"
+                width="656"
+                height="24"
+                rx="5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="44"
+                y="70"
+                font-size="9.5"
+                dominant-baseline="central"
+              >
+                App header
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="676"
+                y="70"
+                font-size="8"
+                text-anchor="end"
+                dominant-baseline="central"
+              >
+                app shell: declared once
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="32"
+                y="92"
+                width="92"
+                height="208"
+                rx="5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="78"
+                y="106"
+                font-size="9"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                Sidebar
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="78"
+                y="119"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                once
+              </text>
+
+              <!-- app main: the app shell's content slot; reserves the space -->
+              <!-- data-lint-ignore: scene - the content slot wraps the nested layout + page -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                data-lint-ignore="scene"
+                x="132"
+                y="92"
+                width="556"
+                height="208"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-blue-ink-soft" x="142" y="103" font-size="8">
+                &lt;main&gt; (app/layout.tsx) · reserves the space
+              </text>
+              <text class="fill-dg-blue-ink-soft" x="678" y="103" font-size="8" text-anchor="end">
+                overflow-hidden
+              </text>
+
+              <!-- section layout, nested in the app main -->
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                data-lint-ignore="scene"
+                x="172"
+                y="110"
+                width="504"
+                height="182"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink-soft" x="182" y="122" font-size="8">
+                app/programs/[id]/layout.tsx
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="182"
+                y="128"
+                width="484"
+                height="20"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="192"
+                y="138"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                Program header + tabs
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="656"
+                y="138"
+                font-size="8"
+                text-anchor="end"
+                dominant-baseline="central"
+              >
+                section chrome: once
+              </text>
+
+              <!-- section main: the section layout's content slot; reserves the space for the page -->
+              <!-- data-lint-ignore: scene - the section's content slot wraps the page -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                data-lint-ignore="scene"
+                x="182"
+                y="154"
+                width="484"
+                height="130"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink-soft" x="192" y="165" font-size="8">
+                &lt;main&gt; (app/programs/[id]/layout.tsx) · reserves the space
+              </text>
+
+              <!-- fills-height arrow: the page stretches to fill the section's reserved slot -->
+              <text class="fill-dg-muted" x="152" y="167" font-size="7.5" text-anchor="middle">
+                fills
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="152"
+                y1="173"
+                x2="152"
+                y2="275"
+                stroke-width="1.4"
+                marker-start="url(#aFill)"
+                marker-end="url(#aFill)"
+              ></line>
+
+              <!-- page, fills the section's reserved slot -->
+              <rect
+                class="fill-dg-white stroke-dg-green"
+                data-lint-ignore="scene"
+                x="192"
+                y="172"
+                width="464"
+                height="104"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="202" y="184" font-size="8">
+                reports/page.tsx · fills the slot
+              </text>
+              <rect
+                class="fill-dg-green-skel"
+                x="202"
+                y="196"
+                width="446"
+                height="10"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-green-skel"
+                x="202"
+                y="212"
+                width="420"
+                height="10"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-green-skel"
+                x="202"
+                y="228"
+                width="450"
+                height="10"
+                rx="4"
+              ></rect>
+              <text class="fill-dg-green-ink" x="424" y="262" font-size="8" text-anchor="middle">
+                stretches to fill the reserved height; overflow clipped
+              </text>
+</svg>

@@ -23,7 +23,7 @@ The built guide is committed to this repository in two forms:
 
 - **Markdown, readable right here on GitHub**:
   [`build/output/app-router-guide_md/index.md`](build/output/app-router-guide_md/index.md). One file
-  per chapter, linked from the index, with the diagrams rendered as Mermaid charts.
+  per chapter, linked from the index, with every diagram as the same SVG the HTML shows.
 - **HTML, the best way to read it**:
   [`build/output/app-router-guide_html/`](build/output/app-router-guide_html/). Styled, searchable,
   with a sidebar and the diagrams exactly as drawn. GitHub shows HTML as source code, so clone or

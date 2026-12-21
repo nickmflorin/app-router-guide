@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 688 256" width="688" height="256" font-family="Inter, system-ui, sans-serif">
+<style>
+svg { font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.fill-dg-amber-ink { fill:#8a5a00 }
+.fill-dg-amber-soft { fill:#fdf3e3 }
+.fill-dg-blue-ink { fill:#0757ba }
+.fill-dg-blue-soft { fill:#eaf3fe }
+.fill-dg-green-ink { fill:#157a4c }
+.fill-dg-muted { fill:#666 }
+.fill-dg-red { fill:#b3261e }
+.fill-dg-skel { fill:#eef2f7 }
+.fill-dg-teal-ink { fill:#0e7490 }
+.fill-dg-teal-soft { fill:#e0f5f9 }
+.fill-dg-white { fill:#fff }
+.stroke-dg-amber { stroke:#b45309 }
+.stroke-dg-blue { stroke:#0070f3 }
+.stroke-dg-border { stroke:#c9c9c9 }
+.stroke-dg-line { stroke:#e0e0e0 }
+.stroke-dg-teal { stroke:#0891b2 }
+</style>
+<rect x="-13.5" y="-13.5" width="687" height="255" rx="12" fill="#fafafa" stroke="#eaeaea"/>
+<defs>
+                <marker
+                  id="skexA"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-amber"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <!-- divider -->
+              <line
+                class="stroke-dg-line"
+                x1="330"
+                y1="2"
+                x2="330"
+                y2="226"
+                stroke-width="1"
+              ></line>
+
+              <!-- ============ left: one gate for everything ============ -->
+              <text
+                class="fill-dg-red"
+                x="166"
+                y="10"
+                font-size="10.5"
+                font-weight="500"
+                text-anchor="middle"
+              >
+                One gate for everything
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="22"
+                y="24"
+                width="128"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="86" y="38.5" font-size="10" text-anchor="middle">
+                getMembers()
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="176"
+                y="24"
+                width="140"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="246" y="38.5" font-size="10" text-anchor="middle">
+                getInvitablePeople()
+              </text>
+              <line
+                class="stroke-dg-amber"
+                x1="86"
+                y1="46"
+                x2="146"
+                y2="66"
+                stroke-width="1.4"
+                marker-end="url(#skexA)"
+              ></line>
+              <line
+                class="stroke-dg-amber"
+                x1="246"
+                y1="46"
+                x2="186"
+                y2="66"
+                stroke-width="1.4"
+                marker-end="url(#skexA)"
+              ></line>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="101"
+                y="68"
+                width="130"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="166" y="82.5" font-size="10" text-anchor="middle">
+                await Promise.all([…])
+              </text>
+              <line
+                class="stroke-dg-amber"
+                x1="166"
+                y1="90"
+                x2="166"
+                y2="106"
+                stroke-width="1.4"
+                marker-end="url(#skexA)"
+              ></line>
+              <rect
+                class="stroke-dg-amber"
+                x="22"
+                y="108"
+                width="284"
+                height="115"
+                rx="8"
+                fill="none"
+                stroke-dasharray="4 3"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="166" y="122" font-size="9.5" text-anchor="middle">
+                Suspense boundary: the whole panel
+              </text>
+              <rect
+                class="fill-dg-skel stroke-dg-border"
+                x="46"
+                y="128"
+                width="236"
+                height="24"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="164" y="143.5" font-size="10" text-anchor="middle">
+                Heading (known)
+              </text>
+              <rect
+                class="fill-dg-skel stroke-dg-border"
+                x="46"
+                y="160"
+                width="236"
+                height="24"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="164" y="175.5" font-size="10" text-anchor="middle">
+                Invite button (known)
+              </text>
+              <rect
+                class="fill-dg-skel stroke-dg-border"
+                x="46"
+                y="192"
+                width="236"
+                height="24"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="164" y="207.5" font-size="10" text-anchor="middle">
+                Member rows (waiting)
+              </text>
+
+              <!-- ============ right: each part gates only itself ============ -->
+              <text
+                class="fill-dg-green-ink"
+                x="495"
+                y="10"
+                font-size="10.5"
+                font-weight="500"
+                text-anchor="middle"
+              >
+                Each part gates only itself
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="354"
+                y="24"
+                width="134"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="421" y="38.5" font-size="10" text-anchor="middle">
+                Heading
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="504"
+                y="24"
+                width="134"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="571" y="38.5" font-size="10" text-anchor="middle">
+                Invite button
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="354"
+                y="68"
+                width="134"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="421" y="82.5" font-size="10" text-anchor="middle">
+                getMembers()
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="504"
+                y="68"
+                width="134"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="571" y="82.5" font-size="10" text-anchor="middle">
+                getInvitablePeople()
+              </text>
+              <line
+                class="stroke-dg-amber"
+                x1="421"
+                y1="90"
+                x2="421"
+                y2="106"
+                stroke-width="1.4"
+                marker-end="url(#skexA)"
+              ></line>
+              <rect
+                class="stroke-dg-amber"
+                x="354"
+                y="108"
+                width="134"
+                height="55"
+                rx="8"
+                fill="none"
+                stroke-dasharray="4 3"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="421" y="122" font-size="9.5" text-anchor="middle">
+                Suspense: rows
+              </text>
+              <rect
+                class="fill-dg-skel stroke-dg-border"
+                x="366"
+                y="132"
+                width="110"
+                height="24"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="421" y="147.5" font-size="10" text-anchor="middle">
+                Member rows
+              </text>
+              <line
+                class="stroke-dg-amber"
+                x1="571"
+                y1="90"
+                x2="571"
+                y2="194"
+                stroke-width="1.4"
+                stroke-dasharray="4 3"
+                marker-end="url(#skexA)"
+              ></line>
+              <text class="fill-dg-amber-ink" x="583" y="130" font-size="9.5" text-anchor="start">
+                unawaited
+              </text>
+              <text class="fill-dg-amber-ink" x="583" y="142" font-size="9.5" text-anchor="start">
+                promise,
+              </text>
+              <text class="fill-dg-amber-ink" x="583" y="154" font-size="9.5" text-anchor="start">
+                use() on open
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="504"
+                y="196"
+                width="134"
+                height="22"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-teal-ink" x="571" y="210.5" font-size="10" text-anchor="middle">
+                Dialog (on open)
+              </text>
+</svg>

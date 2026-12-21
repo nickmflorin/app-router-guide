@@ -40,6 +40,7 @@ smain
 snote
 sourcemap
 spdd
+svgs
 swc
 topm
 tsbuildinfo

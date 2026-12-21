@@ -17,8 +17,8 @@ import CodeCaption from '../../components/CodeCaption.astro';
     For a decade, "state management" in React meant choosing a client store and filling it with
     server data. In the App Router that job is gone. The server already holds the data, renders it,
     caches it and knows when it changed. This chapter is about letting it: reads happen in server
-    components, writes happen in server actions, freshness is declared with tags, and the client keeps
-    only what the server genuinely cannot know.
+    components, writes happen in server actions, freshness is declared with tags, and the client
+    keeps only what the server genuinely cannot know.
   </p>
 
   <h2 id='copies'>18.1 Every copy is a liability</h2>
@@ -27,9 +27,9 @@ import CodeCaption from '../../components/CodeCaption.astro';
     place in the browser that holds a copy of it. In a client-first app the count is rarely one. A
     Redux slice has it because a thunk fetched it. A normalized GraphQL cache has it because a
     different screen queried it. A query library has it under a third key. A context provider holds
-    the "current" one, and a form has copied it into <code>useState</code> so the user can edit it.
-    Each copy carries its own loading flag, its own error state, its own idea of when it was last
-    fetched, and its own invalidation story. <Chip k='react' />
+    the "current" one, and a form has copied it into <code>useState</code> so the user can edit it. Each
+    copy carries its own loading flag, its own error state, its own idea of when it was last fetched,
+    and its own invalidation story. <Chip k='react' />
     <Chip k='critical' />
   </p>
   <p>
@@ -37,16 +37,16 @@ import CodeCaption from '../../components/CodeCaption.astro';
     sidebar badge and the roster disagree for as long as it takes someone to notice. The fixes that
     follow are always the same shape: a mutation dispatches three extra actions, refetches two named
     queries, calls <code>router.refresh()</code> for good measure, and when that still misses a case,
-    reloads the page. Teams that live with this long enough build runtime "sync checkers" that
-    compare stores against each other. That is a database replication problem, and it has been
-    rebuilt by hand in the browser.
+    reloads the page. Teams that live with this long enough build runtime "sync checkers" that compare
+    stores against each other. That is a database replication problem, and it has been rebuilt by hand
+    in the browser.
   </p>
   <p>
-    <strong>The server is the store.</strong> Server-owned data has exactly one source of truth, and
-    in the App Router the framework already gives you the rest of a store around it: server components
-    read it at render, the data cache keeps it, cache tags name it, server actions change it and
-    declare which tags they touched, and the router streams the fresh result back. None of that needs
-    a copy in the browser.
+    <strong>The server is the store.</strong> Server-owned data has exactly one source of truth, and in
+    the App Router the framework already gives you the rest of a store around it: server components read
+    it at render, the data cache keeps it, cache tags name it, server actions change it and declare which
+    tags they touched, and the router streams the fresh result back. None of that needs a copy in the
+    browser.
   </p>
 
   <Diagram>
@@ -95,8 +95,13 @@ import CodeCaption from '../../components/CodeCaption.astro';
       <text class='fill-dg-blue-ink' x='124' y='141' font-size='9.5' text-anchor='middle'>
         data layer: tagged enrollment-7
       </text>
-      <rect class='fill-dg-green-soft stroke-dg-green' x='246' y='122' width='210' height='30' rx='5'
-      ></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='246'
+        y='122'
+        width='210'
+        height='30'
+        rx='5'></rect>
       <text class='fill-dg-green-ink' x='351' y='141' font-size='9.5' text-anchor='middle'>
         server components render it
       </text>
@@ -110,37 +115,6 @@ import CodeCaption from '../../components/CodeCaption.astro';
       </text>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  subgraph CP["Five copies of one enrollment"]
-    direction LR
-    C1("Redux slice"):::amber
-    C2("GraphQL cache"):::amber
-    C3("query cache"):::amber
-    C4("context provider"):::amber
-    C5("form useState"):::amber
-  end
-  M("every mutation must find<br/>and patch every copy"):::red
-  CP --> M
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style CP fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-%%split%%
-flowchart LR
-  D("data layer:<br/>tagged enrollment-7"):::blue
-  R("server components<br/>render it"):::green
-  A("action:<br/>updateTag('enrollment-7')"):::teal
-  D --> R
-  A -->|"every reader of the tag re-renders"| R
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-</pre>
-
     <Fragment slot='caption'>
       Above, the same server entity copied into five client containers, each with its own lifecycle,
       and a mutation that has to know about all of them. Below, one source of truth: the data layer
@@ -151,9 +125,9 @@ flowchart LR
 
   <h2 id='redux'>18.2 Why Redux has no job left</h2>
   <p>
-    It is worth being explicit about Redux (and its relatives: thunks, sagas, and normalized
-    client caches), because it is the default many teams reach for and it is the clearest case of a
-    tool whose job the framework now does. <Chip k='next' />
+    It is worth being explicit about Redux (and its relatives: thunks, sagas, and normalized client
+    caches), because it is the default many teams reach for and it is the clearest case of a tool
+    whose job the framework now does. <Chip k='next' />
     <Chip k='critical' /> Redux solved real problems in a client-rendered app: there was nowhere else
     to keep fetched data, no way to share it between distant components without prop drilling, and no
     framework-level notion of "this changed, re-read it". Every one of those now has a better home.
@@ -192,7 +166,8 @@ flowchart LR
         <td>
           A server action mutates the source and declares the changed tags (<a href='#mutations'
             >§18.3</a
-          >); <code>useOptimistic</code> covers the instant feedback (<a href='#optimistic'>§18.4</a>).
+          >); <code>useOptimistic</code> covers the instant feedback (<a href='#optimistic'>§18.4</a
+          >).
         </td>
       </tr>
       <tr>
@@ -213,11 +188,11 @@ flowchart LR
   </table>
   <p>
     What remains is the cost. The store needs a provider, so the root of the tree becomes a client
-    boundary. Its runtime and every slice ship on every route. Data that the server could have put in
-    the HTML is fetched again after hydration, behind a spinner. And freshness becomes the
+    boundary. Its runtime and every slice ship on every route. Data that the server could have put
+    in the HTML is fetched again after hydration, behind a spinner. And freshness becomes the
     <em>mutation author's</em> problem: whoever writes the thunk for "withdraw" has to know every slice
-    that displays an enrollment. In a modern Next.js app, Redux has essentially no purpose left; its
-    presence is a sign the app is still being built as an SPA.
+    that displays an enrollment. In a modern Next.js app, Redux has essentially no purpose left; its presence
+    is a sign the app is still being built as an SPA.
   </p>
 
   <Compare>
@@ -241,8 +216,8 @@ flowchart LR
   <span class="tok-kw">return</span> &lt;<span class="tok-fn">EnrollmentTable</span> <span class="tok-prop">rows</span>={items} /&gt;;
 }</pre>
         <CodeCaption>
-          The server renders a spinner; the data arrives after hydration, lands in a global slice, and
-          is now one more copy that every enrollment mutation must remember to patch.
+          The server renders a spinner; the data arrives after hydration, lands in a global slice,
+          and is now one more copy that every enrollment mutation must remember to patch.
         </CodeCaption>
       </Snippet>
     </CompareCol>
@@ -266,11 +241,11 @@ flowchart LR
 
   <p>
     The same reasoning applies to normalized GraphQL caches used the Pages Router way: query on the
-    server, extract the cache, ship the snapshot, restore it on the client, then keep querying from the
-    browser. That pipeline exists to rebuild a client store from server data on every page, and it
-    usually arrives with hundreds of lines of cache policies and a growing list of
-    <code>network-only</code> escapes for the cases the normalization got wrong. Render with the data on
-    the server instead. For the rare island that is genuinely live, start the fetch on the server and
+    server, extract the cache, ship the snapshot, restore it on the client, then keep querying from
+    the browser. That pipeline exists to rebuild a client store from server data on every page, and
+    it usually arrives with hundreds of lines of cache policies and a growing list of
+    <code>network-only</code> escapes for the cases the normalization got wrong. Render with the data
+    on the server instead. For the rare island that is genuinely live, start the fetch on the server and
     stream the promise to a leaf that unwraps it with <code>use()</code> (<a
       href='11-suspense-streaming.html#promises-as-props'>§11.2</a
     >).
@@ -362,8 +337,8 @@ flowchart LR
     <CodeCaption>
       Tags follow entities, not screens. A dashboard, a roster and a sidebar badge that all read
       program stats share one tag, so the withdraw action refreshes all three without naming any of
-      them. Per-user data that can't be shared across requests stays uncached and simply re-reads
-      on the next render (<a href='19-network-boundary.html#dal'>§19.4</a>).
+      them. Per-user data that can't be shared across requests stays uncached and simply re-reads on
+      the next render (<a href='19-network-boundary.html#dal'>§19.4</a>).
     </CodeCaption>
   </Snippet>
 
@@ -380,8 +355,8 @@ flowchart LR
         <td><code>updateTag(tag)</code></td>
         <td>
           <strong>The default after a user's own write.</strong> Server actions only. Expires the tag
-          immediately and re-renders the current route in the action's response, so the user sees
-          their change (read-your-own-writes).
+          immediately and re-renders the current route in the action's response, so the user sees their
+          change (read-your-own-writes).
         </td>
       </tr>
       <tr>
@@ -402,8 +377,8 @@ flowchart LR
       <tr>
         <td><code>refresh()</code></td>
         <td>
-          From <code>next/cache</code>, inside an action: re-render the current route without touching
-          any cache, for uncached per-user data that changed.
+          From <code>next/cache</code>, inside an action: re-render the current route without
+          touching any cache, for uncached per-user data that changed.
         </td>
       </tr>
     </tbody>
@@ -412,20 +387,20 @@ flowchart LR
     Notice what is not on the list. <code>router.refresh()</code> on the client re-renders the current
     route but knows nothing about which data changed, and it can't reach cached data on other routes.
     <code>location.reload()</code> throws away all client state to paper over a missing invalidation.
-    Both are symptoms: when you find one after a mutation, the action that preceded it is missing a
-    tag.
+    Both are symptoms: when you find one after a mutation, the action that preceded it is missing a tag.
   </p>
 
   <h2 id='optimistic'>18.4 Instant feedback without a client copy</h2>
   <p>
     The usual argument for keeping server data in a client store is responsiveness: the UI should
-    flip the moment the user clicks, not after a round trip. React 19 gives you that without a store.
+    flip the moment the user clicks, not after a round trip. React 19 gives you that without a
+    store.
     <Chip k='react' />
     <Chip k='very' />
     <code>useOptimistic</code> overlays a temporary value on top of the server's value
     <em>for the duration of a transition</em>. When the action completes, the server's fresh render
-    replaces the overlay; if the action throws, the overlay simply disappears and the true value shows
-    again. There is no "snap back" logic to write and nothing to reconcile.
+    replaces the overlay; if the action throws, the overlay simply disappears and the true value
+    shows again. There is no "snap back" logic to write and nothing to reconcile.
   </p>
 
   <Snippet>
@@ -454,22 +429,24 @@ flowchart LR
 }</pre>
     <CodeCaption>
       <code>starred</code> is the server's value, passed down by a server component. The toggle never
-      owns a copy of it; it only overlays a guess while the action runs. When <code>setStarred</code>
+      owns a copy of it; it only overlays a guess while the action runs. When <code>setStarred</code
+      >
       calls <code>updateTag</code>, the re-rendered parent passes the real value back down and the
-      overlay retires. For forms, <code>useActionState</code> and <code>useFormStatus</code> supply
-      the pending and error state the same way (<a href='23-new-primitives.html#actions'>§23.2</a>).
+      overlay retires. For forms, <code>useActionState</code> and <code>useFormStatus</code> supply the
+      pending and error state the same way (<a href='23-new-primitives.html#actions'>§23.2</a>).
     </CodeCaption>
   </Snippet>
 
   <h2 id='mirrors'>18.5 Mirrors that drift: props copied into state</h2>
   <p>
-    The small-scale version of the same mistake is copying a prop into state and then syncing it with
-    an effect. <Chip k='react' />
+    The small-scale version of the same mistake is copying a prop into state and then syncing it
+    with an effect. <Chip k='react' />
     <Chip k='very' /> It shows up in two forms: a component that seeds <code>useState</code> from a prop
     and "keeps it in sync" with <code>useEffect</code>, and an app that hydrates a global store from
-    server props in an effect after mount. Both render the wrong value first (the server HTML and the
-    first client render show the empty or default state) and then flip. When the value is something
-    like an entitlement, users briefly see "upgrade to access" on content they already own.
+    server props in an effect after mount. Both render the wrong value first (the server HTML and
+    the first client render show the empty or default state) and then flip. When the value is
+    something like an entitlement, users briefly see "upgrade to access" on content they already
+    own.
   </p>
 
   <Compare>
@@ -524,21 +501,21 @@ flowchart LR
     </CompareCol>
   </Compare>
   <p>
-    The general rule from React's own guidance applies: if a value can be computed from props or other
-    state, compute it during render; if a subtree should start fresh when an identity changes, give it
-    a <code>key</code>. An effect whose only job is to copy one value into another is a bug waiting for
-    its second render. Hand-rolled optimism ("flip local state now, flip it back if the request
-    fails") is the same pattern again, and <a href='#optimistic'>§18.4</a> replaces it. If you find
-    yourself disabling the hooks lint rule to make one of these work, the lint rule is right.
+    The general rule from React's own guidance applies: if a value can be computed from props or
+    other state, compute it during render; if a subtree should start fresh when an identity changes,
+    give it a <code>key</code>. An effect whose only job is to copy one value into another is a bug
+    waiting for its second render. Hand-rolled optimism ("flip local state now, flip it back if the
+    request fails") is the same pattern again, and <a href='#optimistic'>§18.4</a> replaces it. If you
+    find yourself disabling the hooks lint rule to make one of these work, the lint rule is right.
   </p>
 
   <h2 id='request-scope'>18.6 Module-scope state leaks between requests</h2>
   <p>
-    A client store created at module scope is harmless in a pure SPA: the module runs once per browser
-    tab. The moment that module also runs on the server, it runs once per <em>process</em>, and every
-    request that renders with it shares it. <Chip k='next' />
-    <Chip k='critical' /> Isolation between users then depends on nobody ever writing to it during a
-    server render, which is a property nobody tests for until two users see each other's data.
+    A client store created at module scope is harmless in a pure SPA: the module runs once per
+    browser tab. The moment that module also runs on the server, it runs once per <em>process</em>,
+    and every request that renders with it shares it. <Chip k='next' />
+    <Chip k='critical' /> Isolation between users then depends on nobody ever writing to it during a server
+    render, which is a property nobody tests for until two users see each other's data.
   </p>
   <p>
     The same trap catches server code directly. A logger that stores "the current request" in a
@@ -589,8 +566,8 @@ flowchart LR
   logger.<span class="tok-fn">info</span>(msg, ctx.<span class="tok-fn">getStore</span>());
 }</pre>
         <CodeCaption>
-          If a client store is truly needed, it is created per render tree, lazily. Request context on
-          the server travels in <code>AsyncLocalStorage</code> or as an explicit parameter.
+          If a client store is truly needed, it is created per render tree, lazily. Request context
+          on the server travels in <code>AsyncLocalStorage</code> or as an explicit parameter.
         </CodeCaption>
       </Snippet>
     </CompareCol>
@@ -605,8 +582,8 @@ flowchart LR
     A provider is not a smell; a provider at the wrong height is. <Chip k='react' />
     <Chip k='very' /> The client-first root layout tends to grow a pyramid: a session gate that renders
     nothing until the session loads, then the store provider, the GraphQL client, the query client, a
-    modal host for one feature's dialogs, and a data provider whose hooks fire on every route whether or
-    not the route uses them. Every one of those is in the critical path of every page.
+    modal host for one feature's dialogs, and a data provider whose hooks fire on every route whether
+    or not the route uses them. Every one of those is in the critical path of every page.
   </p>
 
   <Compare>
@@ -650,8 +627,8 @@ flowchart LR
   &lt;<span class="tok-fn">AccountMenu</span> /&gt;
 &lt;/<span class="tok-fn">Suspense</span>&gt;</pre>
         <CodeCaption>
-          The root holds only tiny, truly global UI state. Feature state lives in the feature's layout,
-          and nothing blanks the tree: what depends on the session streams (<a
+          The root holds only tiny, truly global UI state. Feature state lives in the feature's
+          layout, and nothing blanks the tree: what depends on the session streams (<a
             href='11-suspense-streaming.html'>§11</a
           >).
         </CodeCaption>
@@ -661,8 +638,8 @@ flowchart LR
   <p>
     A provider that takes <code>children</code> doesn't force those children to the client (<a
       href='05-client-server-boundaries.html#children-pattern'>§5.4</a
-    >), so the cost of a provider is not its boundary, it is its <em>scope</em>: what it fetches, what
-    re-renders when it changes, and what it blocks while it initializes.
+    >), so the cost of a provider is not its boundary, it is its <em>scope</em>: what it fetches,
+    what re-renders when it changes, and what it blocks while it initializes.
   </p>
 
   <h2 id='url-and-cookies'>18.8 The URL and the cookie are stores too</h2>
@@ -673,8 +650,8 @@ flowchart LR
   </p>
   <p>
     <strong>Router state.</strong> Mirroring the pathname into a store, or keeping "is the enroll dialog
-    open" as a store boolean alongside the route that renders it, creates two sources of truth for
-    where the user is, and the code that keeps them aligned is usually a chain of effects and
+    open" as a store boolean alongside the route that renders it, creates two sources of truth for where
+    the user is, and the code that keeps them aligned is usually a chain of effects and
     <code>setTimeout</code>s to sequence "close, then navigate, then open". The URL is the state (<a
       href='09-server-resolvable-state.html#url-state'>§9.2</a
     >). A dialog that should be linkable and survive a refresh is a route: an intercepting route
@@ -692,9 +669,9 @@ flowchart LR
 │   └── (.)enroll/page.tsx  <span class="tok-com">// the dialog, on soft navigation</span>
 └── enroll/page.tsx       <span class="tok-com">// the full page, on hard load</span></pre>
     <CodeCaption>
-      Linking to <code>/programs/42/enroll</code> from the program page opens the dialog over it;
-      pasting the same URL into a new tab renders the full page. No store, no effect, no timeout.
-      Ephemeral dialogs that nobody will ever link to (a confirm prompt) stay plain
+      Linking to <code>/programs/42/enroll</code> from the program page opens the dialog over it; pasting
+      the same URL into a new tab renders the full page. No store, no effect, no timeout. Ephemeral dialogs
+      that nobody will ever link to (a confirm prompt) stay plain
       <code>useState</code>.
     </CodeCaption>
   </Snippet>
@@ -702,8 +679,8 @@ flowchart LR
   <p>
     <strong>Preferences.</strong> A sort order or density setting kept in <code>localStorage</code> is
     read after hydration, so the first paint shows the default and then flips, and the preference stays
-    on one device. If the server needs it to render, store it somewhere the server can read on the
-    first request: a cookie for device-level preferences, the database for account-level ones (<a
+    on one device. If the server needs it to render, store it somewhere the server can read on the first
+    request: a cookie for device-level preferences, the database for account-level ones (<a
       href='09-server-resolvable-state.html#cookies'>§9.6</a
     >).
   </p>
@@ -736,9 +713,7 @@ flowchart LR
       </tr>
       <tr>
         <td>Selection within a list (bulk actions)</td>
-        <td>
-          Local state, or the URL if a selection should survive refresh and be shareable.
-        </td>
+        <td> Local state, or the URL if a selection should survive refresh and be shareable. </td>
       </tr>
       <tr>
         <td>Media playback, drag position, canvas state</td>
@@ -791,17 +766,16 @@ flowchart LR
       <tr>
         <td>
           <strong>Writers name tags, readers tag reads</strong>: mutations happen in server actions
-          that call <code>updateTag</code> (or <code>revalidateTag(tag, "max")</code> for background
-          refresh); no manual cache patching, no <code>router.refresh()</code> or reloads to cover a
-          missing tag.
+          that call <code>updateTag</code> (or <code>revalidateTag(tag, "max")</code> for background refresh);
+          no manual cache patching, no <code>router.refresh()</code> or reloads to cover a missing tag.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='critical' /></td>
       </tr>
       <tr>
         <td>
-          <strong>No Redux, thunks or normalized client caches for server data.</strong> Retire them
-          route by route as pages move to server reads.
+          <strong>No Redux, thunks or normalized client caches for server data.</strong> Retire them route
+          by route as pages move to server reads.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='very' /></td>
@@ -824,8 +798,8 @@ flowchart LR
       </tr>
       <tr>
         <td>
-          <strong>Nothing request-specific at module scope</strong>: per-request stores via a lazy ref,
-          request context via <code>AsyncLocalStorage</code> or parameters.
+          <strong>Nothing request-specific at module scope</strong>: per-request stores via a lazy
+          ref, request context via <code>AsyncLocalStorage</code> or parameters.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='critical' /></td>
@@ -852,16 +826,22 @@ flowchart LR
   <GoDeeper>
     <p>
       Next.js docs:
-      <a href='https://nextjs.org/docs/app/getting-started/revalidating' target='_blank' rel='noopener'
-        >Revalidating</a
+      <a
+        href='https://nextjs.org/docs/app/getting-started/revalidating'
+        target='_blank'
+        rel='noopener'>Revalidating</a
       >
       ·
-      <a href='https://nextjs.org/docs/app/api-reference/functions/updateTag' target='_blank' rel='noopener'
-        >updateTag</a
+      <a
+        href='https://nextjs.org/docs/app/api-reference/functions/updateTag'
+        target='_blank'
+        rel='noopener'>updateTag</a
       >
       ·
-      <a href='https://nextjs.org/docs/app/api-reference/functions/cacheTag' target='_blank' rel='noopener'
-        >cacheTag</a
+      <a
+        href='https://nextjs.org/docs/app/api-reference/functions/cacheTag'
+        target='_blank'
+        rel='noopener'>cacheTag</a
       >
       ·
       <a

@@ -197,19 +197,6 @@ import Snippet from '../../components/Snippet.astro';
       ></line>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  F0("t₀: shell paints<br/>header known · container reserves space · ⏳ fallback"):::amberdash
-  F0 --> F1("t₁: data resolves<br/>content chunk streams down the wire · header untouched"):::blue
-  F1 --> F2("t₂: swap in place<br/>real content in the same slot · zero layout shift"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
-
     <Fragment slot='caption'>
       The lifecycle of one suspended region. The boundary lives inside a known container that
       reserves space, so the fallback → content swap moves nothing around it; this is the mechanical
@@ -513,25 +500,6 @@ flowchart LR
       </text>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  subgraph VC["Suspense as version control"]
-    direction LR
-    v1("the committed UI, on screen<br/>analog: the main branch"):::green
-    v1 --> v2("the next UI renders in memory, suspends<br/>analog: a work branch forks"):::amberdash
-    v2 --> v3("the current UI keeps working<br/>analog: main keeps moving"):::green
-    v3 --> v4("the render completes in memory<br/>analog: HEAD at the finished branch"):::blue
-    v4 --> v5("commit: it all appears at once<br/>analog: merge, history is flat"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style VC fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-</pre>
-
     <Fragment slot='caption'>
       The analogy is the React team's own, from the talk that introduced Suspense:
       <a href='https://www.youtube.com/watch?v=nLF0n9SACd4&t=1740s' target='_blank' rel='noopener'
@@ -807,39 +775,6 @@ flowchart LR
         slot
       </text>
     </svg>
-
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  subgraph BK["Blocking SSR"]
-    direction LR
-    BA("fetch program (fast)"):::amber
-    BB("fetch report rows (slow)"):::amber
-    BA --> BR("render all"):::blue
-    BB --> BR
-    BR --> BP("send: the whole page at once<br/>TTFB and FCP both wait on the slowest fetch"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style BK fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-%%split%%
-flowchart LR
-  subgraph ST["Streaming SSR"]
-    direction LR
-    SA("send: shell + fallbacks<br/>first paint too, but only the known: TTFB + FCP immediate"):::green
-    SA --> SB("fetch program resolves<br/>header rendered on the server"):::blue
-    SB --> SC("chunk streams: header swaps in<br/>rows skeleton still visible"):::bluesub
-    SC --> SD("fetch rows resolves: table rendered,<br/>streamed, swapped into its slot"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style ST fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef bluesub fill:#d8e8fc,stroke:#0070f3,color:#23507f
-</pre>
 
     <Fragment slot='caption'>
       Recreated from the Next.js docs' streaming illustration: same fetches, same durations. Both
@@ -1171,23 +1106,6 @@ flowchart LR
         marker-end='url(#aX)'></path>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart TB
-  subgraph L["Layout: the known scaffold (§10)"]
-    subgraph E["ErrorBoundary · error.tsx"]
-      subgraph S["Suspense · loading.tsx"]
-        PG("Page: your content,<br/>aware of neither"):::green
-      end
-    end
-  end
-  style L fill:#eaf3fe,stroke:#0070f3,color:#0757ba,rx:8px,ry:8px
-  style E fill:#fdecea,stroke:#d93025,color:#b3261e,rx:8px,ry:8px
-  style S fill:#fdf3e3,stroke:#b45309,color:#8a5a00,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
-
     <Fragment slot='caption'>
       loading.tsx and <a
         href='https://nextjs.org/docs/app/api-reference/file-conventions/error'
@@ -1351,18 +1269,6 @@ flowchart TB
         on a client-side navigation only that payload travels, with no HTML at all
       </text>
     </svg>
-
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  c0("chunk 0 · static shell<br/>layout, nav, every fallback<br/>first paint; CSS/JS discovery starts"):::green
-  c0 -->|"concurrent, any order"| c1("chunk · the header resolves<br/>hidden HTML + inline script swaps the fallback"):::blue
-  c0 -->|"concurrent, any order"| c2("chunk · the table resolves<br/>whichever data finishes first arrives first"):::blue
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-</pre>
 
     <Fragment slot='caption'>
       One response, arriving in pieces. The first chunk is the whole static shell, which is why TTFB
@@ -2198,46 +2104,6 @@ flowchart LR
         >Dialog (on open)</text
       >
     </svg>
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart TD
-  gm("getMembers()"):::amber
-  gi("getInvitablePeople()"):::amber
-  pa("await Promise.all([…])"):::amberline
-  subgraph SB["Suspense: whole panel"]
-    hd("Heading (known)"):::skel
-    bt("Invite button (known)"):::skel
-    rw("Member rows (waiting)"):::skel
-  end
-  gm --> pa
-  gi --> pa
-  pa --> SB
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef amberline fill:#ffffff,stroke:#b45309,color:#8a5a00
-  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
-  style SB fill:#ffffff,stroke:#b45309,stroke-dasharray:4 3,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-%%split%%
-flowchart TD
-  hd2("Heading"):::blue
-  bt2("Invite button"):::blue
-  gm2("getMembers()"):::amber
-  gi2("getInvitablePeople()"):::amber
-  subgraph SR["Suspense: rows"]
-    rw2("Member rows"):::skel
-  end
-  dg("Dialog (on open)"):::teal
-  bt2 --- dg
-  gm2 --> SR
-  gi2 -. "unawaited promise, resolved on open" .-> dg
-  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
-  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
-  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
-  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
-  style SR fill:#ffffff,stroke:#b45309,stroke-dasharray:4 3,rx:8px,ry:8px
-  linkStyle default stroke:#737373,stroke-width:1.5px
-</pre>
     <Fragment slot='caption'>
       The blocking relationships, both ways. Left: two fetches with different lifetimes meet in one
       <code>Promise.all</code>, and one panel-wide boundary suspends everything beneath it, so the
@@ -2334,30 +2200,6 @@ flowchart TD
         the user never loses what they had; nothing unmounts, nothing shifts
       </text>
     </svg>
-
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  subgraph FL["First load: the only fallback"]
-    direction LR
-    A1("⏳ skeleton (unknown)"):::amberdash --> A2("content"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style FL fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-%%split%%
-flowchart LR
-  subgraph AF["Every load after that"]
-    direction LR
-    B1("stale content: visible, usable<br/>+ subtle indicator (corner spinner, dimmed rows)"):::green
-    B1 --> B2("fresh content, swapped when ready<br/>nothing unmounts, nothing shifts"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style AF fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
 
     <Fragment slot='caption'>
       The stale-while-revalidate presentation rule. The fallback answers "what goes here?", asked
@@ -2769,31 +2611,6 @@ flowchart LR
       </text>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  subgraph DF["data defaulted to an empty array"]
-    direction LR
-    E1("t₀: shows 'No results found'<br/>the request is still in flight"):::red
-    E1 -->|"t₁: response, 12 rows"| E2("the rows contradict the empty state<br/>a false flash on every first load"):::red
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style DF fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
-  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
-%%split%%
-flowchart LR
-  subgraph UD["undefined preserved: unknown stays unknown"]
-    direction LR
-    G1("t₀: ⏳ skeleton (unknown)"):::amberdash
-    G1 -->|"t₁: response, 12 rows"| G2("rows render; an empty state could only<br/>appear after a finished, empty response"):::green
-  end
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  style UD fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
-
     <Fragment slot='caption'>
       The empty-state flash, frame by frame. Same request, same 12 rows; the only difference is
       whether the data layer erased <code>undefined</code>. Defaulting to
@@ -3109,21 +2926,6 @@ flowchart LR
       </text>
     </svg>
 
-    <pre
-      slot='mermaid'
-      is:raw>
-flowchart LR
-  SK("⏳ skeleton<br/>first load only"):::amberdash
-  SK -->|"finished: 0 rows"| EM("No programs yet<br/>known-empty: a real state, not a gap"):::neutral
-  EM -->|refetch| ER("same empty state, dimmed<br/>↻ refreshing · no skeleton"):::neutral
-  SK -->|"finished: 12 rows"| RW("rows"):::green
-  RW -->|refetch| RR("rows, dimmed<br/>↻ refreshing · content never unmounts"):::green
-  linkStyle default stroke:#737373,stroke-width:1.5px
-  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
-  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
-  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
-</pre>
-
     <Fragment slot='caption'>
       One container's whole life. The skeleton exists only in the first frame, while the answer is
       unknown; after that the container always shows its truth (rows or a real empty state) and
@@ -3297,14 +3099,14 @@ flowchart LR
 
   <h2 id='static-shell'>11.8 Static vs dynamic is per hole, not per route</h2>
   <p>
-    A common way to lose most of this chapter at once is to treat "static or dynamic" as a switch on the
-    whole route. <Chip k='next' />
+    A common way to lose most of this chapter at once is to treat "static or dynamic" as a switch on
+    the whole route. <Chip k='next' />
     <Chip k='very' /> A route group gets <code>force-dynamic</code> at its root because one layout reads
     a cookie; the layouts above every page await the session, the user and remote configuration with no
     Suspense around them; there are only a handful of <code>loading.tsx</code> files. The whole tree is
     now rendered per request and blocks on its slowest await. Teams that notice the cost often respond
-    by carving out a separate, client-only route group just to get something cacheable, which moves
-    authorization and data loading into the browser and starts the problems of
+    by carving out a separate, client-only route group just to get something cacheable, which moves authorization
+    and data loading into the browser and starts the problems of
     <a href='19-network-boundary.html'>§19</a> all over again.
   </p>
   <p>
@@ -3336,8 +3138,8 @@ flowchart LR
 }</pre>
     <CodeCaption>
       The layout awaits nothing. <code>MainNav</code> reads cached, shared data and lands in the static
-      shell; <code>AccountMenu</code> reads the session and streams into its reserved slot. No
-      segment-level switch decides for the whole tree.
+      shell; <code>AccountMenu</code> reads the session and streams into its reserved slot. No segment-level
+      switch decides for the whole tree.
     </CodeCaption>
   </Snippet>
 
@@ -3435,7 +3237,9 @@ flowchart LR
       </tr>
       <tr>
         <td>
-          <strong>Static shell, dynamic holes</strong>: no route-wide <code>force-dynamic</code>, no layouts awaiting request data outside Suspense; per-request parts stream into their own boundaries.
+          <strong>Static shell, dynamic holes</strong>: no route-wide <code>force-dynamic</code>, no
+          layouts awaiting request data outside Suspense; per-request parts stream into their own
+          boundaries.
         </td>
         <td><Chip k='next' /></td>
         <td><Chip k='very' /></td>
