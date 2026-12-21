@@ -1,0 +1,881 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+import Chip from '../../components/Chip.astro';
+import Callout from '../../components/Callout.astro';
+import GoDeeper from '../../components/GoDeeper.astro';
+import Diagram from '../../components/Diagram.astro';
+import Compare from '../../components/Compare.astro';
+import CompareCol from '../../components/CompareCol.astro';
+import Snippet from '../../components/Snippet.astro';
+import CodeCaption from '../../components/CodeCaption.astro';
+---
+
+<GuidePage title='State Management - App Router Guide' root='..'>
+  <div class='kicker'>Chapter 18 · Part D: Own the Data</div>
+  <h1>State Management</h1>
+  <p class='lede'>
+    For a decade, "state management" in React meant choosing a client store and filling it with
+    server data. In the App Router that job is gone. The server already holds the data, renders it,
+    caches it and knows when it changed. This chapter is about letting it: reads happen in server
+    components, writes happen in server actions, freshness is declared with tags, and the client keeps
+    only what the server genuinely cannot know.
+  </p>
+
+  <h2 id='copies'>18.1 Every copy is a liability</h2>
+  <p>
+    Start by counting. Pick one entity your app shows, say a learner's enrollment, and find every
+    place in the browser that holds a copy of it. In a client-first app the count is rarely one. A
+    Redux slice has it because a thunk fetched it. A normalized GraphQL cache has it because a
+    different screen queried it. A query library has it under a third key. A context provider holds
+    the "current" one, and a form has copied it into <code>useState</code> so the user can edit it.
+    Each copy carries its own loading flag, its own error state, its own idea of when it was last
+    fetched, and its own invalidation story. <Chip k='react' />
+    <Chip k='critical' />
+  </p>
+  <p>
+    Copies drift. The user withdraws from a program in one panel, and the dashboard counter, the
+    sidebar badge and the roster disagree for as long as it takes someone to notice. The fixes that
+    follow are always the same shape: a mutation dispatches three extra actions, refetches two named
+    queries, calls <code>router.refresh()</code> for good measure, and when that still misses a case,
+    reloads the page. Teams that live with this long enough build runtime "sync checkers" that
+    compare stores against each other. That is a database replication problem, and it has been
+    rebuilt by hand in the browser.
+  </p>
+  <p>
+    <strong>The server is the store.</strong> Server-owned data has exactly one source of truth, and
+    in the App Router the framework already gives you the rest of a store around it: server components
+    read it at render, the data cache keeps it, cache tags name it, server actions change it and
+    declare which tags they touched, and the router streams the fresh result back. None of that needs
+    a copy in the browser.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 182'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text class='fill-dg-red' x='14' y='12' font-size='10.5' font-weight='500'>
+        Five copies of one enrollment, each with its own loading flag and invalidation
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='14' y='22' width='124' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='76' y='41' font-size='9.5' text-anchor='middle'>
+        Redux slice
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='146' y='22' width='124' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='208' y='41' font-size='9.5' text-anchor='middle'>
+        GraphQL cache
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='278' y='22' width='124' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='340' y='41' font-size='9.5' text-anchor='middle'>
+        query cache
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='410' y='22' width='124' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='472' y='41' font-size='9.5' text-anchor='middle'>
+        context provider
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='542' y='22' width='124' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='604' y='41' font-size='9.5' text-anchor='middle'>
+        form useState
+      </text>
+      <text class='fill-dg-red' x='14' y='74' font-size='10'>
+        every mutation must find and patch every copy; miss one and the UI disagrees with itself
+      </text>
+
+      <text class='fill-dg-green-ink' x='14' y='112' font-size='10.5' font-weight='500'>
+        One source: the server reads it, tags it, and the action that changes it says so
+      </text>
+      <rect class='fill-dg-blue-fill stroke-dg-blue' x='14' y='122' width='220' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='124' y='141' font-size='9.5' text-anchor='middle'>
+        data layer: tagged enrollment-7
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='246' y='122' width='210' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-green-ink' x='351' y='141' font-size='9.5' text-anchor='middle'>
+        server components render it
+      </text>
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='468' y='122' width='238' height='30' rx='5'
+      ></rect>
+      <text class='fill-dg-teal-ink' x='587' y='141' font-size='9.5' text-anchor='middle'>
+        action: updateTag('enrollment-7')
+      </text>
+      <text class='fill-dg-green-ink' x='14' y='176' font-size='10'>
+        every reader of the tag re-renders with server truth; no writer knows who the readers are
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph CP["Five copies of one enrollment"]
+    direction LR
+    C1("Redux slice"):::amber
+    C2("GraphQL cache"):::amber
+    C3("query cache"):::amber
+    C4("context provider"):::amber
+    C5("form useState"):::amber
+  end
+  M("every mutation must find<br/>and patch every copy"):::red
+  CP --> M
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style CP fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+%%split%%
+flowchart LR
+  D("data layer:<br/>tagged enrollment-7"):::blue
+  R("server components<br/>render it"):::green
+  A("action:<br/>updateTag('enrollment-7')"):::teal
+  D --> R
+  A -->|"every reader of the tag re-renders"| R
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+
+    <Fragment slot='caption'>
+      Above, the same server entity copied into five client containers, each with its own lifecycle,
+      and a mutation that has to know about all of them. Below, one source of truth: the data layer
+      tags what it reads, server components render it, and an action that changes it names the tag.
+      Readers and writers never meet.
+    </Fragment>
+  </Diagram>
+
+  <h2 id='redux'>18.2 Why Redux has no job left</h2>
+  <p>
+    It is worth being explicit about Redux (and its relatives: thunks, sagas, and normalized
+    client caches), because it is the default many teams reach for and it is the clearest case of a
+    tool whose job the framework now does. <Chip k='next' />
+    <Chip k='critical' /> Redux solved real problems in a client-rendered app: there was nowhere else
+    to keep fetched data, no way to share it between distant components without prop drilling, and no
+    framework-level notion of "this changed, re-read it". Every one of those now has a better home.
+  </p>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th style='width: 34%'>What the store was for</th>
+        <th>Where it lives in the App Router</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Holding fetched server data</td>
+        <td>
+          Server components read it at render; the data cache and <code>"use cache"</code> keep it (<a
+            href='16-dedupe-caching.html'>§16</a
+          >).
+        </td>
+      </tr>
+      <tr>
+        <td>Sharing it between distant components</td>
+        <td>
+          Each component asks the data layer itself; request-level dedupe makes the second ask free
+          (<a href='16-dedupe-caching.html#server'>§16.2</a>). No prop drilling, no global.
+        </td>
+      </tr>
+      <tr>
+        <td>Thunks: fetch, then store</td>
+        <td>
+          An async server component <em>is</em> fetch-then-render, with the result already in the HTML.
+        </td>
+      </tr>
+      <tr>
+        <td>Reducers that apply a mutation locally</td>
+        <td>
+          A server action mutates the source and declares the changed tags (<a href='#mutations'
+            >§18.3</a
+          >); <code>useOptimistic</code> covers the instant feedback (<a href='#optimistic'>§18.4</a>).
+        </td>
+      </tr>
+      <tr>
+        <td>Selectors and memoized derived data</td>
+        <td>Derive on the server while rendering, or during render on the client.</td>
+      </tr>
+      <tr>
+        <td>Storing "where the user is"</td>
+        <td>The URL (<a href='09-server-resolvable-state.html'>§9</a>).</td>
+      </tr>
+      <tr>
+        <td>Genuinely global client UI state</td>
+        <td>
+          A small context provider placed where the state lives (<a href='#providers'>§18.7</a>).
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    What remains is the cost. The store needs a provider, so the root of the tree becomes a client
+    boundary. Its runtime and every slice ship on every route. Data that the server could have put in
+    the HTML is fetched again after hydration, behind a spinner. And freshness becomes the
+    <em>mutation author's</em> problem: whoever writes the thunk for "withdraw" has to know every slice
+    that displays an enrollment. In a modern Next.js app, Redux has essentially no purpose left; its
+    presence is a sign the app is still being built as an SPA.
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ A thunk fills a store after hydration'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">EnrollmentsPage.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export default function</span> <span class="tok-fn">EnrollmentsPage</span>({ params }) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-fn">use</span>(params);
+  <span class="tok-kw">const</span> dispatch = <span class="tok-fn">useAppDispatch</span>();
+  <span class="tok-kw">const</span> { items, status } = <span class="tok-fn">useAppSelector</span>(
+    (s) =&gt; s.enrollments
+  );
+
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-fn">dispatch</span>(<span class="tok-fn">fetchEnrollments</span>(programId));
+  }, [dispatch, programId]);
+
+  <span class="tok-kw">if</span> (status === <span class="tok-str">"loading"</span>) <span class="tok-kw">return</span> &lt;<span class="tok-fn">Spinner</span> /&gt;;
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">EnrollmentTable</span> <span class="tok-prop">rows</span>={items} /&gt;;
+}</pre>
+        <CodeCaption>
+          The server renders a spinner; the data arrives after hydration, lands in a global slice, and
+          is now one more copy that every enrollment mutation must remember to patch.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ The page reads it; the HTML carries it'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">app/programs/[programId]/enrollments/page.tsx</span><span class="tok-kw">export default async function</span> <span class="tok-fn">Page</span>({ params }) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-kw">await</span> params;
+  <span class="tok-kw">const</span> rows = <span class="tok-kw">await</span> <span class="tok-fn">getEnrollments</span>(programId);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">EnrollmentTable</span> <span class="tok-prop">rows</span>={rows} /&gt;;
+}</pre>
+        <CodeCaption>
+          No provider, no slice, no loading flag. <code>getEnrollments</code> lives in the server data
+          layer and tags what it reads (<a href='#mutations'>§18.3</a>); the route's
+          <code>loading.tsx</code> covers the wait (<a href='11-suspense-streaming.html'>§11</a>).
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <p>
+    The same reasoning applies to normalized GraphQL caches used the Pages Router way: query on the
+    server, extract the cache, ship the snapshot, restore it on the client, then keep querying from the
+    browser. That pipeline exists to rebuild a client store from server data on every page, and it
+    usually arrives with hundreds of lines of cache policies and a growing list of
+    <code>network-only</code> escapes for the cases the normalization got wrong. Render with the data on
+    the server instead. For the rare island that is genuinely live, start the fetch on the server and
+    stream the promise to a leaf that unwraps it with <code>use()</code> (<a
+      href='11-suspense-streaming.html#promises-as-props'>§11.2</a
+    >).
+  </p>
+
+  <h2 id='mutations'>18.3 Mutations: write, then declare what changed</h2>
+  <p>
+    The decisive difference between a client store and the server-as-store model is who is
+    responsible for freshness. <Chip k='next' />
+    <Chip k='critical' /> In the client model, the writer must know every reader. In the server model,
+    readers <strong>tag</strong> what they read, writers <strong>name</strong> the tags they touched,
+    and neither knows the other exists.
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ The writer patches every reader'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">WithdrawButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">WithdrawButton</span>({ id, programId }) {
+  <span class="tok-kw">const</span> dispatch = <span class="tok-fn">useAppDispatch</span>();
+  <span class="tok-kw">const</span> client = <span class="tok-fn">useApolloClient</span>();
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+
+  <span class="tok-kw">async function</span> <span class="tok-fn">onClick</span>() {
+    <span class="tok-kw">await</span> api.<span class="tok-fn">post</span>(<span class="tok-str">`/enrollments/${id}/withdraw`</span>);
+    <span class="tok-fn">dispatch</span>(<span class="tok-fn">enrollmentRemoved</span>(id));
+    <span class="tok-fn">dispatch</span>(<span class="tok-fn">fetchProgramStats</span>(programId));
+    <span class="tok-kw">await</span> client.<span class="tok-fn">refetchQueries</span>({
+      include: [<span class="tok-str">"LearnerDashboard"</span>],
+    });
+    router.<span class="tok-fn">refresh</span>(); <span class="tok-com">// just in case</span>
+  }
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={onClick}&gt;<span class="tok-fn">Withdraw</span>&lt;/<span class="tok-fn">Button</span>&gt;;
+}</pre>
+        <CodeCaption>
+          Every line after the request is a guess about who else displays an enrollment. Add a new
+          screen next quarter and this button is silently wrong.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ The action names the tags it touched'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">app/enrollments/actions.ts</span><span class="tok-dir">"use server"</span>;
+<span class="tok-kw">import</span> { updateTag } <span class="tok-kw">from</span> <span class="tok-str">"next/cache"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">withdraw</span>(id: <span class="tok-kw">string</span>) {
+  <span class="tok-kw">const</span> session = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">const</span> e = <span class="tok-kw">await</span> enrollments.<span class="tok-fn">withdraw</span>(
+    id,
+    session.userId
+  );
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`enrollment-${id}`</span>);
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${e.programId}`</span>);
+}</pre>
+        <CodeCaption>
+          The action knows what it changed, not who shows it. The button calls
+          <code>withdraw(id)</code> inside a transition (<a
+            href='05-client-server-boundaries.html#self-contained'>§5.7</a
+          >) and does nothing else.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <p>The readers carry the other half of the contract, in the data layer:</p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">lib/data/programs.ts</span><span class="tok-kw">import</span> <span class="tok-str">"server-only"</span>;
+<span class="tok-kw">import</span> { cacheTag } <span class="tok-kw">from</span> <span class="tok-str">"next/cache"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">getProgramStats</span>(programId: <span class="tok-kw">string</span>) {
+  <span class="tok-dir">"use cache"</span>;
+  <span class="tok-fn">cacheTag</span>(<span class="tok-str">`program-${programId}`</span>);
+  <span class="tok-kw">return</span> db.program.<span class="tok-fn">stats</span>(programId);
+}
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">getEnrollment</span>(id: <span class="tok-kw">string</span>) {
+  <span class="tok-dir">"use cache"</span>;
+  <span class="tok-fn">cacheTag</span>(<span class="tok-str">`enrollment-${id}`</span>);
+  <span class="tok-kw">return</span> db.enrollment.<span class="tok-fn">find</span>(id);
+}</pre>
+    <CodeCaption>
+      Tags follow entities, not screens. A dashboard, a roster and a sidebar badge that all read
+      program stats share one tag, so the withdraw action refreshes all three without naming any of
+      them. Per-user data that can't be shared across requests stays uncached and simply re-reads
+      on the next render (<a href='19-network-boundary.html#dal'>§19.4</a>).
+    </CodeCaption>
+  </Snippet>
+
+  <p>Four tools, each with a distinct job:</p>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th style='width: 26%'>Call</th>
+        <th>What it does, and when to use it</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>updateTag(tag)</code></td>
+        <td>
+          <strong>The default after a user's own write.</strong> Server actions only. Expires the tag
+          immediately and re-renders the current route in the action's response, so the user sees
+          their change (read-your-own-writes).
+        </td>
+      </tr>
+      <tr>
+        <td><code>revalidateTag(tag, "max")</code></td>
+        <td>
+          Stale-while-revalidate: marks tagged data stale and refreshes it in the background. Works
+          in actions and route handlers, so it is the tool for webhooks and CMS publishes, where a
+          short delay is fine. It does not re-render the current route.
+        </td>
+      </tr>
+      <tr>
+        <td><code>revalidatePath(path)</code></td>
+        <td>
+          Invalidates everything a route read, when you don't have tags. Broader than you usually
+          want; prefer tags.
+        </td>
+      </tr>
+      <tr>
+        <td><code>refresh()</code></td>
+        <td>
+          From <code>next/cache</code>, inside an action: re-render the current route without touching
+          any cache, for uncached per-user data that changed.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Notice what is not on the list. <code>router.refresh()</code> on the client re-renders the current
+    route but knows nothing about which data changed, and it can't reach cached data on other routes.
+    <code>location.reload()</code> throws away all client state to paper over a missing invalidation.
+    Both are symptoms: when you find one after a mutation, the action that preceded it is missing a
+    tag.
+  </p>
+
+  <h2 id='optimistic'>18.4 Instant feedback without a client copy</h2>
+  <p>
+    The usual argument for keeping server data in a client store is responsiveness: the UI should
+    flip the moment the user clicks, not after a round trip. React 19 gives you that without a store.
+    <Chip k='react' />
+    <Chip k='very' />
+    <code>useOptimistic</code> overlays a temporary value on top of the server's value
+    <em>for the duration of a transition</em>. When the action completes, the server's fresh render
+    replaces the overlay; if the action throws, the overlay simply disappears and the true value shows
+    again. There is no "snap back" logic to write and nothing to reconcile.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">components/enrollments/StarToggle.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useOptimistic, startTransition } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-kw">import</span> { setStarred } <span class="tok-kw">from</span> <span class="tok-str">"@/app/enrollments/actions"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">StarToggle</span>({ id, starred }: { id: <span class="tok-kw">string</span>; starred: <span class="tok-kw">boolean</span> }) {
+  <span class="tok-kw">const</span> [shown, setShown] = <span class="tok-fn">useOptimistic</span>(starred);
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Toggle</span>
+      <span class="tok-prop">pressed</span>={shown}
+      <span class="tok-prop">onClick</span>={() =&gt;
+        <span class="tok-fn">startTransition</span>(<span class="tok-kw">async</span> () =&gt; {
+          <span class="tok-fn">setShown</span>(!shown);
+          <span class="tok-kw">await</span> <span class="tok-fn">setStarred</span>(id, !shown);
+        })
+      }
+    &gt;
+      &lt;<span class="tok-fn">StarIcon</span> <span class="tok-prop">filled</span>={shown} /&gt;
+    &lt;/<span class="tok-fn">Toggle</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      <code>starred</code> is the server's value, passed down by a server component. The toggle never
+      owns a copy of it; it only overlays a guess while the action runs. When <code>setStarred</code>
+      calls <code>updateTag</code>, the re-rendered parent passes the real value back down and the
+      overlay retires. For forms, <code>useActionState</code> and <code>useFormStatus</code> supply
+      the pending and error state the same way (<a href='23-new-primitives.html#actions'>§23.2</a>).
+    </CodeCaption>
+  </Snippet>
+
+  <h2 id='mirrors'>18.5 Mirrors that drift: props copied into state</h2>
+  <p>
+    The small-scale version of the same mistake is copying a prop into state and then syncing it with
+    an effect. <Chip k='react' />
+    <Chip k='very' /> It shows up in two forms: a component that seeds <code>useState</code> from a prop
+    and "keeps it in sync" with <code>useEffect</code>, and an app that hydrates a global store from
+    server props in an effect after mount. Both render the wrong value first (the server HTML and the
+    first client render show the empty or default state) and then flip. When the value is something
+    like an entitlement, users briefly see "upgrade to access" on content they already own.
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ Copy the prop, then chase it'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">NameField.tsx + a store hydrator</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">NameField</span>({ name }) {
+  <span class="tok-kw">const</span> [value, setValue] = <span class="tok-fn">useState</span>(name);
+  <span class="tok-com">// re-sync when the server value changes</span>
+  <span class="tok-fn">useEffect</span>(() =&gt; <span class="tok-fn">setValue</span>(name), [name]);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">Input</span> <span class="tok-prop">value</span>={value} <span class="tok-prop">onChange</span>={...} /&gt;;
+}
+
+<span class="tok-kw">export function</span> <span class="tok-fn">Hydrate</span>({ entitlements }) {
+  <span class="tok-kw">const</span> dispatch = <span class="tok-fn">useAppDispatch</span>();
+  <span class="tok-com">// first render: no entitlements, then a flip</span>
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-fn">dispatch</span>(<span class="tok-fn">setEntitlements</span>(entitlements));
+  }, [dispatch, entitlements]);
+  <span class="tok-kw">return null</span>;
+}</pre>
+        <CodeCaption>
+          Two renders where one would do, a visible flicker, and a sync effect that also clobbers
+          whatever the user was typing.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Pass the value; reset with key'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">ProfilePage.tsx (server)</span><span class="tok-kw">const</span> learner = <span class="tok-kw">await</span> <span class="tok-fn">getLearner</span>(id);
+
+<span class="tok-kw">return</span> (
+  &lt;&gt;
+    &lt;<span class="tok-fn">NameField</span>
+      <span class="tok-prop">key</span>={learner.updatedAt}
+      <span class="tok-prop">name</span>={learner.name}
+    /&gt;
+    &lt;<span class="tok-fn">Lessons</span>
+      <span class="tok-prop">entitled</span>={learner.entitlements}
+    /&gt;
+  &lt;/&gt;
+);</pre>
+        <CodeCaption>
+          The draft is seeded once; a new server version remounts it via <code>key</code>. The
+          entitlement is a prop, correct in the very first byte of HTML.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+  <p>
+    The general rule from React's own guidance applies: if a value can be computed from props or other
+    state, compute it during render; if a subtree should start fresh when an identity changes, give it
+    a <code>key</code>. An effect whose only job is to copy one value into another is a bug waiting for
+    its second render. Hand-rolled optimism ("flip local state now, flip it back if the request
+    fails") is the same pattern again, and <a href='#optimistic'>§18.4</a> replaces it. If you find
+    yourself disabling the hooks lint rule to make one of these work, the lint rule is right.
+  </p>
+
+  <h2 id='request-scope'>18.6 Module-scope state leaks between requests</h2>
+  <p>
+    A client store created at module scope is harmless in a pure SPA: the module runs once per browser
+    tab. The moment that module also runs on the server, it runs once per <em>process</em>, and every
+    request that renders with it shares it. <Chip k='next' />
+    <Chip k='critical' /> Isolation between users then depends on nobody ever writing to it during a
+    server render, which is a property nobody tests for until two users see each other's data.
+  </p>
+  <p>
+    The same trap catches server code directly. A logger that stores "the current request" in a
+    module-level variable works in development, where requests rarely overlap, and silently mixes up
+    requests in production, where a long-lived server handles many at once.
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ One instance per process'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">lib/store.ts + lib/log.ts</span><span class="tok-com">// shared by every request on this server</span>
+<span class="tok-kw">export const</span> store = <span class="tok-fn">configureStore</span>({ reducer });
+
+<span class="tok-kw">let</span> currentRequest: <span class="tok-fn">Request</span> | <span class="tok-kw">undefined</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">setRequest</span>(r: <span class="tok-fn">Request</span>) {
+  currentRequest = r; <span class="tok-com">// the next request wins</span>
+}
+
+<span class="tok-kw">export function</span> <span class="tok-fn">log</span>(msg: <span class="tok-kw">string</span>) {
+  logger.<span class="tok-fn">info</span>(msg, { url: currentRequest?.url });
+}</pre>
+        <CodeCaption>
+          Both are process globals. Concurrent requests overwrite each other, and the bug only
+          appears under load.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Scoped to the request'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">StoreProvider.tsx + lib/log.ts</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">StoreProvider</span>({ children }) {
+  <span class="tok-kw">const</span> ref = <span class="tok-fn">useRef</span>(<span class="tok-kw">null</span>);
+  <span class="tok-kw">if</span> (!ref.current) ref.current = <span class="tok-fn">makeStore</span>();
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Provider</span> <span class="tok-prop">store</span>={ref.current}&gt;
+      {children}
+    &lt;/<span class="tok-fn">Provider</span>&gt;
+  );
+}
+
+<span class="tok-kw">const</span> ctx = <span class="tok-kw">new</span> <span class="tok-fn">AsyncLocalStorage</span>();
+<span class="tok-kw">export function</span> <span class="tok-fn">log</span>(msg: <span class="tok-kw">string</span>) {
+  logger.<span class="tok-fn">info</span>(msg, ctx.<span class="tok-fn">getStore</span>());
+}</pre>
+        <CodeCaption>
+          If a client store is truly needed, it is created per render tree, lazily. Request context on
+          the server travels in <code>AsyncLocalStorage</code> or as an explicit parameter.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+  <p>
+    The better fix is usually the first one in this chapter: a store that holds no server data has
+    nothing user-specific in it to leak.
+  </p>
+
+  <h2 id='providers'>18.7 Providers belong where their state lives</h2>
+  <p>
+    A provider is not a smell; a provider at the wrong height is. <Chip k='react' />
+    <Chip k='very' /> The client-first root layout tends to grow a pyramid: a session gate that renders
+    nothing until the session loads, then the store provider, the GraphQL client, the query client, a
+    modal host for one feature's dialogs, and a data provider whose hooks fire on every route whether or
+    not the route uses them. Every one of those is in the critical path of every page.
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ Feature state at the root'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">app/layout.tsx</span>&lt;<span class="tok-fn">SessionGate</span>&gt;
+  &lt;<span class="tok-fn">ReduxProvider</span>&gt;
+    &lt;<span class="tok-fn">ApolloProvider</span> <span class="tok-prop">client</span>={client}&gt;
+      &lt;<span class="tok-fn">QueryProvider</span> <span class="tok-prop">client</span>={queryClient}&gt;
+        &lt;<span class="tok-fn">EnrollModalHost</span>&gt;
+          &lt;<span class="tok-fn">ReportsDataProvider</span>&gt;
+            {children}
+          &lt;/<span class="tok-fn">ReportsDataProvider</span>&gt;
+        &lt;/<span class="tok-fn">EnrollModalHost</span>&gt;
+      &lt;/<span class="tok-fn">QueryProvider</span>&gt;
+    &lt;/<span class="tok-fn">ApolloProvider</span>&gt;
+  &lt;/<span class="tok-fn">ReduxProvider</span>&gt;
+&lt;/<span class="tok-fn">SessionGate</span>&gt;</pre>
+        <CodeCaption>
+          The gate blanks the whole tree until the session resolves; the reports provider fetches on
+          the settings page.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Global UI at the root, features below'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">app/layout.tsx + a feature layout</span><span class="tok-com">// app/layout.tsx</span>
+&lt;<span class="tok-fn">ToastProvider</span>&gt;{children}&lt;/<span class="tok-fn">ToastProvider</span>&gt;
+
+<span class="tok-com">// app/programs/[programId]/reports/layout.tsx</span>
+&lt;<span class="tok-fn">ReportFiltersProvider</span>&gt;
+  {children}
+&lt;/<span class="tok-fn">ReportFiltersProvider</span>&gt;
+
+<span class="tok-com">// session-dependent parts stream in place</span>
+&lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">AccountMenuSkeleton</span> /&gt;}&gt;
+  &lt;<span class="tok-fn">AccountMenu</span> /&gt;
+&lt;/<span class="tok-fn">Suspense</span>&gt;</pre>
+        <CodeCaption>
+          The root holds only tiny, truly global UI state. Feature state lives in the feature's layout,
+          and nothing blanks the tree: what depends on the session streams (<a
+            href='11-suspense-streaming.html'>§11</a
+          >).
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+  <p>
+    A provider that takes <code>children</code> doesn't force those children to the client (<a
+      href='05-client-server-boundaries.html#children-pattern'>§5.4</a
+    >), so the cost of a provider is not its boundary, it is its <em>scope</em>: what it fetches, what
+    re-renders when it changes, and what it blocks while it initializes.
+  </p>
+
+  <h2 id='url-and-cookies'>18.8 The URL and the cookie are stores too</h2>
+  <p>
+    Two more kinds of state are routinely copied into client stores even though the platform already
+    holds them. <Chip k='next' />
+    <Chip k='very' />
+  </p>
+  <p>
+    <strong>Router state.</strong> Mirroring the pathname into a store, or keeping "is the enroll dialog
+    open" as a store boolean alongside the route that renders it, creates two sources of truth for
+    where the user is, and the code that keeps them aligned is usually a chain of effects and
+    <code>setTimeout</code>s to sequence "close, then navigate, then open". The URL is the state (<a
+      href='09-server-resolvable-state.html#url-state'>§9.2</a
+    >). A dialog that should be linkable and survive a refresh is a route: an intercepting route
+    rendered into a parallel slot is open <em>because the route matched</em>, and closing it is
+    <code>router.back()</code> or a link.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">the route structure</span>app/programs/[programId]/
+├── layout.tsx            <span class="tok-com">// renders {children} and {modal}</span>
+├── @modal/
+│   ├── <span class="tok-kw">default</span>.tsx       <span class="tok-com">// returns null: no modal</span>
+│   └── (.)enroll/page.tsx  <span class="tok-com">// the dialog, on soft navigation</span>
+└── enroll/page.tsx       <span class="tok-com">// the full page, on hard load</span></pre>
+    <CodeCaption>
+      Linking to <code>/programs/42/enroll</code> from the program page opens the dialog over it;
+      pasting the same URL into a new tab renders the full page. No store, no effect, no timeout.
+      Ephemeral dialogs that nobody will ever link to (a confirm prompt) stay plain
+      <code>useState</code>.
+    </CodeCaption>
+  </Snippet>
+
+  <p>
+    <strong>Preferences.</strong> A sort order or density setting kept in <code>localStorage</code> is
+    read after hydration, so the first paint shows the default and then flips, and the preference stays
+    on one device. If the server needs it to render, store it somewhere the server can read on the
+    first request: a cookie for device-level preferences, the database for account-level ones (<a
+      href='09-server-resolvable-state.html#cookies'>§9.6</a
+    >).
+  </p>
+
+  <h2 id='legit-client-state'>18.9 What client state is legitimately left</h2>
+  <p>
+    Plenty, and none of it needs a global store. The dividing line is the one from <a
+      href='09-server-resolvable-state.html#client-state'>§9.7</a
+    >: client state is for what the server <em>cannot know</em>.
+  </p>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th style='width: 34%'>Kind of state</th>
+        <th>Where it belongs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Open/closed, hover, focus, expanded rows</td>
+        <td><code>useState</code> in the leaf that owns the interaction.</td>
+      </tr>
+      <tr>
+        <td>Draft input before submit</td>
+        <td>
+          The form's own fields (uncontrolled where possible), submitted to an action; <code
+            >useActionState</code
+          > for the result.
+        </td>
+      </tr>
+      <tr>
+        <td>Selection within a list (bulk actions)</td>
+        <td>
+          Local state, or the URL if a selection should survive refresh and be shareable.
+        </td>
+      </tr>
+      <tr>
+        <td>Media playback, drag position, canvas state</td>
+        <td>Local state or a ref; the server has no stake in it.</td>
+      </tr>
+      <tr>
+        <td>The guess while an action runs</td>
+        <td><code>useOptimistic</code> (<a href='#optimistic'>§18.4</a>).</td>
+      </tr>
+      <tr>
+        <td>Interaction-born data: search-as-you-type, polling</td>
+        <td>
+          A client data hook against your own route handler (<a
+            href='19-network-boundary.html#client-fetching'>§19.7</a
+          >), cached by key, not copied into a store.
+        </td>
+      </tr>
+      <tr>
+        <td>Truly global UI state: toasts, a command palette</td>
+        <td>A small context provider, as low in the tree as it can go.</td>
+      </tr>
+    </tbody>
+  </table>
+  <Callout kind='voice' title='The test'>
+    <p>
+      Before you add a piece of client state, ask whether the server already has the answer. If it
+      does, you are about to create a copy, and a copy needs an owner for its freshness. In the App
+      Router that owner already exists; it's the server, and it is better at the job.
+    </p>
+  </Callout>
+
+  <h2 id='rules'>The rules</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Scope</th>
+        <th>Importance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>The server is the store</strong>: server data is read in server components and
+          passed down, never copied into a client store.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Writers name tags, readers tag reads</strong>: mutations happen in server actions
+          that call <code>updateTag</code> (or <code>revalidateTag(tag, "max")</code> for background
+          refresh); no manual cache patching, no <code>router.refresh()</code> or reloads to cover a
+          missing tag.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>No Redux, thunks or normalized client caches for server data.</strong> Retire them
+          route by route as pages move to server reads.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          Instant feedback comes from <code>useOptimistic</code> and the form hooks, not from a local
+          copy you flip and reconcile.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Never mirror props into state with an effect</strong>; derive during render, reset
+          with <code>key</code>.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Nothing request-specific at module scope</strong>: per-request stores via a lazy ref,
+          request context via <code>AsyncLocalStorage</code> or parameters.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Providers sit at the height of their state; the root holds only tiny global UI state, and
+          nothing blanks the tree while the session loads.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='imp' /></td>
+      </tr>
+      <tr>
+        <td>
+          The URL owns navigation state (including linkable dialogs); preferences the first paint
+          needs live in a cookie or the database, not <code>localStorage</code>.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <GoDeeper>
+    <p>
+      Next.js docs:
+      <a href='https://nextjs.org/docs/app/getting-started/revalidating' target='_blank' rel='noopener'
+        >Revalidating</a
+      >
+      ·
+      <a href='https://nextjs.org/docs/app/api-reference/functions/updateTag' target='_blank' rel='noopener'
+        >updateTag</a
+      >
+      ·
+      <a href='https://nextjs.org/docs/app/api-reference/functions/cacheTag' target='_blank' rel='noopener'
+        >cacheTag</a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/intercepting-routes'
+        target='_blank'
+        rel='noopener'>Intercepting Routes</a
+      >. React docs:
+      <a href='https://react.dev/reference/react/useOptimistic' target='_blank' rel='noopener'
+        >useOptimistic</a
+      >
+      ·
+      <a href='https://react.dev/learn/you-might-not-need-an-effect' target='_blank' rel='noopener'
+        >You Might Not Need an Effect</a
+      >. Full list in <a href='24-references.html'>§24</a>.
+    </p>
+  </GoDeeper>
+</GuidePage>

@@ -1,0 +1,1718 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+import Chip from '../../components/Chip.astro';
+import Callout from '../../components/Callout.astro';
+import GoDeeper from '../../components/GoDeeper.astro';
+import Diagram from '../../components/Diagram.astro';
+import Compare from '../../components/Compare.astro';
+import CompareCol from '../../components/CompareCol.astro';
+import CodeCaption from '../../components/CodeCaption.astro';
+import Snippet from '../../components/Snippet.astro';
+---
+
+<GuidePage title='Containers & Content Shifting - App Router Guide' root='..'>
+  <div class='kicker'>Chapter 10 · Part B: Contain the Unknown</div>
+  <h1>Containers &amp; Content Shifting</h1>
+  <p class='lede'>
+    Containers are the known half of "contain the unknown": they render immediately, they reserve
+    accurate space, and everything uncertain happens <em>inside</em> them. Get this right and nothing
+    on the page ever moves; get it wrong and the page shoves itself around every time a request lands.
+  </p>
+
+  <h2 id='cost'>10.1 What content shifting costs</h2>
+  <p>
+    Content shift is the page rearranging itself while the user is already using it. The costs are
+    concrete: the paragraph they were reading jumps out from under their eyes; the button they were
+    about to press moves and they press what replaced it; scroll position stops meaning anything
+    while the page is still "settling." Each shift also re-runs layout for everything below it. On
+    long pages, repeatedly. And users read instability as unreliability: a page that jolts three
+    times before it settles <em>feels</em> broken even when every request succeeded.
+  </p>
+  <p>
+    This is measured in the field as <strong>Cumulative Layout Shift (CLS)</strong>, one of Google's
+    Core Web Vitals: every unexpected shift is scored by how much of the viewport it moved, and the
+    scores accumulate. But the metric only measures the damage. The cause is always the same:
+    <strong>something rendered without its space having been reserved.</strong> And SPA-style pages have
+    it worst, because when all data arrives after hydration (<a href='03-mental-model.html'>§3</a>), <em
+      >every region</em
+    > is a late arrival landing in unreserved space, one request at a time, in whatever order the network
+    decides.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 363'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aS'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+        <marker
+          id='aSr'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-red'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+        <marker
+          id='aSg'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-green'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- LANE 1: no reservation. Panels share a strict grid: pad 12/13,
+     rows at +12, +31(slot 26), +63, +77. -->
+      <text
+        class='fill-dg-red'
+        x='360'
+        y='10.28'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        No reservation: late content pushes everything below it
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='120' y='24.28' width='180' height='104' rx='8'
+      ></rect>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='134'
+        y='36.28'
+        width='152'
+        height='14'
+        rx='4'></rect>
+      <rect class='fill-dg-line' x='134' y='55.28' width='152' height='9' rx='3'></rect>
+      <rect class='fill-dg-line' x='134' y='70.28' width='152' height='9' rx='3'></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='134'
+        y='85.28'
+        width='42'
+        height='14'
+        rx='4'></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='155'
+        y='92.28'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        Save
+      </text>
+      <line
+        class='stroke-dg-gray'
+        x1='198'
+        y1='92.28'
+        x2='181'
+        y2='92.28'
+        stroke-width='1.2'
+        marker-end='url(#aS)'></line>
+      <text class='fill-dg-gray' x='204' y='92.28' font-size='8' dominant-baseline='central'>
+        cursor is here
+      </text>
+      <rect class='fill-dg-line' x='134' y='105.28' width='152' height='9' rx='3'></rect>
+      <line
+        class='stroke-dg-gray'
+        x1='304'
+        y1='76.28'
+        x2='412'
+        y2='76.28'
+        stroke-width='1.5'
+        marker-end='url(#aS)'></line>
+      <rect class='fill-dg-white stroke-dg-border' x='420' y='24.28' width='180' height='104' rx='8'
+      ></rect>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='434'
+        y='36.28'
+        width='152'
+        height='14'
+        rx='4'></rect>
+      <rect
+        class='fill-dg-red-soft stroke-dg-red'
+        x='434'
+        y='55.28'
+        width='152'
+        height='26'
+        rx='4'
+        stroke-dasharray='5 4'></rect>
+      <text
+        class='fill-dg-red'
+        x='510'
+        y='68.28'
+        font-size='8.5'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        stats land; no space was held
+      </text>
+      <rect class='fill-dg-line' x='434' y='87.28' width='152' height='9' rx='3'></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='434'
+        y='101.28'
+        width='42'
+        height='14'
+        rx='4'></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='455'
+        y='108.28'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        Save
+      </text>
+      <line
+        class='stroke-dg-red'
+        x1='486'
+        y1='101.28'
+        x2='486'
+        y2='113.28'
+        stroke-width='1.2'
+        marker-end='url(#aSr)'></line>
+      <text class='fill-dg-red' x='494' y='108.28' font-size='8' dominant-baseline='central'>
+        pushed down
+      </text>
+      <text class='fill-dg-gray' x='210' y='146.28' font-size='10' text-anchor='middle'>
+        t₀: user is reading, about to click
+      </text>
+      <text class='fill-dg-gray' x='510' y='146.28' font-size='10' text-anchor='middle'>
+        t₁: response lands, page reflows
+      </text>
+      <text class='fill-dg-red' x='360' y='166.28' font-size='10.5' text-anchor='middle'>
+        the click hits whatever moved under the cursor; the last row left the viewport
+      </text>
+
+      <line class='stroke-dg-line' x1='14' y1='182.28' x2='706' y2='182.28'></line>
+
+      <!-- LANE 2: reserved container, same grid, +192 -->
+      <text
+        class='fill-dg-green-ink'
+        x='360'
+        y='204.28'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Reserved container: the unknown lands in space that was always its own
+      </text>
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        x='120'
+        y='216.28'
+        width='180'
+        height='104'
+        rx='8'></rect>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='134'
+        y='228.28'
+        width='152'
+        height='14'
+        rx='4'></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='134'
+        y='247.28'
+        width='152'
+        height='26'
+        rx='4'
+        stroke-dasharray='5 4'></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='210'
+        y='260.28'
+        font-size='8.5'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        ⏳ container holds the space
+      </text>
+      <rect class='fill-dg-line' x='134' y='279.28' width='152' height='9' rx='3'></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='134'
+        y='293.28'
+        width='42'
+        height='14'
+        rx='4'></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='155'
+        y='300.28'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        Save
+      </text>
+      <line
+        class='stroke-dg-gray'
+        x1='198'
+        y1='300.28'
+        x2='181'
+        y2='300.28'
+        stroke-width='1.2'
+        marker-end='url(#aS)'></line>
+      <text class='fill-dg-gray' x='204' y='300.28' font-size='8' dominant-baseline='central'>
+        cursor is here
+      </text>
+      <line
+        class='stroke-dg-gray'
+        x1='304'
+        y1='268.28'
+        x2='412'
+        y2='268.28'
+        stroke-width='1.5'
+        marker-end='url(#aS)'></line>
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        x='420'
+        y='216.28'
+        width='180'
+        height='104'
+        rx='8'></rect>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='434'
+        y='228.28'
+        width='152'
+        height='14'
+        rx='4'></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='434'
+        y='247.28'
+        width='152'
+        height='26'
+        rx='4'></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='510'
+        y='260.28'
+        font-size='8.5'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        stats land in the held space
+      </text>
+      <rect class='fill-dg-line' x='434' y='279.28' width='152' height='9' rx='3'></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='434'
+        y='293.28'
+        width='42'
+        height='14'
+        rx='4'></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='455'
+        y='300.28'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        Save
+      </text>
+      <line
+        class='stroke-dg-green'
+        x1='498'
+        y1='300.28'
+        x2='481'
+        y2='300.28'
+        stroke-width='1.2'
+        marker-end='url(#aSg)'></line>
+      <text class='fill-dg-green' x='504' y='300.28' font-size='8' dominant-baseline='central'>
+        still there
+      </text>
+      <text class='fill-dg-gray' x='210' y='338.28' font-size='10' text-anchor='middle'>
+        t₀: same page, space reserved
+      </text>
+      <text class='fill-dg-gray' x='510' y='338.28' font-size='10' text-anchor='middle'>
+        t₁: same response lands
+      </text>
+      <text class='fill-dg-green' x='360' y='358.28' font-size='10.5' text-anchor='middle'>
+        nothing below the container ever knew anything happened
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph NR["No reservation"]
+    direction LR
+    A1("t₀: user is reading,<br/>cursor on the Save button"):::neutral
+    A1 -->|"stats land; no space was held"| A2("everything below is pushed down<br/>the click hits whatever moved"):::red
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style NR fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+%%split%%
+flowchart LR
+  subgraph RC["Reserved container"]
+    direction LR
+    B1("t₀: same page<br/>⏳ container holds the space"):::amberdash
+    B1 -->|"same response lands"| B2("stats land in the held space<br/>nothing below ever knew"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style RC fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      The same late-arriving stats block, frame by frame. Top: no space was held, so the landing
+      displaces the text and the Save button mid-click. Bottom: the container held the space from
+      first paint; the swap is invisible to everything around it.
+    </Fragment>
+  </Diagram>
+
+  <h2 id='doctrine'>10.2 The container doctrine</h2>
+  <p>The fix is a strict separation of ownership. Split every uncertain region into two roles:</p>
+  <ul>
+    <li>
+      <strong>The container is known.</strong> It renders immediately, from the server, with the page's
+      first paint: its chrome (card, border, heading, toolbar) and, critically, its <em
+        >dimensions</em
+      >. It is part of the scaffold, so it belongs with the structure (<a
+        href='03-mental-model.html'>§3</a
+      >'s app directory,
+      <a href='#layouts'>§10.4</a> below). <Chip k='react' />
+      <Chip k='critical' />
+    </li>
+    <li>
+      <strong>The occupants are swapped inside it.</strong> First the fallback, then the content - both
+      rendered <em>into</em> the container, both sized to fit the reservation. The Suspense boundary sits
+      just inside the container's walls (<a href='11-suspense-streaming.html'>§11</a>).
+    </li>
+  </ul>
+  <p>
+    Three rules make the separation real, and each one exists because breaking it produces a
+    specific visible bug:
+  </p>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>What breaking it looks like</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>The loading state never includes the container</strong> it sits inside.
+        </td>
+        <td>
+          Double chrome for a moment (a card inside a card), then a jolt as the real content's
+          chrome replaces the fallback's.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>The suspended component never renders its own container.</strong></td>
+        <td>
+          Same double-chrome bug from the other side: the content arrives wearing a card the
+          container already provides.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Both occupants fit the space the container reserved</strong>: fallback and
+          content, same footprint.
+        </td>
+        <td>
+          The swap itself shifts layout: a 3-bar skeleton replaced by a 400px table moves everything
+          below it, boundary or not.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ Occupants own chrome and size'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">page.tsx</span>&lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">StatsSkeleton</span> /&gt;}&gt;
+  &lt;<span class="tok-fn">ProgramStats</span> <span class="tok-prop">programId</span>={id} /&gt;
+&lt;/<span class="tok-fn">Suspense</span>&gt;</pre>
+      </Snippet>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">StatsSkeleton.tsx</span><span class="tok-kw">export function</span> <span class="tok-fn">StatsSkeleton</span>() {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Card</span> <span class="tok-prop">title</span>=<span class="tok-str">"Stats"</span>&gt;
+      &lt;<span class="tok-fn">Bars</span> <span class="tok-prop">count</span>={<span class="tok-str">3</span>} /&gt;
+    &lt;/<span class="tok-fn">Card</span>&gt;
+  );
+}</pre>
+        <CodeCaption>
+          The fallback brings its own card: chrome that is torn down and rebuilt when the content
+          arrives. Then <code>ProgramStats</code> renders another Card, and since neither declares a height,
+          the swap reflows the page anyway.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Container owns chrome and size; occupants fill it'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">page.tsx</span>&lt;<span class="tok-fn">StatsCard</span>&gt;
+  &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">StatsSkeleton</span> /&gt;}&gt;
+    &lt;<span class="tok-fn">ProgramStats</span> <span class="tok-prop">programId</span>={id} /&gt;
+  &lt;/<span class="tok-fn">Suspense</span>&gt;
+&lt;/<span class="tok-fn">StatsCard</span>&gt;</pre>
+        <CodeCaption>
+          The container is server markup in the scaffold: chrome plus reserved height, painted with
+          the shell.
+        </CodeCaption>
+      </Snippet>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">StatsCard.tsx - server, known, immediate</span><span class="tok-kw">export function</span> <span class="tok-fn">StatsCard</span>({ children }) {
+  <span class="tok-kw">return</span> (
+    &lt;section <span class="tok-prop">className</span>=<span class="tok-str">"card"</span>&gt;
+      &lt;h3&gt;Stats&lt;/h3&gt;
+      <span class="tok-com">{/* The reservation lives here; both
+          occupants render into this box. */}</span>
+      &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"h-24"</span>&gt;{children}&lt;/div&gt;
+    &lt;/section&gt;
+  );
+}</pre>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <h2 id='reserving'>10.3 Reserving space honestly</h2>
+  <p>
+    A reservation is a promise about the future: the container claims the space its content will
+    need. The strategies, in order of preference:
+  </p>
+  <ul>
+    <li>
+      <strong>Exact dimensions, when the content's size is knowable.</strong> A paginated table with 10
+      rows of 44px is 440px before any data exists: rows-per-page times row height <em>is</em> the reservation.
+      Media is the canonical case: always give images explicit <code>width</code>/<code>height</code
+      > (or <code>aspect-ratio</code>) so the browser reserves before loading; <code
+        >next/image</code
+      > enforces this.
+      <Chip k='react' />
+      <Chip k='critical' />
+    </li>
+    <li>
+      <strong><code>min-height</code>, when only the floor is knowable.</strong> Reserve the minimum honest
+      footprint: enough that the common case doesn't shift, growth is rare and downward. A dishonest reservation
+      (a token 40px under a region that always renders 400px) is just a smaller version of the same shift.
+    </li>
+    <li>
+      <strong>Flex-grow and scroll, for the main content region.</strong> The strongest reservation is
+      the viewport itself: the page frame is a column that clips itself (<code
+        >h-full max-h-full overflow-hidden</code
+      >): header and toolbars sized by content, the content region growing (<code>grow</code>) with
+      <code>overflow-y: auto</code>. The page as a whole <em>never changes height</em>; tables can
+      grow, filters can change the row count, and all of it happens inside a scroll area whose outer
+      box is fixed. This is the default posture for every list/table page in the app. <Chip
+        k='react'
+      />
+      <Chip k='very' />
+    </li>
+  </ul>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/(admin)/reports/layout.tsx - the flex-grow-and-scroll frame</span><span class="tok-kw">export default function</span> <span class="tok-fn">ReportsLayout</span>({ children }) {
+  <span class="tok-kw">return</span> (
+    <span class="tok-com">{/* The column is exactly viewport height; the page never grows. */}</span>
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex h-full max-h-full overflow-hidden flex-col"</span>&gt;
+      &lt;<span class="tok-fn">ReportsHeader</span> /&gt;
+      <span class="tok-com">{/* The content region takes the remainder and scrolls inside.
+          Whatever streams, loads, or grows in here, the frame holds. */}</span>
+      &lt;main <span class="tok-prop">className</span>=<span class="tok-str">"min-h-0 grow overflow-y-auto"</span>&gt;
+        {children}
+      &lt;/main&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 348'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='a9v'
+          viewBox='0 0 10 10'
+          refX='5'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-blue'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- browser frame -->
+      <rect class='fill-dg-white stroke-dg-line-strong' x='8' y='2' width='704' height='344' rx='10'
+      ></rect>
+      <circle class='fill-dg-border' cx='28' cy='20' r='4'></circle>
+      <circle class='fill-dg-border' cx='42' cy='20' r='4'></circle>
+      <circle class='fill-dg-border' cx='56' cy='20' r='4'></circle>
+      <rect class='fill-dg-fill stroke-dg-line' x='72' y='12' width='270' height='16' rx='8'></rect>
+      <text class='fill-dg-gray' x='84' y='24' font-size='10'>app.example.com/reports/hours</text>
+
+      <!-- app header bar: app layout -->
+      <rect
+        class='fill-dg-fill stroke-dg-border'
+        x='20'
+        y='40'
+        width='676'
+        height='30'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-muted' x='32' y='59' font-size='10.5'>App header (app layout)</text>
+
+      <!-- sidebar: app layout -->
+      <rect
+        class='fill-dg-fill stroke-dg-border'
+        data-lint-ignore='scene'
+        x='20'
+        y='82'
+        width='118'
+        height='252'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-muted' x='32' y='100' font-size='10.5'>Sidebar</text>
+      <text class='fill-dg-faint' x='32' y='114' font-size='9'>app layout</text>
+      <rect class='fill-dg-line' x='32' y='126' width='94' height='8' rx='4'></rect>
+      <rect class='fill-dg-line' x='32' y='140' width='94' height='8' rx='4'></rect>
+      <rect class='fill-dg-line' x='32' y='154' width='94' height='8' rx='4'></rect>
+
+      <!-- ReportsLayout boundary: beside the sidebar, beneath the app header -->
+      <rect
+        class='stroke-dg-blue'
+        x='150'
+        y='82'
+        width='546'
+        height='252'
+        rx='6'
+        fill='none'
+        stroke-width='1.5'
+        stroke-dasharray='6 4'></rect>
+      <rect class='fill-dg-white stroke-dg-blue' x='560' y='74' width='128' height='16' rx='8'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='624' y='85.5' font-size='9' text-anchor='middle'>
+        ReportsLayout
+      </text>
+
+      <!-- reports header: page-level, content-sized -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='162'
+        y='94'
+        width='522'
+        height='40'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-blue-ink' x='174' y='112' font-size='10'>&lt;ReportsHeader /&gt;</text>
+      <text class='fill-dg-blue-ink-soft' x='174' y='126' font-size='9'>
+        page-level header: sized by content, never scrolls
+      </text>
+
+      <!-- main: grow, overflow-y-auto -->
+      <rect
+        class='fill-dg-white stroke-dg-blue'
+        data-lint-ignore='scene'
+        x='162'
+        y='142'
+        width='522'
+        height='180'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-blue-ink' x='188' y='156' font-size='9.5' font-weight='500'>
+        &lt;main&gt; · grow · min-h-0 · overflow-hidden
+      </text>
+      <line
+        class='stroke-dg-blue'
+        x1='178'
+        y1='152'
+        x2='178'
+        y2='312'
+        stroke-width='1.2'
+        marker-start='url(#a9v)'
+        marker-end='url(#a9v)'></line>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='188'
+        y='168'
+        width='458'
+        height='136'
+        rx='5'
+        stroke-width='1.5'
+        stroke-dasharray='5 4'></rect>
+      <rect class='fill-dg-amber-border' x='196' y='194' width='440' height='12' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='196' y='212' width='440' height='12' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='196' y='230' width='440' height='12' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='196' y='248' width='440' height='12' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='196' y='266' width='440' height='12' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='196' y='284' width='440' height='12' rx='3'></rect>
+      <rect class='fill-dg-skel' x='652' y='176' width='6' height='120' rx='3'></rect>
+      <rect class='fill-dg-border' x='652' y='176' width='6' height='44' rx='3'></rect>
+      <text class='fill-dg-amber-ink' x='198' y='184' font-size='9.5' font-weight='500'>
+        page · max-h-full · overflow-y-auto · grow · min-h-0
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  AH("App header (app layout)"):::blue
+  SB("Sidebar (app layout)"):::blue
+  subgraph RL["ReportsLayout"]
+    direction TB
+    RH("ReportsHeader<br/>sized by content, never scrolls"):::blue
+    MN("main · grow · overflow-y-auto"):::green
+  end
+  style RL fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      The flex-grow-and-scroll frame from the snippet above, on the page. The app layout owns the
+      chrome: the app header bar across the top and the sidebar down the left.
+      <code>ReportsLayout</code> is the dashed region beside the sidebar and beneath the app header: a
+      column that clips itself (<code>h-full max-h-full overflow-hidden</code>). Inside it, <code
+        >&lt;ReportsHeader /&gt;</code
+      > is a page-level header (not the app header), sized by its content; the main region takes <code
+        >grow</code
+      > and
+      <code>overflow-hidden</code>, stretching to fill everything beneath the reports header and
+      preventing overflow so scroll behavior can be defined by children content. The chrome, the
+      frame, the layout content main, and both headers stay put no matter how much data lands. Color
+      coding: gray is app chrome, blue is the known frame that
+      <code>ReportsLayout</code> owns and reserves, and amber is the unknown: the rows that stream into
+      the scroll region later, landing inside space that never moves.
+    </Fragment>
+  </Diagram>
+
+  <p>
+    Two more shift sources worth closing here. <strong>Fonts</strong>: a late-swapping webfont
+    reflows every line of text; <code>next/font</code> preloads and applies size-adjusted fallbacks so
+    text renders in its final metrics from the start
+    <Chip k='next' />
+    <Chip k='very' />. And
+    <strong>conditionally-injected UI</strong> (banners, alerts, toolbars that appear after a check):
+    give them reserved slots or overlay them; never insert them into the flow above existing content.
+  </p>
+
+  <h2 id='layouts'>10.4 Containers live in the scaffold</h2>
+  <p>
+    Where should containers be rendered? As high as their stability allows, which usually means
+    <strong>in the layout or page, as part of the app directory's scaffold</strong> (<a
+      href='03-mental-model.html'>§3</a
+    >). <Chip k='next' />
+    <Chip k='very' /> The payoff is navigation: layouts persist across route changes; they don't re-render
+    when you move between sibling pages (<a href='03-mental-model.html#rendering-model'>§3.1</a>). A
+    container rendered in the layout is therefore stable not just against its own content loading,
+    but against
+    <em>navigation itself</em>: moving from one program's report to another swaps what's inside the
+    containers while the frame (header, tabs, table chrome) never repaints. The page stops feeling
+    like a sequence of pages and starts feeling like an application.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 286'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aScf'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Switching tabs: the layout holds, the content swaps
+      </text>
+
+      <!-- LEFT PANEL: /programs/42/report -->
+      <rect class='fill-dg-white stroke-dg-border' x='30' y='28' width='280' height='234' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='42' y='40' width='256' height='20' rx='6'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='170'
+        y='50'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>/programs/42/report</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='42' y='68' width='256' height='22' rx='5'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='170'
+        y='79'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>Program header (layout)</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='42' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='80'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Report</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='132' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='170'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>People</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='222' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='260'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Settings</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue' x='42' y='122' width='256' height='128' rx='6'
+      ></rect>
+      <text class='fill-dg-blue-ink-soft' x='54' y='138' font-size='9'>container (layout)</text>
+      <rect class='fill-dg-green-skel' x='54' y='150' width='232' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='166' width='196' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='182' width='218' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='198' width='176' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='214' width='208' height='10' rx='4'></rect>
+      <text class='fill-dg-green-ink' x='54' y='238' font-size='9'>the Report tab: a table</text>
+      <text
+        class='fill-dg-blue-ink'
+        x='170'
+        y='280'
+        font-size='9.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        scaffold painted once
+      </text>
+
+      <!-- navigate arrow -->
+      <line
+        class='stroke-dg-gray'
+        x1='318'
+        y1='145'
+        x2='398'
+        y2='145'
+        stroke-width='1.5'
+        marker-end='url(#aScf)'></line>
+      <text
+        class='fill-dg-ink'
+        x='358'
+        y='132'
+        font-size='9.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        navigate
+      </text>
+
+      <!-- RIGHT PANEL: /programs/42/people (same program, People tab) -->
+      <rect class='fill-dg-white stroke-dg-border' x='410' y='28' width='280' height='234' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='422' y='40' width='256' height='20' rx='6'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='550'
+        y='50'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>/programs/42/people</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='422' y='68' width='256' height='22' rx='5'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='550'
+        y='79'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>Program header (layout)</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='422' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='460'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Report</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='512' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='550'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>People</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='602' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='640'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Settings</text
+      >
+      <!-- data-lint-ignore: scene - profile: skeleton lines beside a photo icon -->
+      <rect
+        class='fill-dg-white stroke-dg-blue'
+        data-lint-ignore='scene'
+        x='422'
+        y='122'
+        width='256'
+        height='128'
+        rx='6'></rect>
+      <text class='fill-dg-blue-ink-soft' x='434' y='138' font-size='9'>container (layout)</text>
+      <!-- People tab content: a profile (skeleton lines + a photo), amber -->
+      <rect class='fill-dg-amber-border' x='434' y='150' width='150' height='10' rx='4'></rect>
+      <rect class='fill-dg-amber-border' x='434' y='166' width='120' height='10' rx='4'></rect>
+      <rect class='fill-dg-amber-border' x='434' y='190' width='150' height='10' rx='4'></rect>
+      <rect class='fill-dg-amber-border' x='434' y='206' width='96' height='10' rx='4'></rect>
+      <g transform='translate(611 161) scale(0.06875)'>
+        <path
+          class='fill-dg-border'
+          d='M160 144C151.2 144 144 151.2 144 160L144 480C144 488.8 151.2 496 160 496L480 496C488.8 496 496 488.8 496 480L496 160C496 151.2 488.8 144 480 144L160 144zM96 160C96 124.7 124.7 96 160 96L480 96C515.3 96 544 124.7 544 160L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160zM224 192C241.7 192 256 206.3 256 224C256 241.7 241.7 256 224 256C206.3 256 192 241.7 192 224C192 206.3 206.3 192 224 192zM360 264C368.5 264 376.4 268.5 380.7 275.8L460.7 411.8C465.1 419.2 465.1 428.4 460.8 435.9C456.5 443.4 448.6 448 440 448L200 448C191.1 448 182.8 443 178.7 435.1C174.6 427.2 175.2 417.6 180.3 410.3L236.3 330.3C240.8 323.9 248.1 320.1 256 320.1C263.9 320.1 271.2 323.9 275.7 330.3L292.9 354.9L339.4 275.9C343.7 268.6 351.6 264.1 360.1 264.1z'
+        ></path>
+      </g>
+      <text class='fill-dg-amber-ink' x='434' y='238' font-size='9'>the People tab: a profile</text>
+      <text
+        class='fill-dg-amber-ink'
+        x='550'
+        y='280'
+        font-size='9.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        same scaffold, a different tab's content: only the region swaps
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph RA["/programs/42/report · Report tab"]
+    direction TB
+    L1("Layout: header + tabs + content container<br/>painted once"):::blue
+    L1 --> C1("the Report tab: a table"):::green
+  end
+  subgraph RB["/programs/42/people · People tab"]
+    direction TB
+    L2("same Layout: header + tabs + container<br/>NOT re-rendered"):::blue
+    L2 --> C2("the People tab: a profile"):::amber
+  end
+  RA -->|"switch tab: only the content swaps"| RB
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style RA fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
+  style RB fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+</pre>
+
+    <Fragment slot='caption'>
+      A tab change within one program, drawn as what actually re-renders. Everything blue is the
+      layout's scaffold (the program header, the tab bar, the content container): it was painted on
+      the first visit and persists across the navigation, untouched (<a
+        href='03-mental-model.html#rendering-model'>§3.1</a
+      >). Only the region inside the container is torn down and replaced, and note it is not just
+      different rows but a different shape entirely, the Report tab's table giving way to the People
+      tab's profile, yet the frame it sits in never moves.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='route-groups'>Route groups: peers share one layout</h3>
+  <p>
+    The same persistence extends to <strong>siblings</strong>, and this is where it's most often
+    thrown away. Routes like <code>/learners</code>, <code>/evaluators</code>, and
+    <code>/levels</code> are not nested under each other; they're peers. A <strong
+      >route group</strong
+    > (a parenthesized folder that adds no URL segment) exists precisely so peers can share one layout:
+    <Chip k='next' />
+    <Chip k='very' /> define the header, the tab bar, and the table container once in the group's <code
+      >layout.tsx</code
+    >, and all three routes render inside it. Navigating between them swaps each page's table and
+    moves the active-tab highlight (a one-leaf <code>useSelectedLayoutSegment</code> read,
+    <a href='09-server-resolvable-state.html#tabs-layout'>§9.3</a>), while the frame never repaints.
+    Being siblings rather than children is not a reason to skip the shared layout; it's the reason
+    to reach for the group. The common layout should be leveraged as much as humanly possible, never
+    repeated redundantly at the top of each sibling page, where every navigation would tear it down
+    and rebuild it.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/(program)/ - one layout for three sibling routes</span>(program)/                  <span class="tok-com">the group adds no URL segment</span>
+├── layout.tsx              <span class="tok-com">header + tabs + table container: painted once</span>
+├── learners/page.tsx       <span class="tok-com">/learners</span>
+├── evaluators/page.tsx     <span class="tok-com">/evaluators</span>
+└── levels/page.tsx         <span class="tok-com">/levels</span></pre>
+  </Snippet>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 286'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aRg'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Siblings, one layout: the route group holds the frame
+      </text>
+
+      <!-- LEFT PANEL: /learners -->
+      <rect class='fill-dg-white stroke-dg-border' x='30' y='28' width='280' height='234' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='42' y='40' width='256' height='20' rx='6'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='170'
+        y='50'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>/learners</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='42' y='68' width='256' height='22' rx='5'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='170'
+        y='79'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>Program header (group layout)</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='42' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='80'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Learners</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='132' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='170'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Evaluators</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='222' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='260'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Levels</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue' x='42' y='122' width='256' height='128' rx='6'
+      ></rect>
+      <text class='fill-dg-blue-ink-soft' x='54' y='138' font-size='9'
+        >container (group layout)</text
+      >
+      <rect class='fill-dg-green-skel' x='54' y='150' width='232' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='166' width='196' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='182' width='218' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='198' width='176' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='54' y='214' width='208' height='10' rx='4'></rect>
+      <text class='fill-dg-green-ink' x='54' y='238' font-size='9'>the learners table</text>
+      <text
+        class='fill-dg-blue-ink'
+        x='170'
+        y='280'
+        font-size='9.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        one layout, defined once for the group
+      </text>
+
+      <!-- navigate arrow -->
+      <line
+        class='stroke-dg-gray'
+        x1='318'
+        y1='145'
+        x2='398'
+        y2='145'
+        stroke-width='1.5'
+        marker-end='url(#aRg)'></line>
+      <text
+        class='fill-dg-ink'
+        x='358'
+        y='132'
+        font-size='9.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        navigate
+      </text>
+
+      <!-- RIGHT PANEL: /evaluators -->
+      <rect class='fill-dg-white stroke-dg-border' x='410' y='28' width='280' height='234' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='422' y='40' width='256' height='20' rx='6'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='550'
+        y='50'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>/evaluators</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='422' y='68' width='256' height='22' rx='5'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='550'
+        y='79'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>Program header (group layout)</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='422' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='460'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Learners</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='512' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='550'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Evaluators</text
+      >
+      <rect class='fill-dg-white stroke-dg-blue-border' x='602' y='98' width='76' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='640'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Levels</text
+      >
+      <!-- data-lint-ignore: scene - profile: skeleton lines beside a photo icon -->
+      <rect
+        class='fill-dg-white stroke-dg-blue'
+        data-lint-ignore='scene'
+        x='422'
+        y='122'
+        width='256'
+        height='128'
+        rx='6'></rect>
+      <text class='fill-dg-blue-ink-soft' x='434' y='138' font-size='9'
+        >container (group layout)</text
+      >
+      <!-- evaluators page: a different content shape + colour (a detail card) -->
+      <rect class='fill-dg-amber-border' x='434' y='150' width='150' height='10' rx='4'></rect>
+      <rect class='fill-dg-amber-border' x='434' y='166' width='120' height='10' rx='4'></rect>
+      <rect class='fill-dg-amber-border' x='434' y='190' width='150' height='10' rx='4'></rect>
+      <rect class='fill-dg-amber-border' x='434' y='206' width='96' height='10' rx='4'></rect>
+      <g transform='translate(611 161) scale(0.06875)'>
+        <path
+          class='fill-dg-border'
+          d='M160 144C151.2 144 144 151.2 144 160L144 480C144 488.8 151.2 496 160 496L480 496C488.8 496 496 488.8 496 480L496 160C496 151.2 488.8 144 480 144L160 144zM96 160C96 124.7 124.7 96 160 96L480 96C515.3 96 544 124.7 544 160L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160zM224 192C241.7 192 256 206.3 256 224C256 241.7 241.7 256 224 256C206.3 256 192 241.7 192 224C192 206.3 206.3 192 224 192zM360 264C368.5 264 376.4 268.5 380.7 275.8L460.7 411.8C465.1 419.2 465.1 428.4 460.8 435.9C456.5 443.4 448.6 448 440 448L200 448C191.1 448 182.8 443 178.7 435.1C174.6 427.2 175.2 417.6 180.3 410.3L236.3 330.3C240.8 323.9 248.1 320.1 256 320.1C263.9 320.1 271.2 323.9 275.7 330.3L292.9 354.9L339.4 275.9C343.7 268.6 351.6 264.1 360.1 264.1z'
+        ></path>
+      </g>
+      <text class='fill-dg-amber-ink' x='434' y='238' font-size='9'>the evaluators detail</text>
+      <text
+        class='fill-dg-amber-ink'
+        x='550'
+        y='280'
+        font-size='9.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        different page, different content; the frame never repaints
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph SG1["/learners"]
+    direction TB
+    G1("(program) layout: header + tabs + container<br/>painted once for the whole group"):::blue
+    G1 --> H1("the learners table · Learners tab active"):::green
+  end
+  subgraph SG2["/evaluators"]
+    direction TB
+    G2("(program) layout: NOT re-rendered<br/>siblings share it via the route group"):::blue
+    G2 --> H2("the evaluators detail · Evaluators tab active"):::amber
+  end
+  SG1 -->|"navigate: only the page content swaps"| SG2
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style SG1 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  style SG2 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+</pre>
+
+    <Fragment slot='caption'>
+      The sibling version of the previous figure. The routes are peers with different paths, yet the
+      header, the tab bar, and the content container belong to the <code>(program)</code> group's layout,
+      so a navigation between them re-renders only the page inside; the active-tab highlight comes from
+      a tiny <code>useSelectedLayoutSegment</code> leaf, not from re-rendering the bar. The two pages
+      even hold different shapes, a table for learners and a detail card for evaluators, and still the
+      frame never moves. The wrong version repeats the header and tabs inside each sibling's page file,
+      and every navigation tears down and rebuilds the exact chrome the user is staring at.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='layout-hierarchy'>The layout hierarchy: shared chrome, declared once</h3>
+  <p>
+    Route groups are one instance of a rule that governs the whole app directory:
+    <strong
+      >chrome is composed by nesting layouts, and each piece of it is declared exactly once, in the
+      layout at the level where it applies.</strong
+    >
+    <Chip k='next' />
+    <Chip k='critical' /> The root layout (<code>app/layout.tsx</code>) owns the app-wide shell: the
+    header bar, the primary sidebar, whatever frames every screen. A section's layout owns that
+    section's chrome (a secondary nav, a section header, a tab bar). A page owns only its content.
+    Each layout renders its own chrome plus <code>{'{'}children{'}'}</code>, and the next layer down
+    (a nested layout, then a page) renders into that slot. The header and sidebar are written once,
+    in the root, and every page in the application renders within them.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 312'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Chrome nests: each layer is declared once, in its own layout
+      </text>
+
+      <defs>
+        <marker
+          id='aFill'
+          viewBox='0 0 10 10'
+          refX='5'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2 2 L 5 5 L 2 8'
+            fill='none'
+            stroke-width='1.6'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- root layout: the app shell -->
+      <!-- data-lint-ignore: scene - nested layout regions, chrome laid out by design -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='20'
+        y='40'
+        width='680'
+        height='268'
+        rx='8'></rect>
+      <text class='fill-dg-muted' x='30' y='53' font-size='8'>app/layout.tsx</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='32' y='58' width='656' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='44' y='70' font-size='9.5' dominant-baseline='central'
+        >App header</text
+      >
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='676'
+        y='70'
+        font-size='8'
+        text-anchor='end'
+        dominant-baseline='central'>app shell: declared once</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='32' y='92' width='92' height='208' rx='5'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='78'
+        y='106'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>Sidebar</text
+      >
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='78'
+        y='119'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'>once</text
+      >
+
+      <!-- app main: the app shell's content slot; reserves the space -->
+      <!-- data-lint-ignore: scene - the content slot wraps the nested layout + page -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        data-lint-ignore='scene'
+        x='132'
+        y='92'
+        width='556'
+        height='208'
+        rx='6'></rect>
+      <text class='fill-dg-blue-ink-soft' x='142' y='103' font-size='8'
+        >&lt;main&gt; (app/layout.tsx) · reserves the space</text
+      >
+      <text class='fill-dg-blue-ink-soft' x='678' y='103' font-size='8' text-anchor='end'
+        >overflow-hidden</text
+      >
+
+      <!-- section layout, nested in the app main -->
+      <rect
+        class='fill-dg-white stroke-dg-blue'
+        data-lint-ignore='scene'
+        x='172'
+        y='110'
+        width='504'
+        height='182'
+        rx='5'></rect>
+      <text class='fill-dg-blue-ink-soft' x='182' y='122' font-size='8'
+        >app/programs/[id]/layout.tsx</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='182' y='128' width='484' height='20' rx='4'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='192' y='138' font-size='9' dominant-baseline='central'
+        >Program header + tabs</text
+      >
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='656'
+        y='138'
+        font-size='8'
+        text-anchor='end'
+        dominant-baseline='central'>section chrome: once</text
+      >
+
+      <!-- section main: the section layout's content slot; reserves the space for the page -->
+      <!-- data-lint-ignore: scene - the section's content slot wraps the page -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        data-lint-ignore='scene'
+        x='182'
+        y='154'
+        width='484'
+        height='130'
+        rx='5'></rect>
+      <text class='fill-dg-blue-ink-soft' x='192' y='165' font-size='8'
+        >&lt;main&gt; (app/programs/[id]/layout.tsx) · reserves the space</text
+      >
+
+      <!-- fills-height arrow: the page stretches to fill the section's reserved slot -->
+      <text class='fill-dg-muted' x='152' y='167' font-size='7.5' text-anchor='middle'>fills</text>
+      <line
+        class='stroke-dg-gray'
+        x1='152'
+        y1='173'
+        x2='152'
+        y2='275'
+        stroke-width='1.4'
+        marker-start='url(#aFill)'
+        marker-end='url(#aFill)'></line>
+
+      <!-- page, fills the section's reserved slot -->
+      <rect
+        class='fill-dg-white stroke-dg-green'
+        data-lint-ignore='scene'
+        x='192'
+        y='172'
+        width='464'
+        height='104'
+        rx='5'></rect>
+      <text class='fill-dg-green-ink' x='202' y='184' font-size='8'
+        >reports/page.tsx · fills the slot</text
+      >
+      <rect class='fill-dg-green-skel' x='202' y='196' width='446' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='202' y='212' width='420' height='10' rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='202' y='228' width='450' height='10' rx='4'></rect>
+      <text class='fill-dg-green-ink' x='424' y='262' font-size='8' text-anchor='middle'
+        >stretches to fill the reserved height; overflow clipped</text
+      >
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart TB
+  root("app/layout.tsx · app shell: header + sidebar (once)"):::blue
+  root -->|"renders {children} into"| main("&lt;main&gt; (app layout) · reserves the space, overflow-hidden"):::blue
+  main -->|"the section layout fills it"| sec("app/programs/[id]/layout.tsx · section header + tabs (once)"):::blue
+  sec -->|"renders {children} into"| smain("&lt;main&gt; (section layout) · reserves the space"):::blue
+  smain -->|"the page fills it"| page("reports/page.tsx · content, fills the slot"):::green
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      Layers of chrome, each owning exactly one slice of the frame. The root layout renders the app
+      header and sidebar and drops its <code>&lt;main&gt;</code> in the middle; that <code
+        >&lt;main&gt;</code
+      >
+      is a fixed content slot that reserves the space and clips overflow. The section layout renders the
+      program header and tabs and drops its own <code>&lt;main&gt;</code> below them, reserving the space
+      for the page in turn; the page renders only its content and stretches to fill that innermost reserved
+      slot. Every layout reserves a container for the layer beneath it, so nesting composes them into
+      the screen the user sees and a navigation re-renders only the innermost box that changed.
+    </Fragment>
+  </Diagram>
+
+  <p>
+    The failure mode is re-declaring the shell lower down: a page (or, worse, every nested layout)
+    imports <code>&lt;AppHeader /&gt;</code> and <code>&lt;Sidebar /&gt;</code> and wraps its own content
+    in them. It looks like it works, and it is three kinds of wrong. It <strong
+      >re-mounts the shell on every navigation</strong
+    > instead of letting it persist (<a href='03-mental-model.html#rendering-model'>§3.1</a>), so
+    the header and sidebar visibly rebuild as the user moves around. The copies <strong
+      >drift</strong
+    >: a change to the header lands in the routes that remembered to update and not the others. And
+    where a page sits under a section layout that <em>also</em> renders the shell, the app paints the
+    header <strong>twice</strong>.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">app/programs/[id]/reports/page.tsx - the shell, wrongly re-declared in a page</span><span class="tok-kw">export default function</span> <span class="tok-fn">ReportsPage</span>() {
+  <span class="tok-com">/* AppHeader and Sidebar are app-wide chrome. Rendering them here
+     re-mounts them on every navigation and forks a private copy that
+     drifts from every other page's. A page should return content. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"app-shell"</span>&gt;
+      &lt;<span class="tok-fn">AppHeader</span> /&gt;
+      &lt;<span class="tok-fn">Sidebar</span> /&gt;
+      &lt;main <span class="tok-prop">className</span>=<span class="tok-str">"min-h-0 grow overflow-hidden"</span>&gt;
+        &lt;<span class="tok-fn">ReportsTable</span> /&gt;
+      &lt;/main&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      Every page that does this owns a private copy of the app shell. The header and sidebar rebuild
+      on each navigation instead of persisting, and the copies drift the moment one route updates
+      the header and the rest do not.
+    </CodeCaption>
+  </Snippet>
+
+  <p>
+    The fix is to hoist each piece of chrome to the highest layout that needs it and let composition
+    do the rest. The root owns the shell; a section layout owns its own header and tabs; the page is
+    a leaf.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/layout.tsx - the app shell, declared once for every route</span><span class="tok-kw">export default function</span> <span class="tok-fn">RootLayout</span>({ children }: <span class="tok-fn">LayoutProps</span>) {
+  <span class="tok-kw">return</span> (
+    &lt;html <span class="tok-prop">lang</span>=<span class="tok-str">"en"</span>&gt;
+      &lt;body&gt;
+        &lt;<span class="tok-fn">AppHeader</span> /&gt;
+        &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex min-h-0 grow"</span>&gt;
+          &lt;<span class="tok-fn">Sidebar</span> /&gt;
+          <span class="tok-com">{/* Every route renders here. A navigation swaps this slot;
+              the header and sidebar persist, never re-rendering. */}</span>
+          &lt;main <span class="tok-prop">className</span>=<span class="tok-str">"min-h-0 grow overflow-hidden"</span>&gt;{children}&lt;/main&gt;
+        &lt;/div&gt;
+      &lt;/body&gt;
+    &lt;/html&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The app shell exists in exactly one file. Every page in the app is the <code
+        >{'{'}children{'}'}</code
+      >
+      here, so it renders inside the header and sidebar without knowing they exist, and a navigation leaves
+      them untouched (<a href='03-mental-model.html#rendering-model'>§3.1</a>).
+    </CodeCaption>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[id]/layout.tsx - the section's chrome, declared once</span><span class="tok-kw">export default function</span> <span class="tok-fn">ProgramLayout</span>({ children }: <span class="tok-fn">LayoutProps</span>) {
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex min-h-0 grow flex-col"</span>&gt;
+      &lt;<span class="tok-fn">ProgramHeader</span> /&gt;
+      &lt;<span class="tok-fn">ProgramTabs</span> /&gt;
+      <span class="tok-com">{/* reports / people / settings fill this slot; each returns
+          only its own content, never the header, tabs, or app shell */}</span>
+      {children}
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The section adds only its own chrome and nests inside the root's slot;
+      <code>reports/page.tsx</code> is then a two-liner that returns
+      <code>&lt;ReportsTable /&gt;</code> and nothing else. The rule, stated plainly: if you are importing
+      the app header or sidebar anywhere other than the one layout that owns it, that is the bug. It belongs
+      in an ancestor layout, and the page belongs in that layout's
+      <code>{'{'}children{'}'}</code>. Same statically-knowable composition as
+      <a href='03-mental-model.html#app-directory'>§3.2</a>: the folder tree is the layout tree.
+    </CodeCaption>
+  </Snippet>
+
+  <p>
+    This is also the bridge to <a href='14-blocking-requests.html'>§14</a>: once containers live in
+    the layout, each one can be filled independently: its own data, its own Suspense boundary, its
+    own error state. That's exactly what parallel routes formalize (<a
+      href='14-blocking-requests.html#parallel-routes'>§14.3</a
+    >): slots in the layout's scaffold, filled as independent units.
+  </p>
+
+  <h2 id='rules'>The rules</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Scope</th>
+        <th>Importance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          Containers are
+          <strong>known, server-rendered, and painted with the first response</strong>: chrome and
+          dimensions both.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          The loading state <strong>never includes the container</strong>; the suspended component <strong
+            >never renders its own container</strong
+          >.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Fallback and content <strong>share one footprint</strong>: the reservation is honest, and
+          the swap moves nothing.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          List and table pages use the <strong>flex-grow-and-scroll frame</strong>: the page never
+          changes height; growth happens inside the scroll region.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Media always declares its dimensions</strong> (<code>next/image</code>,
+          <code>aspect-ratio</code>); fonts load via <code>next/font</code>.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Containers render <strong>as high as their stability allows</strong>: usually the layout,
+          so navigation reuses them.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <GoDeeper>
+    <p>
+      React 19 docs:
+      <a href='https://react.dev/reference/react/Suspense' target='_blank' rel='noopener'
+        >&lt;Suspense&gt;</a
+      >
+      (fallback semantics this chapter builds on). Next.js docs:
+      <a
+        href='https://nextjs.org/docs/app/api-reference/components/image'
+        target='_blank'
+        rel='noopener'>next/image</a
+      >
+      ·
+      <a href='https://nextjs.org/docs/app/getting-started/fonts' target='_blank' rel='noopener'
+        >next/font</a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/layout'
+        target='_blank'
+        rel='noopener'>layout.js</a
+      >. Field metric:
+      <a href='https://web.dev/articles/cls' target='_blank' rel='noopener'
+        >Cumulative Layout Shift (web.dev)</a
+      >. Full list in <a href='24-references.html'>§24</a>.
+    </p>
+  </GoDeeper>
+</GuidePage>

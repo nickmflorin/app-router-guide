@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Network Boundary - App Router Guide</title>
+    <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar">
+        <a class="brand" href="../index.html" title="Back to the table of contents">
+          <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+              <img class="mark" src="../assets/logomark.svg" alt="The App Router Guide" />
+              <div class="brand-title">App Router Guide</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0px; padding-left: 34px">
+              <div class="brand-sub">NextJS 16 App Router &middot; React 19</div>
+            </div>
+          </div>
+          <svg class="brand-go" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="2.5" cy="3.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="3.5"
+              x2="14"
+              y2="3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="8" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="8"
+              x2="14"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="12.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="12.5"
+              x2="14"
+              y2="12.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+          </svg>
+        </a>
+        <div class="side-search">
+          <input
+            id="side-search-input"
+            type="search"
+            placeholder="Search the guide…  /"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search the guide"
+          />
+          <button
+            id="side-search-clear"
+            class="side-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+              <path
+                d="M 2.5 2.5 L 11.5 11.5 M 11.5 2.5 L 2.5 11.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                fill="none"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div id="side-scroll" class="side-scroll">
+          <div id="side-search-results" hidden></div>
+          <div id="side-toc">
+            <div class="part-label">Foundation</div>
+            <a class="toc-item" href="01-introduction.html">
+              <span class="n">1</span>
+              Introduction </a
+            ><a class="toc-item" href="02-goals.html">
+              <span class="n">2</span>
+              The Goals </a
+            ><a class="toc-item" href="03-mental-model.html">
+              <span class="n">3</span>
+              The Mental Model
+            </a>
+            <div class="part-label">Part A: Maximize the Known</div>
+            <a class="toc-item" href="04-ssr.html">
+              <span class="n">4</span>
+              Server-Side Rendering </a
+            ><a class="toc-item" href="05-client-server-boundaries.html">
+              <span class="n">5</span>
+              Client/Server Boundaries </a
+            ><a class="toc-item" href="06-bootstrapping-first-paint.html">
+              <span class="n">6</span>
+              Bootstrapping the First Paint </a
+            ><a class="toc-item" href="07-first-render-js.html">
+              <span class="n">7</span>
+              First-Render JavaScript </a
+            ><a class="toc-item" href="08-bundle-size-code-splitting.html">
+              <span class="n">8</span>
+              Bundle Size &amp; Code Splitting </a
+            ><a class="toc-item" href="09-server-resolvable-state.html">
+              <span class="n">9</span>
+              Server-Resolvable State
+            </a>
+            <div class="part-label">Part B: Contain the Unknown</div>
+            <a class="toc-item" href="10-containers-content-shifting.html">
+              <span class="n">10</span>
+              Containers &amp; Content Shifting </a
+            ><a class="toc-item" href="11-suspense-streaming.html">
+              <span class="n">11</span>
+              Suspense &amp; Streaming </a
+            ><a class="toc-item" href="12-error-boundaries.html">
+              <span class="n">12</span>
+              Error Boundaries </a
+            ><a class="toc-item" href="13-designing-for-the-unknown.html">
+              <span class="n">13</span>
+              Designing for the Unknown </a
+            ><a class="toc-item" href="14-blocking-requests.html">
+              <span class="n">14</span>
+              Blocking Requests
+            </a>
+            <div class="part-label">Part C: Decouple the Parts</div>
+            <a class="toc-item" href="15-minimize-the-wires.html">
+              <span class="n">15</span>
+              Minimize the Wires </a
+            ><a class="toc-item" href="16-dedupe-caching.html">
+              <span class="n">16</span>
+              Dedupe &amp; Caching </a
+            ><a class="toc-item" href="17-component-breakdown.html">
+              <span class="n">17</span>
+              Component Breakdown
+            </a>
+            <div class="part-label">Part D: Own the Data</div>
+            <a class="toc-item" href="18-state-management.html">
+              <span class="n">18</span>
+              State Management </a
+            ><a class="toc-item current" href="19-network-boundary.html">
+              <span class="n">19</span>
+              The Network Boundary </a
+            ><a class="toc-item" href="20-component-library-design.html">
+              <span class="n">20</span>
+              Component Library Design
+            </a>
+            <div class="part-label">Part E: Applied</div>
+            <a class="toc-item" href="21-signs-doing-it-wrong.html">
+              <span class="n">21</span>
+              Signs You&#39;re Doing It Wrong </a
+            ><a class="toc-item" href="22-anatomy-client-first-app.html">
+              <span class="n">22</span>
+              Anatomy of a Client-First App
+            </a>
+            <div class="part-label">Appendix</div>
+            <a class="toc-item" href="23-new-primitives.html">
+              <span class="n">23</span>
+              New Primitives </a
+            ><a class="toc-item" href="24-references.html">
+              <span class="n">24</span>
+              References
+            </a>
+          </div>
+        </div>
+      </nav>
+      <main class="content">
+        <div class="content-inner">
+          <div class="kicker">Chapter 19 · Part D: Own the Data</div>
+          <h1 data-content-id="19-network-boundary::h1::1">The Network Boundary</h1>
+          <p class="lede" data-content-id="19-network-boundary::p::1">
+            One rule organizes everything about data access in the App Router:
+            <strong>the browser only ever talks to your app.</strong> Reads happen in server
+            components, writes happen in server actions, and the rare fetch that truly must start in
+            the browser goes through a route handler you own. The external services behind your app,
+            and the credentials to reach them, never meet the browser at all.
+          </p>
+
+          <h2 id="one-rule" data-content-id="19-network-boundary::h2::1">
+            19.1 The browser only ever talks to your app
+          </h2>
+          <p data-content-id="19-network-boundary::p::2">
+            A client-first app treats the browser as the API client. Components call the backend
+            directly: GraphQL hooks, <code>fetch</code> in effects, cross-origin requests with a
+            "public" key, while the server renders an empty shell around them.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> Everything this guide has built (server
+            rendering, streaming, the data cache, tag invalidation, request dedupe) sits on the
+            server side of the wire. A request that goes from the browser straight to someone else's
+            server goes <em>around</em> all of it.
+          </p>
+
+          <figure class="diagram" data-content-id="19-network-boundary::diagram::1">
+            <svg
+              viewBox="0 0 720 182"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <text class="fill-dg-red" x="14" y="12" font-size="10.5" font-weight="500">
+                The browser as the API client
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="14"
+                y="22"
+                width="180"
+                height="30"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="104" y="41" font-size="9.5" text-anchor="middle">
+                browser: token + API client
+              </text>
+              <text class="fill-dg-red" x="242" y="41" font-size="9" text-anchor="middle">
+                calls directly
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="290"
+                y="22"
+                width="150"
+                height="30"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="365" y="41" font-size="9.5" text-anchor="middle">
+                external API
+              </text>
+              <text class="fill-dg-faint" x="480" y="41" font-size="9" text-anchor="middle">
+                bypassed
+              </text>
+              <rect
+                class="fill-dg-fill stroke-dg-border"
+                x="520"
+                y="22"
+                width="186"
+                height="30"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="613" y="41" font-size="9.5" text-anchor="middle">
+                your server: an empty shell
+              </text>
+              <text class="fill-dg-red" x="14" y="74" font-size="10">
+                no data in the HTML, no data cache, no tags, no dedupe, and the credentials live in
+                the browser
+              </text>
+
+              <text class="fill-dg-green-ink" x="14" y="112" font-size="10.5" font-weight="500">
+                The browser only ever talks to your app
+              </text>
+              <rect
+                class="fill-dg-blue-fill stroke-dg-blue"
+                x="14"
+                y="122"
+                width="150"
+                height="30"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="89" y="141" font-size="9.5" text-anchor="middle">
+                browser
+              </text>
+              <text class="fill-dg-green-ink" x="207" y="141" font-size="9" text-anchor="middle">
+                same origin
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="250"
+                y="122"
+                width="260"
+                height="30"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="380" y="141" font-size="9.5" text-anchor="middle">
+                your app: RSC · actions · route handlers
+              </text>
+              <text class="fill-dg-green-ink" x="553" y="141" font-size="9" text-anchor="middle">
+                credentials
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="596"
+                y="122"
+                width="110"
+                height="30"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-teal-ink" x="651" y="141" font-size="9.5" text-anchor="middle">
+                external API
+              </text>
+              <text class="fill-dg-green-ink" x="14" y="176" font-size="10">
+                every read and write crosses your server, where caching, tags, auth and secrets
+                already live
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  B1("browser:<br/>token + API client"):::amber
+  E1("external API"):::amber
+  S1("your server:<br/>an empty shell"):::gray
+  B1 -->|"calls directly"| E1
+  B1 -.-|"bypassed"| S1
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef gray fill:#f2f2f2,stroke:#c9c9c9,color:#666666
+%%split%%
+flowchart LR
+  B2("browser"):::blue
+  A2("your app:<br/>RSC · actions · route handlers"):::green
+  E2("external API"):::teal
+  B2 -->|"same origin"| A2
+  A2 -->|"credentials"| E2
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+            </template>
+            <figcaption>
+              Above, the server renders a shell and the browser does the data work itself, carrying
+              the credentials to do it. Below, the browser makes same-origin requests only; your app
+              holds the credentials and calls the external service from the server, where every
+              caching and invalidation layer can see the request.
+            </figcaption>
+          </figure>
+
+          <h2 id="what-it-costs" data-content-id="19-network-boundary::h2::2">
+            19.2 What a browser-to-API call gives up
+          </h2>
+          <p data-content-id="19-network-boundary::p::3">
+            It is easy to think of client-side fetching as "the same data, fetched later". It is not
+            the same data path at all. Each layer below exists only on the server, and a request
+            that never touches your server can't use any of them.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+          <table class="tbl" data-content-id="19-network-boundary::table::1">
+            <thead>
+              <tr>
+                <th style="width: 28%">Server-side layer</th>
+                <th>What it does</th>
+                <th style="width: 22%">Browser calling the API directly</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Server rendering</td>
+                <td>Puts the data in the first byte of HTML (<a href="04-ssr.html">§4</a>).</td>
+                <td>Spinner, then data after hydration.</td>
+              </tr>
+              <tr>
+                <td>Static shell and page cache</td>
+                <td>
+                  Serves prerendered output, with dynamic holes streamed in (<a
+                    href="11-suspense-streaming.html#static-shell"
+                    >§11.8</a
+                  >).
+                </td>
+                <td>Nothing to cache: the HTML has no data.</td>
+              </tr>
+              <tr>
+                <td>Data cache, <code>"use cache"</code></td>
+                <td>
+                  Shares one result across requests and users (<a href="16-dedupe-caching.html"
+                    >§16</a
+                  >).
+                </td>
+                <td>Every browser asks the API again.</td>
+              </tr>
+              <tr>
+                <td>Tag invalidation</td>
+                <td>
+                  Lets a mutation refresh every reader at once (<a
+                    href="18-state-management.html#mutations"
+                    >§18.3</a
+                  >).
+                </td>
+                <td>Each client cache needs its own manual refetch.</td>
+              </tr>
+              <tr>
+                <td>Request dedupe</td>
+                <td>
+                  Ten components asking the same question cost one request (<a
+                    href="16-dedupe-caching.html#server"
+                    >§16.2</a
+                  >).
+                </td>
+                <td>Only as good as the client library's key discipline.</td>
+              </tr>
+              <tr>
+                <td>Streaming and parallel fetching</td>
+                <td>
+                  Starts every read at once, at request time (<a href="14-blocking-requests.html"
+                    >§14</a
+                  >).
+                </td>
+                <td>A waterfall that starts after hydration.</td>
+              </tr>
+              <tr>
+                <td>Secrets and authorization</td>
+                <td>Credentials and access checks stay where users can't read them.</td>
+                <td>The token must live in the browser.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p data-content-id="19-network-boundary::p::4">
+            The bundle pays too: the API client, the query documents and the cache runtime all ship
+            to every user. And because nothing above happened, the app usually ends up adding client
+            stores to hold the results, which is where <a href="18-state-management.html">§18</a>'s
+            drift problems begin.
+          </p>
+
+          <h2 id="credentials" data-content-id="19-network-boundary::h2::3">
+            19.3 Credentials stay on the server
+          </h2>
+          <p data-content-id="19-network-boundary::p::5">
+            If the browser calls the API, the browser needs the credentials.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> That one consequence is how upstream
+            bearer tokens end up copied into the client-visible session object, serialized into
+            props, refreshed by client-side timers, and readable by any script on the page. With one
+            cross-site scripting bug, a stolen session cookie expires with the session; a stolen
+            upstream token works from anywhere until it expires.
+          </p>
+
+          <div class="compare" data-content-id="19-network-boundary::compare::1">
+            <div class="bad">
+              <div class="col-label">✕ The token travels to the browser</div>
+
+              <div class="snippet" data-content-id="19-network-boundary::snippet::7">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">auth callback + a client hook</span><span class="tok-com">// the upstream token is copied into the</span>
+<span class="tok-com">// session the browser can read</span>
+<span class="tok-fn">session</span>({ session, token }) {
+  session.accessToken = token.accessToken;
+  <span class="tok-kw">return</span> session;
+}
+
+<span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">useLearners</span>() {
+  <span class="tok-kw">const</span> { data: session } = <span class="tok-fn">useSession</span>();
+  <span class="tok-kw">const</span> auth = <span class="tok-str">`Bearer ${session.accessToken}`</span>;
+  <span class="tok-kw">return</span> <span class="tok-fn">useQuery</span>([<span class="tok-str">"learners"</span>], () =&gt;
+    <span class="tok-fn">fetch</span>(<span class="tok-str">`${PUBLIC_API_URL}/learners`</span>, {
+      headers: { <span class="tok-fn">Authorization</span>: auth },
+    }).<span class="tok-fn">then</span>((r) =&gt; r.<span class="tok-fn">json</span>())
+  );
+}</pre>
+                <div class="code-caption">
+                  The credential is now application state in the browser, alongside everything that
+                  can read it.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ An opaque session; the server attaches</div>
+
+              <div class="snippet" data-content-id="19-network-boundary::snippet::8">
+                <pre
+                  class="code v-good"
+                ><span class="filename">lib/dal/learners.ts</span><span class="tok-kw">import</span> <span class="tok-str">"server-only"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">getLearners</span>() {
+  <span class="tok-kw">const</span> s = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">const</span> res = <span class="tok-kw">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API_URL}/learners`</span>, {
+    headers: { <span class="tok-fn">Authorization</span>: <span class="tok-kw">await</span> <span class="tok-fn">bearer</span>(s) },
+  });
+  <span class="tok-kw">if</span> (!res.ok) <span class="tok-kw">throw new</span> <span class="tok-fn">Error</span>(<span class="tok-str">"learners failed"</span>);
+  <span class="tok-kw">return</span> (<span class="tok-kw">await</span> res.<span class="tok-fn">json</span>()).<span class="tok-fn">map</span>(toLearnerDTO);
+}</pre>
+                <div class="code-caption">
+                  The browser holds an HttpOnly session cookie that means nothing outside your app.
+                  The server resolves it to the upstream credential and returns a minimal DTO, not
+                  the raw upstream record.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="19-network-boundary::p::6">
+            This is the backend-for-frontend shape, and the App Router gives it to you for free:
+            your Next.js server <em>is</em> the backend for your frontend. The same discipline
+            applies to configuration. Anything prefixed <code>NEXT_PUBLIC_</code>, and anything in
+            the <code>env</code> block of <code>next.config</code>, is inlined into client bundles
+            at build time, so it is public by definition: never put a key there and call it a
+            secret. Keep server configuration in a module that starts with
+            <code>import "server-only"</code>, read at runtime, and keep the public configuration in
+            a separate module so the two can't be mixed by accident.
+          </p>
+
+          <div class="snippet" data-content-id="19-network-boundary::snippet::1">
+            <pre
+              class="code v-good"
+            ><span class="filename">lib/config.server.ts and lib/config.public.ts</span><span class="tok-com">// lib/config.server.ts: importing this from a client component is a build error</span>
+<span class="tok-kw">import</span> <span class="tok-str">"server-only"</span>;
+<span class="tok-kw">export const</span> apiUrl = <span class="tok-fn">requireEnv</span>(<span class="tok-str">"UPSTREAM_API_URL"</span>);
+<span class="tok-kw">export const</span> apiKey = <span class="tok-fn">requireEnv</span>(<span class="tok-str">"UPSTREAM_API_KEY"</span>);
+
+<span class="tok-com">// lib/config.public.ts: safe anywhere, by construction</span>
+<span class="tok-kw">export const</span> appName = process.env.NEXT_PUBLIC_APP_NAME;</pre>
+            <div class="code-caption">
+              <code>server-only</code> turns "this must never reach the browser" from a code-review
+              hope into a compile-time fact (<a href="05-client-server-boundaries.html#third-party"
+                >§5.5</a
+              >). A missing server variable should fail loudly at startup, never fall back to a
+              hard-coded value in source.
+            </div>
+          </div>
+
+          <h2 id="dal" data-content-id="19-network-boundary::h2::4">
+            19.4 The data access layer: one function per resource
+          </h2>
+          <p data-content-id="19-network-boundary::p::7">
+            Once every read and write starts on the server, give them one home.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> A <strong>data access layer</strong> is
+            a set of <code>server-only</code>
+            modules with one function per resource that every server component, action and route
+            handler calls. It is where the session is verified, where authorization is checked,
+            where credentials are attached, where caching is declared, and where upstream records
+            are reduced to the DTOs the UI is allowed to see. The failure it prevents is the one
+            where the same entity is reachable through a GraphQL hook, a REST client, two route
+            handlers and a store, each with its own cache, its own error handling and its own idea
+            of who may see it.
+          </p>
+
+          <div class="snippet" data-content-id="19-network-boundary::snippet::2">
+            <pre
+              class="code v-good"
+            ><span class="filename">lib/dal/session.ts</span><span class="tok-kw">import</span> <span class="tok-str">"server-only"</span>;
+<span class="tok-kw">import</span> { cache } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-com">// Memoized per request: call it everywhere, pay once.</span>
+<span class="tok-kw">export const</span> verifySession = <span class="tok-fn">cache</span>(<span class="tok-kw">async</span> () =&gt; {
+  <span class="tok-kw">const</span> id = (<span class="tok-kw">await</span> <span class="tok-fn">cookies</span>()).<span class="tok-fn">get</span>(<span class="tok-str">"session"</span>)?.value;
+  <span class="tok-kw">const</span> session = id ? <span class="tok-kw">await</span> sessions.<span class="tok-fn">lookup</span>(id) : <span class="tok-kw">null</span>;
+  <span class="tok-kw">if</span> (!session) <span class="tok-fn">redirect</span>(<span class="tok-str">"/login"</span>);
+  <span class="tok-kw">return</span> { userId: session.userId, role: session.role };
+});</pre>
+          </div>
+
+          <div class="snippet" data-content-id="19-network-boundary::snippet::3">
+            <pre
+              class="code v-good"
+            ><span class="filename">lib/dal/programs.ts</span><span class="tok-kw">import</span> <span class="tok-str">"server-only"</span>;
+
+<span class="tok-com">// Shared by every user: cached, keyed by its arguments, tagged by entity.</span>
+<span class="tok-kw">export async function</span> <span class="tok-fn">getCatalog</span>(term: <span class="tok-kw">string</span>) {
+  <span class="tok-dir">"use cache"</span>;
+  <span class="tok-fn">cacheTag</span>(<span class="tok-str">"catalog"</span>);
+  <span class="tok-fn">cacheLife</span>(<span class="tok-str">"hours"</span>);
+  <span class="tok-kw">return</span> db.program.<span class="tok-fn">search</span>(term);
+}
+
+<span class="tok-com">// Per-user: verify first, and never cache under a shared key.</span>
+<span class="tok-kw">export const</span> getMyEnrollments = <span class="tok-fn">cache</span>(<span class="tok-kw">async</span> () =&gt; {
+  <span class="tok-kw">const</span> { userId } = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">return</span> db.enrollment.<span class="tok-fn">forLearner</span>(userId);
+});
+
+<span class="tok-com">// Authorize outside the cache, read inside it.</span>
+<span class="tok-kw">export async function</span> <span class="tok-fn">getProgramForAdmin</span>(id: <span class="tok-kw">string</span>) {
+  <span class="tok-kw">const</span> { userId } = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">if</span> (!(<span class="tok-kw">await</span> <span class="tok-fn">canManage</span>(userId, id))) <span class="tok-fn">forbidden</span>();
+  <span class="tok-kw">return</span> <span class="tok-fn">toAdminDTO</span>(<span class="tok-kw">await</span> <span class="tok-fn">getProgramRecord</span>(id));
+}</pre>
+            <div class="code-caption">
+              Three shapes cover almost every read. Shared data uses <code>"use cache"</code>, whose
+              key is built from the function's arguments, so there is no hand-written key to get
+              wrong (<a href="16-dedupe-caching.html#cache-keys">§16.9</a>). Per-user data uses
+              React's <code>cache()</code> for per-request dedupe only. Protected data checks access
+              with the session on every call, then reads through a cached, tagged record function;
+              the check is never inside the cache, because a cached function can't read cookies and
+              must not decide who the user is.
+            </div>
+          </div>
+
+          <p data-content-id="19-network-boundary::p::8">
+            Authorization belongs here, next to the data, rather than where the UI is drawn. A
+            client guard that renders and then redirects in an effect has already shipped what it
+            was guarding. A check in a layout doesn't protect the pages under it either: layouts
+            don't re-render when you navigate between their children, and server actions and route
+            handlers never pass through them at all. When every read calls the data layer and the
+            data layer checks, the protection holds no matter which page, action or handler asked.
+            Use <code>redirect()</code>, <code>notFound()</code> or <code>forbidden()</code> from
+            there, on the server (<a href="12-error-boundaries.html#route-contract">§12.8</a>).
+          </p>
+
+          <h2 id="reads" data-content-id="19-network-boundary::h2::5">
+            19.5 Reads: render with the data, shaped for display
+          </h2>
+          <p data-content-id="19-network-boundary::p::9">
+            With a data layer in place, reads are just async server components calling it, in
+            parallel (<a href="14-blocking-requests.html">§14</a>), streamed behind Suspense where
+            they are slow (<a href="11-suspense-streaming.html">§11</a>), or started on the server
+            and handed to a client leaf as a promise. <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-very">Very important</span> The thing to watch for is the shape
+            of the query. Client-first apps grow N+1 patterns naturally, because each row component
+            fetches its own detail: fifty rows, fifty requests, all after hydration.
+          </p>
+
+          <div class="compare" data-content-id="19-network-boundary::compare::2">
+            <div class="bad">
+              <div class="col-label">✕ Every row fetches for itself</div>
+
+              <div class="snippet" data-content-id="19-network-boundary::snippet::9">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">LearnerRow.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">LearnerRow</span>({ learner }) {
+  <span class="tok-com">// one request per row, after hydration</span>
+  <span class="tok-kw">const</span> { data } = <span class="tok-fn">useQuery</span>(
+    [<span class="tok-str">"progress"</span>, learner.id],
+    () =&gt; <span class="tok-fn">fetchProgress</span>(learner.id)
+  );
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Row</span>
+      <span class="tok-prop">learner</span>={learner}
+      <span class="tok-prop">percent</span>={data?.percent}
+    /&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  A roster of fifty learners is fifty-one requests, and the last row's progress bar
+                  fills in whenever its request happens to land.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ One query shaped for the page</div>
+
+              <div class="snippet" data-content-id="19-network-boundary::snippet::10">
+                <pre
+                  class="code v-good"
+                ><span class="filename">roster/page.tsx</span><span class="tok-kw">const</span> [roster, progress] = <span class="tok-kw">await</span> <span class="tok-fn">Promise</span>.<span class="tok-fn">all</span>([
+  <span class="tok-fn">getRoster</span>(programId),
+  <span class="tok-fn">getProgressByLearner</span>(programId), <span class="tok-com">// batched</span>
+]);
+
+<span class="tok-kw">return</span> roster.<span class="tok-fn">map</span>((l) =&gt; (
+  &lt;<span class="tok-fn">LearnerRow</span>
+    <span class="tok-prop">key</span>={l.id}
+    <span class="tok-prop">learner</span>={l}
+    <span class="tok-prop">percent</span>={progress[l.id]}
+  /&gt;
+));</pre>
+                <div class="code-caption">
+                  Two requests, started together on the server; <code>LearnerRow</code> becomes a
+                  plain component with no data dependency at all.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h2 id="actions" data-content-id="19-network-boundary::h2::6">
+            19.6 Writes: every server action is a public endpoint
+          </h2>
+          <p data-content-id="19-network-boundary::p::10">
+            Server actions are the write path (<a
+              href="05-client-server-boundaries.html#server-actions"
+              >§5.10</a
+            >), and the most common misunderstanding about them is what
+            <code>"use server"</code> means. It does not mean "keep this code on the server". It
+            means <strong>"expose this function as an HTTP endpoint the browser can call"</strong>.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> Anyone can call it, with any arguments,
+            whether or not your UI ever renders the button that calls it. (To keep a module off the
+            client, use <code>import "server-only"</code>.)
+          </p>
+          <p data-content-id="19-network-boundary::p::11">
+            So an action must do what any public endpoint does: derive identity from the session,
+            never from its arguments; validate its input; authorize the specific change; mutate; and
+            declare what changed. An action that takes a token, a base URL or an API key from its
+            caller is worse than unauthenticated: it lets anyone make your server send authenticated
+            requests to a host of their choosing.
+          </p>
+
+          <div class="compare" data-content-id="19-network-boundary::compare::3">
+            <div class="bad">
+              <div class="col-label">✕ Trusts whatever the caller sends</div>
+
+              <div class="snippet" data-content-id="19-network-boundary::snippet::11">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">app/actions.ts</span><span class="tok-dir">"use server"</span>;
+<span class="tok-kw">export async function</span> <span class="tok-fn">saveProgram</span>(
+  token: <span class="tok-kw">string</span>,
+  baseUrl: <span class="tok-kw">string</span>,
+  program: <span class="tok-kw">any</span>
+) {
+  <span class="tok-kw">const</span> res = <span class="tok-kw">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${baseUrl}/programs`</span>, {
+    method: <span class="tok-str">"POST"</span>,
+    headers: { <span class="tok-fn">Authorization</span>: <span class="tok-str">`Bearer ${token}`</span> },
+    body: <span class="tok-fn">JSON</span>.<span class="tok-fn">stringify</span>(program),
+  });
+  <span class="tok-com">// upstream error bodies go straight back</span>
+  <span class="tok-kw">return</span> res.<span class="tok-fn">json</span>();
+}</pre>
+                <div class="code-caption">
+                  The caller picks the host and the credential, nothing is validated, and internal
+                  error details are echoed to whoever asked.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Identify, validate, authorize, mutate</div>
+
+              <div class="snippet" data-content-id="19-network-boundary::snippet::12">
+                <pre
+                  class="code v-good"
+                ><span class="filename">app/programs/actions.ts</span><span class="tok-dir">"use server"</span>;
+<span class="tok-kw">const</span> <span class="tok-fn">Input</span> = z.<span class="tok-fn">object</span>({
+  id: z.<span class="tok-kw">string</span>(),
+  title: z.<span class="tok-kw">string</span>().<span class="tok-fn">min</span>(1).<span class="tok-fn">max</span>(120),
+});
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">saveProgram</span>(raw: <span class="tok-kw">unknown</span>) {
+  <span class="tok-kw">const</span> { userId } = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">const</span> input = <span class="tok-fn">Input</span>.<span class="tok-fn">safeParse</span>(raw);
+  <span class="tok-kw">if</span> (!input.success) <span class="tok-kw">return</span> { error: <span class="tok-str">"Invalid"</span> };
+  <span class="tok-kw">const</span> { id } = input.data;
+  <span class="tok-kw">if</span> (!(<span class="tok-kw">await</span> <span class="tok-fn">canManage</span>(userId, id))) <span class="tok-fn">forbidden</span>();
+
+  <span class="tok-kw">await</span> programs.<span class="tok-fn">update</span>(input.data);
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${id}`</span>);
+  <span class="tok-kw">return</span> { ok: <span class="tok-kw">true</span> };
+}</pre>
+                <div class="code-caption">
+                  Identity comes from the session, the host and credentials from server config, and
+                  the caller gets a small result value, not an upstream error.
+                </div>
+              </div>
+            </div>
+          </div>
+          <p data-content-id="19-network-boundary::p::12">
+            Two more habits follow from "public endpoint". Expensive actions and handlers deserve
+            rate limits like any other endpoint. And actions are for writes: they run one at a time
+            per client and are always POSTs, so using them to load data (a list for a dropdown, a
+            page of results) gives up caching and parallelism for no benefit. Reads belong in server
+            components, or in a route handler when the browser has to start them.
+          </p>
+
+          <h2 id="client-fetching" data-content-id="19-network-boundary::h2::7">
+            19.7 When the browser must fetch, it fetches from you
+          </h2>
+          <p data-content-id="19-network-boundary::p::13">
+            Some data genuinely has to be requested from the browser (<a
+              href="16-dedupe-caching.html#when-client"
+              >§16.7</a
+            >): results for what the user is typing right now, the next page of an infinite list, a
+            job status that changes while they watch. <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> These are legitimate, and they still
+            don't justify calling the external service from the browser. The browser calls
+            <strong>your</strong> route handler; the handler verifies the session, calls the data
+            layer (which holds the credentials and can cache), and returns a DTO.
+          </p>
+
+          <div class="snippet" data-content-id="19-network-boundary::snippet::4">
+            <pre
+              class="code v-good"
+            ><span class="filename">app/api/learners/search/route.ts</span><span class="tok-kw">import type</span> { <span class="tok-fn">NextRequest</span> } <span class="tok-kw">from</span> <span class="tok-str">"next/server"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">GET</span>(req: <span class="tok-fn">NextRequest</span>) {
+  <span class="tok-kw">const</span> { userId } = <span class="tok-kw">await</span> <span class="tok-fn">verifySession</span>();
+  <span class="tok-kw">const</span> q = req.nextUrl.searchParams.<span class="tok-fn">get</span>(<span class="tok-str">"q"</span>) ?? <span class="tok-str">""</span>;
+  <span class="tok-kw">if</span> (q.<span class="tok-fn">trim</span>().length &lt; 2) <span class="tok-kw">return</span> <span class="tok-fn">Response</span>.<span class="tok-fn">json</span>([]);
+  <span class="tok-kw">return</span> <span class="tok-fn">Response</span>.<span class="tok-fn">json</span>(<span class="tok-kw">await</span> <span class="tok-fn">searchLearners</span>(userId, q));
+}</pre>
+          </div>
+
+          <div class="snippet" data-content-id="19-network-boundary::snippet::5">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/learners/LearnerSearch.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> useSWR <span class="tok-kw">from</span> <span class="tok-str">"swr"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">LearnerSearch</span>() {
+  <span class="tok-kw">const</span> [q, setQ] = <span class="tok-fn">useState</span>(<span class="tok-str">""</span>);
+  <span class="tok-kw">const</span> term = <span class="tok-fn">useDeferredValue</span>(q);
+  <span class="tok-kw">const</span> key = term.length &gt; 1 ? <span class="tok-str">`/api/learners/search?q=${encodeURIComponent(term)}`</span> : <span class="tok-kw">null</span>;
+  <span class="tok-kw">const</span> { data } = <span class="tok-fn">useSWR</span>(key, fetcher, { keepPreviousData: <span class="tok-kw">true</span> });
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Combobox</span> <span class="tok-prop">value</span>={q} <span class="tok-prop">onValueChange</span>={setQ}&gt;
+      &lt;<span class="tok-fn">SearchResults</span> <span class="tok-prop">results</span>={data ?? []} /&gt;
+    &lt;/<span class="tok-fn">Combobox</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              Same origin, no credentials in the browser, and the external search service is an
+              implementation detail of <code>searchLearners</code>. Polling is the same shape with
+              <code>refreshInterval</code>; infinite scroll renders the first page on the server and
+              fetches the rest from a handler.
+            </div>
+          </div>
+
+          <p data-content-id="19-network-boundary::p::14">
+            This is not the pass-through proxy from
+            <a href="22-anatomy-client-first-app.html#pattern-1">§22</a>. That anti-pattern is a
+            handler that exists only to forward a token so the browser can load data the server
+            could have rendered. A handler earns its place when the request is genuinely born in the
+            browser, or when the caller is not your UI at all: a webhook, a partner integration, a
+            mobile client. For everything else there is a better path:
+          </p>
+          <table class="tbl" data-content-id="19-network-boundary::table::2">
+            <thead>
+              <tr>
+                <th style="width: 40%">The need</th>
+                <th>The path</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Data that is part of what the page is</td>
+                <td>Server component calls the data layer.</td>
+              </tr>
+              <tr>
+                <td>A user's write</td>
+                <td>Server action calls the data layer, then <code>updateTag</code>.</td>
+              </tr>
+              <tr>
+                <td>Data born from typing, scrolling or polling</td>
+                <td>Client hook calls your route handler, which calls the data layer.</td>
+              </tr>
+              <tr>
+                <td>An external caller (webhook, integration)</td>
+                <td>
+                  Route handler, authenticated for that caller;
+                  <code>revalidateTag(tag, "max")</code> if it changes data.
+                </td>
+              </tr>
+              <tr>
+                <td>The browser calling the external service</td>
+                <td><strong>Never.</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2 id="proxy" data-content-id="19-network-boundary::h2::8">
+            19.8 The proxy is a thin gate
+          </h2>
+          <p data-content-id="19-network-boundary::p::15">
+            Next.js 16 renamed <code>middleware.ts</code> to <code>proxy.ts</code>, and the new name
+            is a good description of the job: a thin layer in front of every request.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-very">Very important</span> It runs on every navigation and every
+            prefetch, so it is the wrong place for an application. Proxies that accumulate hundreds
+            of lines of entitlement rules, database lookups per request, path regexes that serve as
+            the real access control, and legacy redirect tables slow every request down and still
+            leave route handlers protected only by whether the matcher happened to cover them.
+          </p>
+
+          <div class="snippet" data-content-id="19-network-boundary::snippet::6">
+            <pre
+              class="code v-good"
+            ><span class="filename">proxy.ts</span><span class="tok-kw">import</span> { <span class="tok-fn">NextResponse</span>, <span class="tok-kw">type</span> <span class="tok-fn">NextRequest</span> } <span class="tok-kw">from</span> <span class="tok-str">"next/server"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">proxy</span>(req: <span class="tok-fn">NextRequest</span>) {
+  <span class="tok-com">// Optimistic only: is there a session at all? The data layer decides the rest.</span>
+  <span class="tok-kw">if</span> (!req.cookies.<span class="tok-fn">has</span>(<span class="tok-str">"session"</span>)) {
+    <span class="tok-kw">return</span> <span class="tok-fn">NextResponse</span>.<span class="tok-fn">redirect</span>(<span class="tok-kw">new</span> <span class="tok-fn">URL</span>(<span class="tok-str">"/login"</span>, req.url));
+  }
+}
+
+<span class="tok-kw">export const</span> config = {
+  matcher: [<span class="tok-str">"/((?!login|api/webhooks|_next|favicon.ico).*)"</span>],
+};</pre>
+            <div class="code-caption">
+              The proxy makes a cheap, cookie-only redirect for signed-out users. Real authorization
+              lives in the data layer (<a href="#dal">§19.4</a>), and static redirects live in the
+              <code>redirects</code> option of <code>next.config</code>.
+            </div>
+          </div>
+
+          <p data-content-id="19-network-boundary::p::16">
+            One proxy habit deserves its own warning: injecting the pathname into a request header
+            so layouts can read it and look up their title or chrome from a central registry.
+            Layouts don't re-render on navigation between their children, so the header they read
+            goes stale after the first soft navigation, and reading headers forces the whole subtree
+            to render dynamically. Per-route configuration belongs with the route: pages receive
+            <code>params</code>, metadata comes from <code>generateMetadata</code>, and the rare
+            piece of chrome that depends on the current path reads <code>usePathname()</code> in a
+            small client leaf.
+          </p>
+
+          <h2 id="rules" data-content-id="19-network-boundary::h2::9">The rules</h2>
+          <table class="tbl" data-content-id="19-network-boundary::table::3">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Scope</th>
+                <th>Importance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>The browser only ever talks to your app.</strong> Never call an external
+                  service from client code.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Credentials never reach the browser</strong>: opaque HttpOnly session,
+                  upstream tokens attached server-side, no secrets behind
+                  <code>NEXT_PUBLIC_</code> or the config <code>env</code> block.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>One <code>server-only</code> data access layer</strong>, one function per
+                  resource: session, authorization, credentials, caching and DTOs all live there.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Every server action is a public endpoint</strong>: identity from the
+                  session, validated input, an authorization check, then mutate and
+                  <code>updateTag</code>. Never accept hosts, tokens or keys as arguments.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Browser-born fetches (search, polling, infinite scroll) go to
+                  <strong>your</strong> route handlers, which call the data layer.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>Shape queries for the page: batch on the server, no per-row fetching.</td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  The proxy stays thin: an optimistic session redirect, nothing that queries data or
+                  decides entitlements.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout callout-info" data-content-id="19-network-boundary::callout::1">
+            <div class="callout-title">Where to go deeper</div>
+
+            <p>
+              Next.js docs:
+              <a
+                href="https://nextjs.org/docs/app/guides/data-security"
+                target="_blank"
+                rel="noopener"
+                >Data Security</a
+              >
+              ·
+              <a
+                href="https://nextjs.org/docs/app/guides/authentication"
+                target="_blank"
+                rel="noopener"
+                >Authentication</a
+              >
+              (the data access layer) ·
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/route"
+                target="_blank"
+                rel="noopener"
+                >Route Handlers</a
+              >
+              ·
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/proxy"
+                target="_blank"
+                rel="noopener"
+                >proxy.ts</a
+              >
+              ·
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/forbidden"
+                target="_blank"
+                rel="noopener"
+                >forbidden</a
+              >. Full list in <a href="24-references.html">§24</a>.
+            </p>
+          </div>
+
+          <div
+            id="pager"
+            data-prev-href="18-state-management.html"
+            data-prev-label="18. State Management"
+            data-next-href="20-component-library-design.html"
+            data-next-label="20. Component Library Design"
+          ></div>
+        </div>
+      </main>
+    </div>
+
+    <script defer src="../assets/search-index.js"></script>
+    <script src="../assets/nav.js"></script>
+  </body>
+</html>

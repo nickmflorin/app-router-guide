@@ -1,0 +1,2137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimize the Wires - App Router Guide</title>
+    <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar">
+        <a class="brand" href="../index.html" title="Back to the table of contents">
+          <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+              <img class="mark" src="../assets/logomark.svg" alt="The App Router Guide" />
+              <div class="brand-title">App Router Guide</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0px; padding-left: 34px">
+              <div class="brand-sub">NextJS 16 App Router &middot; React 19</div>
+            </div>
+          </div>
+          <svg class="brand-go" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="2.5" cy="3.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="3.5"
+              x2="14"
+              y2="3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="8" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="8"
+              x2="14"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="12.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="12.5"
+              x2="14"
+              y2="12.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+          </svg>
+        </a>
+        <div class="side-search">
+          <input
+            id="side-search-input"
+            type="search"
+            placeholder="Search the guide…  /"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search the guide"
+          />
+          <button
+            id="side-search-clear"
+            class="side-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+              <path
+                d="M 2.5 2.5 L 11.5 11.5 M 11.5 2.5 L 2.5 11.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                fill="none"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div id="side-scroll" class="side-scroll">
+          <div id="side-search-results" hidden></div>
+          <div id="side-toc">
+            <div class="part-label">Foundation</div>
+            <a class="toc-item" href="01-introduction.html">
+              <span class="n">1</span>
+              Introduction </a
+            ><a class="toc-item" href="02-goals.html">
+              <span class="n">2</span>
+              The Goals </a
+            ><a class="toc-item" href="03-mental-model.html">
+              <span class="n">3</span>
+              The Mental Model
+            </a>
+            <div class="part-label">Part A: Maximize the Known</div>
+            <a class="toc-item" href="04-ssr.html">
+              <span class="n">4</span>
+              Server-Side Rendering </a
+            ><a class="toc-item" href="05-client-server-boundaries.html">
+              <span class="n">5</span>
+              Client/Server Boundaries </a
+            ><a class="toc-item" href="06-bootstrapping-first-paint.html">
+              <span class="n">6</span>
+              Bootstrapping the First Paint </a
+            ><a class="toc-item" href="07-first-render-js.html">
+              <span class="n">7</span>
+              First-Render JavaScript </a
+            ><a class="toc-item" href="08-bundle-size-code-splitting.html">
+              <span class="n">8</span>
+              Bundle Size &amp; Code Splitting </a
+            ><a class="toc-item" href="09-server-resolvable-state.html">
+              <span class="n">9</span>
+              Server-Resolvable State
+            </a>
+            <div class="part-label">Part B: Contain the Unknown</div>
+            <a class="toc-item" href="10-containers-content-shifting.html">
+              <span class="n">10</span>
+              Containers &amp; Content Shifting </a
+            ><a class="toc-item" href="11-suspense-streaming.html">
+              <span class="n">11</span>
+              Suspense &amp; Streaming </a
+            ><a class="toc-item" href="12-error-boundaries.html">
+              <span class="n">12</span>
+              Error Boundaries </a
+            ><a class="toc-item" href="13-designing-for-the-unknown.html">
+              <span class="n">13</span>
+              Designing for the Unknown </a
+            ><a class="toc-item" href="14-blocking-requests.html">
+              <span class="n">14</span>
+              Blocking Requests
+            </a>
+            <div class="part-label">Part C: Decouple the Parts</div>
+            <a class="toc-item current" href="15-minimize-the-wires.html">
+              <span class="n">15</span>
+              Minimize the Wires </a
+            ><a class="toc-item" href="16-dedupe-caching.html">
+              <span class="n">16</span>
+              Dedupe &amp; Caching </a
+            ><a class="toc-item" href="17-component-breakdown.html">
+              <span class="n">17</span>
+              Component Breakdown
+            </a>
+            <div class="part-label">Part D: Own the Data</div>
+            <a class="toc-item" href="18-state-management.html">
+              <span class="n">18</span>
+              State Management </a
+            ><a class="toc-item" href="19-network-boundary.html">
+              <span class="n">19</span>
+              The Network Boundary </a
+            ><a class="toc-item" href="20-component-library-design.html">
+              <span class="n">20</span>
+              Component Library Design
+            </a>
+            <div class="part-label">Part E: Applied</div>
+            <a class="toc-item" href="21-signs-doing-it-wrong.html">
+              <span class="n">21</span>
+              Signs You&#39;re Doing It Wrong </a
+            ><a class="toc-item" href="22-anatomy-client-first-app.html">
+              <span class="n">22</span>
+              Anatomy of a Client-First App
+            </a>
+            <div class="part-label">Appendix</div>
+            <a class="toc-item" href="23-new-primitives.html">
+              <span class="n">23</span>
+              New Primitives </a
+            ><a class="toc-item" href="24-references.html">
+              <span class="n">24</span>
+              References
+            </a>
+          </div>
+        </div>
+      </nav>
+      <main class="content">
+        <div class="content-inner">
+          <div class="kicker">Chapter 15 · Part C: Decouple the Parts</div>
+          <h1 data-content-id="15-minimize-the-wires::h1::1">Minimize the Wires</h1>
+          <p class="lede" data-content-id="15-minimize-the-wires::p::1">
+            Every prop, callback, and context read is a wire: a dependency connecting two parts of
+            the UI. Wires are not free: each one couples a component's future to its neighbors'.
+            This chapter is about keeping components independent, and why repetition beats plumbing.
+          </p>
+
+          <h2 id="cost" data-content-id="15-minimize-the-wires::h2::1">15.1 The cost of a wire</h2>
+          <p data-content-id="15-minimize-the-wires::p::2">
+            When a parent fetches data and passes it down, the parent stops being a layout concern
+            and becomes a <strong>data router</strong>. It must know what every descendant needs,
+            fetch the union of it, and thread it through. And from that moment, three components
+            change together forever. Child B needs one more field? You edit Child B, the parent's
+            fetch, and the prop signature in between. Multiply by every feature for the life of the
+            product and the parent becomes what this guide calls a <em>coupling layer</em>: a
+            component whose main job is re-wiring everyone else's requirements.
+          </p>
+          <p data-content-id="15-minimize-the-wires::p::3">
+            The rule that falls out of this is blunt:
+            <strong>never pass a child anything the parent does not itself need.</strong>
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span> If the parent isn't using the data
+            (isn't branching on it, isn't laying it out), the parent is just a wire, and wires
+            should be deleted. Legitimate exceptions: identity (an <code>id</code> the child will
+            use to ask its own questions), composition (<code>children</code> and other slots), and
+            configuration the parent genuinely owns (a variant, a size).
+          </p>
+
+          <figure class="diagram" data-content-id="15-minimize-the-wires::diagram::1">
+            <svg
+              viewBox="0 0 720 371"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="aG"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+                <marker
+                  id="aB"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-blue"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <!-- headers -->
+              <text
+                class="fill-dg-red"
+                x="170"
+                y="14"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Prop drilling: the coupling layer
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="530"
+                y="14"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Independent components
+              </text>
+              <line class="stroke-dg-line" x1="360" y1="2" x2="360" y2="369"></line>
+
+              <!-- LEFT: bad -->
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="100"
+                y="30"
+                width="140"
+                height="36"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="170" y="52" font-size="11.5" text-anchor="middle">
+                fetch: everything
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="170"
+                y1="66"
+                x2="170"
+                y2="104"
+                stroke-width="1.5"
+                marker-end="url(#aG)"
+              ></line>
+              <text class="fill-dg-muted" x="180" y="90" font-size="10">all the data</text>
+
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="85"
+                y="108"
+                width="170"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-red"
+                x="170"
+                y="126"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Parent
+              </text>
+              <text class="fill-dg-red" x="170" y="140" font-size="9.5" text-anchor="middle">
+                knows everyone's requirements
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="135"
+                y1="148"
+                x2="93"
+                y2="212"
+                stroke-width="1.5"
+                marker-end="url(#aG)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="205"
+                y1="148"
+                x2="247"
+                y2="212"
+                stroke-width="1.5"
+                marker-end="url(#aG)"
+              ></line>
+              <text class="fill-dg-muted" x="99" y="187" font-size="10" text-anchor="end">
+                props &amp; data
+              </text>
+              <text class="fill-dg-muted" x="241" y="187" font-size="10">props &amp; data</text>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="28"
+                y="218"
+                width="120"
+                height="36"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="88" y="240" font-size="11.5" text-anchor="middle">
+                Child A
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="192"
+                y="218"
+                width="120"
+                height="36"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="252" y="240" font-size="11.5" text-anchor="middle">
+                Child B
+              </text>
+
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="30"
+                y="280"
+                width="280"
+                height="86"
+                rx="8"
+                stroke-dasharray="4 3"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="170"
+                y="301"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                When Child B's needs change:
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="170"
+                y="319"
+                font-size="10"
+                text-anchor="middle"
+              >
+                edit Child B → Parent's fetch → the props
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="170"
+                y="337"
+                font-size="10"
+                text-anchor="middle"
+              >
+                3 files every time · Parent re-renders everyone
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="170"
+                y="355"
+                font-size="10"
+                text-anchor="middle"
+              >
+                children are unusable without this exact Parent
+              </text>
+
+              <!-- RIGHT: good -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="410"
+                y="30"
+                width="240"
+                height="36"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="530"
+                y="47"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Data layer (deduped)
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="530"
+                y="60"
+                font-size="9.5"
+                text-anchor="middle"
+              >
+                getProgram(id) · 1 real request
+              </text>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="455"
+                y="108"
+                width="150"
+                height="40"
+                rx="7"
+              ></rect>
+              <text
+                class="fill-dg-ink"
+                x="530"
+                y="126"
+                font-size="11.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Parent
+              </text>
+              <text class="fill-dg-muted" x="530" y="140" font-size="9.5" text-anchor="middle">
+                layout only
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="495"
+                y1="148"
+                x2="467"
+                y2="212"
+                stroke-width="1.5"
+                marker-end="url(#aG)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="565"
+                y1="148"
+                x2="593"
+                y2="212"
+                stroke-width="1.5"
+                marker-end="url(#aG)"
+              ></line>
+              <text class="fill-dg-muted" x="491" y="187" font-size="10">id only</text>
+              <text class="fill-dg-muted" x="569" y="187" font-size="10" text-anchor="end">
+                id only
+              </text>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="384"
+                y="218"
+                width="122"
+                height="36"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="445" y="240" font-size="11.5" text-anchor="middle">
+                Child A
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="554"
+                y="218"
+                width="122"
+                height="36"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="615" y="240" font-size="11.5" text-anchor="middle">
+                Child B
+              </text>
+
+              <!-- children ask data layer directly -->
+              <line
+                class="stroke-dg-blue"
+                x1="430"
+                y1="218"
+                x2="430"
+                y2="71"
+                stroke-width="1.5"
+                marker-end="url(#aB)"
+              ></line>
+              <line
+                class="stroke-dg-blue"
+                x1="630"
+                y1="218"
+                x2="630"
+                y2="71"
+                stroke-width="1.5"
+                marker-end="url(#aB)"
+              ></line>
+              <text class="fill-dg-blue" x="418" y="138" font-size="10" text-anchor="end">
+                asks itself
+              </text>
+              <text class="fill-dg-blue" x="642" y="138" font-size="10">asks itself</text>
+
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="390"
+                y="280"
+                width="280"
+                height="86"
+                rx="8"
+                stroke-dasharray="4 3"
+              ></rect>
+              <text
+                class="fill-dg-green-ink"
+                x="530"
+                y="301"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                When Child B's needs change:
+              </text>
+              <text class="fill-dg-green" x="530" y="319" font-size="10" text-anchor="middle">
+                edit Child B. Done: 1 file
+              </text>
+              <text class="fill-dg-green" x="530" y="337" font-size="10" text-anchor="middle">
+                Parent never re-renders for data it doesn't use
+              </text>
+              <text class="fill-dg-green" x="530" y="355" font-size="10" text-anchor="middle">
+                children are portable - drop them anywhere
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart TB
+  subgraph DR["Prop drilling: the coupling layer"]
+    direction TB
+    DF("fetch: everything · all the data"):::amber
+    DF --> DPar("Parent: knows everyone's requirements"):::amber
+    DPar -->|"props & data"| DA("Child A"):::neutral
+    DPar -->|"props & data"| DB("Child B"):::neutral
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style DR fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+%%split%%
+flowchart TB
+  subgraph IN["Independent components"]
+    direction TB
+    IP("Parent: layout only"):::blue
+    IP -->|"id only"| IA("Child A: asks itself"):::green
+    IP -->|"id only"| IB("Child B: asks itself"):::green
+    IA --> DL("Data layer, deduped<br/>getProgram(id) · 1 real request"):::blue
+    IB --> DL
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style IN fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+            </template>
+            <figcaption>
+              The same three components, wired two ways. Left: the parent fetches once and drills:
+              every requirement change touches three files. Right: children ask the data layer
+              themselves; the dedupe layer (<a href="16-dedupe-caching.html">§16</a>) collapses
+              their identical questions into one real request.
+            </figcaption>
+          </figure>
+
+          <h2 id="repetition" data-content-id="15-minimize-the-wires::h2::2">
+            15.2 Repetition over dependency
+          </h2>
+          <p data-content-id="15-minimize-the-wires::p::4">
+            The instinct that produces drilling is a good one:
+            <em>don't fetch the same thing twice</em>. For most of React's history, the only way to
+            honor it was to fetch once at the top and share downward. Hooks and context were the
+            first crack in that constraint; in Next, deduped fetches and cached functions remove it
+            entirely.
+            <strong
+              >It is better for two components to ask the same question independently than to be
+              wired together</strong
+            >, because the framework guarantees the question is only answered once per request.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-very">Very important</span>
+          </p>
+
+          <div class="compare" data-content-id="15-minimize-the-wires::compare::1">
+            <div class="bad">
+              <div class="col-label">✕ Parent as data router</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::4">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">app/programs/[id]/page.tsx</span><span class="tok-kw">export default async function</span> <span class="tok-fn">Page</span>({ params }) {
+  <span class="tok-kw">const</span> { id } = <span class="tok-kw">await</span> params;
+  <span class="tok-com">// This fetches the union of every child's needs.</span>
+  <span class="tok-kw">const</span> program = <span class="tok-kw">await</span> <span class="tok-fn">getProgram</span>(id);
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">ProgramHeader</span>
+        <span class="tok-prop">name</span>={program.name}
+        <span class="tok-prop">status</span>={program.status}
+        <span class="tok-prop">sponsor</span>={program.sponsor} /&gt;
+      &lt;<span class="tok-fn">ProgramStats</span>
+        <span class="tok-prop">enrolled</span>={program.enrolledCount}
+        <span class="tok-prop">completed</span>={program.completedCount} /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  The Header needs one more field? Edit Header, Page, and <code>getProgram</code>:
+                  three files, every time.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Independent children, deduped data layer</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::5">
+                <pre
+                  class="code v-good"
+                ><span class="filename">app/programs/[id]/page.tsx</span><span class="tok-kw">export default async function</span> <span class="tok-fn">Page</span>({ params }) {
+  <span class="tok-kw">const</span> { id } = <span class="tok-kw">await</span> params;
+  <span class="tok-com">// The only wire is identity.</span>
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">ProgramHeader</span> <span class="tok-prop">programId</span>={id} /&gt;
+      &lt;<span class="tok-fn">ProgramStats</span>  <span class="tok-prop">programId</span>={id} /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+              </div>
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::6">
+                <pre
+                  class="code v-good"
+                ><span class="filename">components/program/ProgramHeader.tsx</span><span class="tok-kw">export async function</span> <span class="tok-fn">ProgramHeader</span>({ programId }) {
+  <span class="tok-com">/* It asks for itself; the dedupe layer
+     makes this free (§16). */</span>
+  <span class="tok-kw">const</span> program = <span class="tok-kw">await</span> <span class="tok-fn">getProgram</span>(programId);
+  <span class="tok-kw">return</span> &lt;header&gt;{program.name} …&lt;/header&gt;;
+}</pre>
+              </div>
+            </div>
+          </div>
+          <p data-content-id="15-minimize-the-wires::p::5">
+            Both <code>ProgramHeader</code> and <code>ProgramStats</code> call
+            <code>getProgram(id)</code>; only one real request happens, because the data layer is
+            deduped (<a href="16-dedupe-caching.html">§16</a> covers the mechanics:
+            <a href="https://react.dev/reference/react/cache" target="_blank" rel="noopener"
+              ><code>cache()</code></a
+            >, fetch dedupe, SWR keys). The page went from a data router back to what it should be:
+            structure. And each child is now <strong>portable</strong>: drop it into any page, any
+            parallel route, any dialog, hand it an id, and it works.
+          </p>
+
+          <div class="callout callout-info" data-content-id="15-minimize-the-wires::callout::1">
+            <div class="callout-title">This works on both sides of the boundary</div>
+
+            <p>
+              Server-side, independence is free via <code>React.cache()</code> and fetch dedupe.
+              Client-side, the same pattern holds with <code>useSWR</code>/React Query: two
+              components calling <code>useProgram(id)</code> share one cache entry and one request.
+              What you should <em>not</em> do is hand-roll it: a fetch in an effect has no dedupe
+              layer, so drilling becomes "necessary" again. The anti-patterns feed each other.
+            </p>
+          </div>
+
+          <p data-content-id="15-minimize-the-wires::p::6">
+            One instinct still fights this: the components don't need the <em>same</em> data, so
+            sharing one query feels wasteful. Picture the page-level header and the page-level
+            content area of a program page. The header needs <code>name</code> and
+            <code>status</code>; the content area needs <code>description</code> and
+            <code>status</code>. Overlapping, but not identical, and the old instinct says either
+            drill one fetch down from the page or write two narrow queries so nobody over-fetches.
+            Resist both.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-very">Very important</span> When the difference between the
+            fields is not meaningfully more expensive to query (and for columns on the same row, it
+            almost never is), both components should call <strong>the same canonical query</strong>,
+            redundant fields and all. Dedupe collapses the two calls into one execution, so the page
+            pays for one query either way; the redundancy costs nothing, and what it buys is the
+            decoupling: each region asks for itself, neither knows the other exists, and no wire or
+            bespoke per-component query has to be maintained.
+          </p>
+
+          <figure class="diagram" data-content-id="15-minimize-the-wires::diagram::2">
+            <svg
+              viewBox="0 0 720 281"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="aShq"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <text
+                class="fill-dg-ink"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Two page regions, one canonical query
+              </text>
+
+              <!-- browser mockup -->
+              <!-- data-lint-ignore: browser scene - chrome bar sits above the content grid -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                data-lint-ignore="scene"
+                x="20"
+                y="26"
+                width="380"
+                height="252"
+                rx="8"
+              ></rect>
+              <circle class="fill-dg-border" cx="38" cy="40" r="4"></circle>
+              <circle class="fill-dg-border" cx="52" cy="40" r="4"></circle>
+              <rect
+                class="fill-dg-fill stroke-dg-line"
+                x="64"
+                y="32"
+                width="180"
+                height="16"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-gray" x="74" y="44" font-size="9">…/programs/42</text>
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="32"
+                y="56"
+                width="356"
+                height="210"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-gray" x="44" y="70" font-size="9">app layout (shell)</text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="44"
+                y="80"
+                width="332"
+                height="40"
+                rx="5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="56"
+                y="95"
+                font-size="9.5"
+                dominant-baseline="central"
+              >
+                ProgramHeader
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="56"
+                y="109"
+                font-size="8.5"
+                dominant-baseline="central"
+              >
+                needs: name · status
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="44"
+                y="128"
+                width="332"
+                height="126"
+                rx="5"
+              ></rect>
+              <text
+                class="fill-dg-green-ink"
+                x="56"
+                y="143"
+                font-size="9.5"
+                dominant-baseline="central"
+              >
+                ProgramDetails
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="56"
+                y="157"
+                font-size="8.5"
+                dominant-baseline="central"
+              >
+                needs: description · status
+              </text>
+              <rect class="fill-dg-green-skel" x="56" y="170" width="308" height="9" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="56" y="186" width="308" height="9" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="56" y="202" width="236" height="9" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="56" y="218" width="308" height="9" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="56" y="234" width="268" height="9" rx="3"></rect>
+
+              <!-- both regions ask the same question -->
+              <path
+                class="stroke-dg-gray"
+                d="M 376 100 L 440 100 L 440 114 L 472 114"
+                fill="none"
+                stroke-width="1.5"
+                marker-end="url(#aShq)"
+              ></path>
+              <path
+                class="stroke-dg-gray"
+                d="M 376 150 L 440 150 L 440 136 L 472 136"
+                fill="none"
+                stroke-width="1.5"
+                marker-end="url(#aShq)"
+              ></path>
+
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="476"
+                y="96"
+                width="224"
+                height="58"
+                rx="8"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="588"
+                y="116"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                getProgram(42)
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="588"
+                y="132"
+                font-size="9"
+                text-anchor="middle"
+              >
+                asked twice · React.cache(): runs once
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="588"
+                y1="154"
+                x2="588"
+                y2="192"
+                stroke-width="1.5"
+                marker-end="url(#aShq)"
+              ></line>
+
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="518"
+                y="196"
+                width="140"
+                height="40"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="588" y="212" font-size="10" text-anchor="middle">
+                database
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="588"
+                y="227"
+                font-size="9"
+                text-anchor="middle"
+              >
+                1 query, total
+              </text>
+
+              <text
+                class="fill-dg-green-ink"
+                x="560"
+                y="262"
+                font-size="9.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                the overlap is free; the decoupling is the point
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  subgraph PG["/programs/42"]
+    direction TB
+    hh("ProgramHeader<br/>needs: name · status"):::blue
+    cc("ProgramDetails<br/>needs: description · status"):::green
+  end
+  hh --> Q("getProgram(42)<br/>asked twice · React.cache(): runs once"):::blue
+  cc --> Q
+  Q --> DB("database · 1 query, total"):::amber
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style PG fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+</pre>
+            </template>
+            <figcaption>
+              Two regions of the same page, needing overlapping-but-different fields of the same
+              program. Each calls the one canonical <code>getProgram(42)</code> and reads the fields
+              it cares about; the cache collapses the two calls into a single execution, so the
+              database sees one query either way. Writing two narrow queries (or drilling one fetch
+              down from the page) would save nothing measurable and cost the independence: with the
+              shared query, either region can move, stream, or disappear without the other noticing.
+              The same logic holds client-side with a shared SWR key (<a
+                href="16-dedupe-caching.html#client"
+                >§16.3</a
+              >).
+            </figcaption>
+          </figure>
+
+          <p data-content-id="15-minimize-the-wires::p::7">
+            The same two regions also split cleanly along <em>route</em> lines. If the details
+            region should change with nested sub-views (activity, history, settings) while the
+            header stays put, make the regions
+            <strong
+              ><a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes"
+                target="_blank"
+                rel="noopener"
+                >parallel-route slots</a
+              ></strong
+            >
+            (<a href="14-blocking-requests.html#parallel-routes">§14.3</a>): the layout renders
+            <code>@header</code> and <code>@details</code> side by side, and
+            <code>@details</code> carries its own sub-routes, so a navigation swaps only that slot.
+            The dedupe holds across the split: both slots render in the same server request, so
+            their <code>getProgram(42)</code> calls still collapse into one execution.
+          </p>
+
+          <div class="snippet" data-content-id="15-minimize-the-wires::snippet::1">
+            <pre
+              class="code v-good"
+            ><span class="filename">app/programs/[programId]/ - the regions become slots; only @details navigates</span>[programId]/
+├── layout.tsx             <span class="tok-com">renders {header} + {details}</span>
+├── @header/
+│   ├── page.tsx           <span class="tok-com">getProgram(42): name · status</span>
+│   └── default.tsx
+└── @details/
+    ├── page.tsx           <span class="tok-com">getProgram(42): description · status</span>
+    ├── activity/page.tsx  <span class="tok-com">/programs/[id]/activity: only this slot changes</span>
+    └── default.tsx</pre>
+            <div class="code-caption">
+              Navigating to a nested sub-view re-renders the <code>@details</code> subtree alone;
+              the header slot keeps its state on soft navigations (<a
+                href="14-blocking-requests.html#slot-subroutes"
+                >§14.3</a
+              >) and falls back to its <code>default.tsx</code> on hard loads. Each slot still asks
+              the canonical question for itself, and the request-scoped cache still answers it once.
+            </div>
+          </div>
+
+          <h2 id="streaming" data-content-id="15-minimize-the-wires::h2::3">
+            15.3 Independence changes how the page streams
+          </h2>
+          <p data-content-id="15-minimize-the-wires::p::8">
+            Wiring isn't just a maintenance cost; it determines where your Suspense boundaries
+            <em>can go</em>. A boundary must sit above whatever awaits. If the parent fetches and
+            drills, the boundary is forced above the parent: the whole subtree is one all-or-nothing
+            unit, gated by its slowest request. If children fetch for themselves, each child gets
+            its own boundary inside the parent: the structure renders instantly and each region
+            streams in as its answer arrives.
+          </p>
+
+          <figure class="diagram" data-content-id="15-minimize-the-wires::diagram::3">
+            <svg
+              viewBox="0 0 720 276"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <text
+                class="fill-dg-red"
+                x="170"
+                y="14"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Parent fetches &amp; drills
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="530"
+                y="14"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Children fetch for themselves
+              </text>
+              <line class="stroke-dg-line" x1="360" y1="2" x2="360" y2="274"></line>
+
+              <!-- LEFT -->
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="40"
+                y="32"
+                width="260"
+                height="212"
+                rx="9"
+                stroke-width="1.5"
+                stroke-dasharray="6 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="170" y="54" font-size="11" text-anchor="middle">
+                ⏳ Suspense: forced above Parent
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="60"
+                y="68"
+                width="220"
+                height="160"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="170" y="90" font-size="11.5" text-anchor="middle">
+                Parent (awaits everything)
+              </text>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="76"
+                y="104"
+                width="188"
+                height="50"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-muted" x="170" y="133" font-size="11" text-anchor="middle">
+                Child A
+              </text>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="76"
+                y="166"
+                width="188"
+                height="50"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-muted" x="170" y="195" font-size="11" text-anchor="middle">
+                Child B
+              </text>
+              <text class="fill-dg-red" x="170" y="268" font-size="10.5" text-anchor="middle">
+                one unit · gated by the slowest fetch · all-or-nothing
+              </text>
+
+              <!-- RIGHT -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="420"
+                y="32"
+                width="220"
+                height="212"
+                rx="7"
+              ></rect>
+              <text class="fill-dg-ink" x="530" y="54" font-size="11.5" text-anchor="middle">
+                Parent: renders instantly
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="436"
+                y="68"
+                width="188"
+                height="76"
+                rx="7"
+                stroke-width="1.5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="530" y="88" font-size="10.5" text-anchor="middle">
+                ⏳ Suspense
+              </text>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="448"
+                y="96"
+                width="164"
+                height="38"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-ink" x="530" y="119" font-size="11" text-anchor="middle">
+                Child A: self-fetching
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="436"
+                y="156"
+                width="188"
+                height="76"
+                rx="7"
+                stroke-width="1.5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="530" y="176" font-size="10.5" text-anchor="middle">
+                ⏳ Suspense
+              </text>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="448"
+                y="184"
+                width="164"
+                height="38"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-ink" x="530" y="207" font-size="11" text-anchor="middle">
+                Child B: self-fetching
+              </text>
+              <text class="fill-dg-green" x="530" y="268" font-size="10.5" text-anchor="middle">
+                independent units · each streams when ready
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>
+flowchart TB
+  subgraph ON["Parent fetches & drills"]
+    direction TB
+    OS("⏳ Suspense: forced above Parent"):::amberdash
+    OS --> OP("Parent: awaits everything"):::amber
+    OP --> OA("Child A"):::neutral
+    OP --> OB("Child B"):::neutral
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style ON fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+%%split%%
+flowchart TB
+  subgraph MA["Children fetch for themselves"]
+    direction TB
+    MP("Parent: renders instantly"):::blue
+    MP --> M1("⏳ Suspense → Child A: self-fetching"):::amberdash
+    MP --> M2("⏳ Suspense → Child B: self-fetching"):::amberdash
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style MA fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+</pre>
+            </template>
+            <figcaption>
+              Boundary placement follows the data. Drilled props force one big boundary above the
+              parent; self-fetching children let each region suspend (and stream) on its own. Full
+              treatment of boundary placement in
+              <a href="11-suspense-streaming.html" style="color: #0068d6">§11</a>.
+            </figcaption>
+          </figure>
+
+          <h2 id="callbacks" data-content-id="15-minimize-the-wires::h2::4">
+            15.4 Callbacks up are wires too
+          </h2>
+          <p data-content-id="15-minimize-the-wires::p::9">
+            Passing data down is half the coupling story; the other half is children reporting back
+            up. A callback prop that exists so a child can tell its parent "something changed,
+            please refetch/re-render" is a wire pointing the other direction, and it usually means
+            the coordination is happening at the wrong layer.
+            <strong>Communicate through shared infrastructure instead of through parents</strong>:
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+          <ul data-content-id="15-minimize-the-wires::ul::1">
+            <li>
+              <strong>The URL</strong>: filters, tabs, selection, pagination. A filter bar that
+              calls
+              <code
+                ><a
+                  href="https://nextjs.org/docs/app/api-reference/functions/use-router"
+                  target="_blank"
+                  rel="noopener"
+                  >router.replace()</a
+                ></code
+              >
+              with new search params doesn't need to know a table exists; the table re-renders
+              because the page's inputs changed (<a href="09-server-resolvable-state.html">§9</a>).
+            </li>
+            <li>
+              <strong>Cache invalidation</strong>: after a mutation,
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/revalidatePath"
+                target="_blank"
+                rel="noopener"
+                ><code>revalidatePath</code></a
+              >/<a
+                href="https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+                target="_blank"
+                rel="noopener"
+                ><code>revalidateTag</code></a
+              >
+              on the server, or SWR/React Query invalidation on the client. Every component reading
+              that data updates, with no parent orchestrating (<a href="16-dedupe-caching.html"
+                >§16</a
+              >; the full mutation cycle is drawn in
+              <a href="05-client-server-boundaries.html#refresh">§5.8</a>).
+            </li>
+          </ul>
+          <p data-content-id="15-minimize-the-wires::p::10">
+            Concretely: the callback you will be tempted to add most often is
+            <code>onSuccess</code>: a mutation button reporting up so someone can refetch. Here is
+            the same button, wired and wireless:
+          </p>
+
+          <div class="compare" data-content-id="15-minimize-the-wires::compare::2">
+            <div class="bad">
+              <div class="col-label">✕ Reports up through a wire</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::7">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">PublishButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">function</span> <span class="tok-fn">PublishButton</span>({
+  programId,
+  onSuccess,
+}: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Button</span>
+      <span class="tok-prop">onClick</span>={<span class="tok-kw">async</span> () =&gt; {
+        <span class="tok-kw">await</span> <span class="tok-fn">publishProgram</span>(programId);
+        <span class="tok-fn">onSuccess</span>();
+      }}
+    &gt;
+      Publish
+    &lt;/<span class="tok-fn">Button</span>&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  The button must be handed a wire: someone above must exist, must care, and must
+                  never change shape.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Invalidates the data&#39;s name</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::8">
+                <pre
+                  class="code v-good"
+                ><span class="filename">PublishButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">function</span> <span class="tok-fn">PublishButton</span>({ programId }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Button</span>
+      <span class="tok-prop">onClick</span>={() =&gt;
+        <span class="tok-fn">startTransition</span>(<span class="tok-kw">async</span> () =&gt; {
+          <span class="tok-com">/* The action revalidates its
+             tag (§5.8); or, inside an
+             SWR island, mutate the key: */</span>
+          <span class="tok-kw">await</span> <span class="tok-fn">publishProgram</span>(programId);
+          <span class="tok-kw">await</span> <span class="tok-fn">mutate</span>(
+            [<span class="tok-str">"program"</span>, programId]
+          );
+        })
+      }
+    &gt;
+      Publish
+    &lt;/<span class="tok-fn">Button</span>&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  No wire: the mutation invalidates the name the data lives under, and every reader
+                  refires on its own.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="15-minimize-the-wires::p::11">
+            The <em>name</em> (a cache tag, a search param, an SWR key) is the entire contract
+            between the leaf and its surroundings. This is deliberately the same
+            <code>PublishButton</code> as
+            <a href="05-client-server-boundaries.html#self-contained">§5.7</a>–<a
+              href="05-client-server-boundaries.html#refresh"
+              >§5.8</a
+            >: that chapter argues the pattern as <em>boundary placement</em> (the leaf is the only
+            client component, so the tree stays server), this one argues it as <em>wiring</em> (the
+            leaf holds zero references to its surroundings, so the tree stays decoupled). Same code,
+            two independent reasons it's right, and the two failures arrive together, too.
+          </p>
+          <p data-content-id="15-minimize-the-wires::p::12">
+            Which is worth saying explicitly: the God component (<a
+              href="05-client-server-boundaries.html#god-components"
+              >§5.9</a
+            >) is the maximal version of <em>this chapter's</em> failure as much as that one's. In
+            wire terms, a <code>useProgramsManager()</code> that returns nine things has nine wires
+            into every consumer; the tree stops being a tree of components and becomes a
+            distribution network for one object's shape. Every feature threads new props through
+            components that don't use them, every signature change ripples to every consumer. And
+            because that same hook says <code>"use client"</code> at the top, the wiring cost and
+            the boundary cost compound: the structure that couples everything is the structure that
+            client-renders everything.
+          </p>
+          <p data-content-id="15-minimize-the-wires::p::13">
+            Legitimate exceptions: genuinely local, ephemeral coordination: a form field telling its
+            form it changed, a listbox item telling its listbox it's highlighted. The test is
+            whether the two components form <em>one</em> composite widget with one responsibility,
+            or whether a callback is smuggling app-level data flow through the component tree.
+          </p>
+
+          <h2 id="portability" data-content-id="15-minimize-the-wires::h2::5">
+            15.5 Portability: components you can pick up and move
+          </h2>
+          <p data-content-id="15-minimize-the-wires::p::14">
+            Everything above argued wires are expensive to <em>maintain</em>. The payoff for cutting
+            them has a name: <strong>portability</strong>. A component whose data arrives through
+            props can never leave its page without the wires coming along: whoever hosts it next
+            must fetch the same data, hold the same state, and pass the same callbacks, so "move the
+            stats card to the dashboard" becomes a plumbing project. A component that addresses its
+            data by name (a fetch keyed by its own props on the server, an SWR key on the client, a
+            search param it reads itself) moves as <strong>one line of JSX</strong>. The dedupe
+            layers of <a href="16-dedupe-caching.html">§16</a> are what make this free: wherever the
+            component lands, its question collapses into the cache with everyone else's.
+          </p>
+
+          <figure class="diagram" data-content-id="15-minimize-the-wires::diagram::4">
+            <svg
+              viewBox="0 0 720 300"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="a13p"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <text
+                class="fill-dg-red"
+                x="180"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Wired: the wires are part of the component
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="540"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Self-contained: addressed by key, not delivered
+              </text>
+              <line class="stroke-dg-line" x1="360" y1="2" x2="360" y2="298"></line>
+
+              <!-- LANE 1: wired -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="40"
+                y="24"
+                width="280"
+                height="118"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-gray" x="54" y="42" font-size="9">Page A</text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="54"
+                y="50"
+                width="252"
+                height="24"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="180" y="66" font-size="9" text-anchor="middle">
+                page fetches, owns state, passes down
+              </text>
+              <line
+                class="stroke-dg-red"
+                x1="110"
+                y1="74"
+                x2="110"
+                y2="104"
+                stroke-width="1.2"
+              ></line>
+              <line
+                class="stroke-dg-red"
+                x1="180"
+                y1="74"
+                x2="180"
+                y2="104"
+                stroke-width="1.2"
+              ></line>
+              <line
+                class="stroke-dg-red"
+                x1="250"
+                y1="74"
+                x2="250"
+                y2="104"
+                stroke-width="1.2"
+              ></line>
+              <text class="fill-dg-red" x="118" y="92" font-size="7.5">rows</text>
+              <text class="fill-dg-red" x="188" y="92" font-size="7.5">loading</text>
+              <text class="fill-dg-red" x="258" y="92" font-size="7.5">onRefresh</text>
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                x="54"
+                y="104"
+                width="252"
+                height="26"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-ink" x="180" y="121" font-size="9.5" text-anchor="middle">
+                ProgramStats
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="180"
+                y1="150"
+                x2="180"
+                y2="172"
+                stroke-width="1.5"
+                marker-end="url(#a13p)"
+              ></line>
+              <text class="fill-dg-gray" x="192" y="165" font-size="8.5">move it</text>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="40"
+                y="180"
+                width="280"
+                height="88"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-gray" x="54" y="198" font-size="9">Page B</text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="54"
+                y="206"
+                width="252"
+                height="24"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-red" x="180" y="222" font-size="9" text-anchor="middle">
+                new page must fetch + re-wire all three
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                x="54"
+                y="234"
+                width="252"
+                height="26"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-ink" x="180" y="251" font-size="9.5" text-anchor="middle">
+                ProgramStats
+              </text>
+              <text class="fill-dg-red" x="180" y="290" font-size="10" text-anchor="middle">
+                moving the component means rebuilding its supply
+              </text>
+
+              <!-- LANE 2: self-contained -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="400"
+                y="24"
+                width="280"
+                height="118"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-gray" x="414" y="42" font-size="9">Page A</text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="414"
+                y="50"
+                width="252"
+                height="24"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="540" y="66" font-size="9" text-anchor="middle">
+                page just places it
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="414"
+                y="90"
+                width="252"
+                height="40"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="540" y="106" font-size="9.5" text-anchor="middle">
+                ProgramStats
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="540"
+                y="121"
+                font-size="8"
+                text-anchor="middle"
+              >
+                asks for its own data, by key
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="540"
+                y1="150"
+                x2="540"
+                y2="172"
+                stroke-width="1.5"
+                marker-end="url(#a13p)"
+              ></line>
+              <text class="fill-dg-gray" x="552" y="165" font-size="8.5">move it: one line</text>
+
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="400"
+                y="180"
+                width="280"
+                height="88"
+                rx="8"
+              ></rect>
+              <text class="fill-dg-gray" x="414" y="198" font-size="9">Page B</text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="414"
+                y="212"
+                width="252"
+                height="40"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="540" y="228" font-size="9.5" text-anchor="middle">
+                ProgramStats
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="540"
+                y="243"
+                font-size="8"
+                text-anchor="middle"
+              >
+                same key, same cache (§16)
+              </text>
+              <text class="fill-dg-green-ink" x="540" y="290" font-size="10" text-anchor="middle">
+                the component carries its own supply
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  subgraph WI["Wired"]
+    direction LR
+    WA("Page A: fetches, owns state<br/>passes rows · loading · onRefresh"):::amber
+    WA --> WS("ProgramStats"):::neutral
+    WS -->|"move it"| WB("Page B: must fetch<br/>+ re-wire all three"):::red
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style WI fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+%%split%%
+flowchart LR
+  subgraph SE["Self-contained"]
+    direction LR
+    SA("Page A: just places it"):::blue
+    SA --> SS("ProgramStats<br/>asks for its own data, by key"):::green
+    SS -->|"move it: one line"| SB("Page B: same key,<br/>same cache (§16)"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style SE fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+            </template>
+            <figcaption>
+              Why wires cost more than maintenance. The wired component's requirements live in its
+              host, so every move re-plumbs them; the self-contained component names its data and
+              can be placed on any page, in any layout, and the dedupe layers make its repeated
+              question free.
+            </figcaption>
+          </figure>
+
+          <p data-content-id="15-minimize-the-wires::p::15">
+            Portability is what makes a codebase <em>malleable</em>: pages stop being wiring
+            diagrams and become compositions. The mechanism that keeps compositions flexible across
+            the server/client boundary is the <strong>slot</strong>: any JSX-valued prop (<code
+              >children</code
+            >
+            included). Slots work in <em>both directions</em>, and the two directions have different
+            rules worth keeping straight. A
+            <strong>server component can use client components freely</strong>: import them, render
+            them, pass them into other components' slots; that direction is always allowed. A
+            <strong>client component cannot import a server component</strong>, but it can
+            <em>receive</em> one through a slot (<a
+              href="05-client-server-boundaries.html#children-pattern"
+              >§5.4</a
+            >): the server renders the content first, and the client shell places the finished
+            output without ever owning it.
+          </p>
+
+          <div class="snippet" data-content-id="15-minimize-the-wires::snippet::2">
+            <pre
+              class="code v-good"
+            ><span class="filename">app/programs/page.tsx - a server page slots BOTH kinds into a client shell</span><span class="tok-kw">export default function</span> <span class="tok-fn">Page</span>() {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">ResizableSplit</span>
+      <span class="tok-com">{/* client leaf into a client shell's slot */}</span>
+      <span class="tok-prop">left</span>={&lt;<span class="tok-fn">ProgramFilters</span> /&gt;}
+      <span class="tok-com">{/* SERVER component into the same client shell:
+          rendered on the server, passed through as output */}</span>
+      <span class="tok-prop">right</span>={&lt;<span class="tok-fn">ProgramTable</span> /&gt;}
+    /&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              The page is a server component, so it can compose freely: it imports the client shell
+              and the client leaf, renders the server table, and hands all of them to slots.
+            </div>
+          </div>
+
+          <div class="snippet" data-content-id="15-minimize-the-wires::snippet::3">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/layout/ResizableSplit.tsx - client shell with two slots</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ResizableSplit</span>({ left, right }: <span class="tok-fn">ResizableSplitProps</span>) {
+  <span class="tok-kw">const</span> [ratio, setRatio] = <span class="tok-fn">useState</span>(<span class="tok-str">0.3</span>);
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex h-full"</span>&gt;
+      &lt;div <span class="tok-prop">style</span>={{ flexBasis: <span class="tok-str">`${ratio * 100}%`</span> }}&gt;{left}&lt;/div&gt;
+      &lt;<span class="tok-fn">DragHandle</span> <span class="tok-prop">onDrag</span>={setRatio} /&gt;
+      &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"min-w-0 grow"</span>&gt;{right}&lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              The shell owns exactly one thing: the divider. It has no idea one of its slots is
+              server-rendered HTML and the other is an interactive client leaf, which is the point:
+              slots make the boundary invisible to the component that hosts them.
+            </div>
+          </div>
+
+          <p data-content-id="15-minimize-the-wires::p::16">
+            Now notice what this composition buys. <code>ProgramTable</code> can move to the
+            dashboard, a drawer, or a report page and it brings its data with it.
+            <code>ProgramFilters</code> can be dropped next to any table that reads the same search
+            params. And the shell can be swapped (split panes today, tabs next quarter) without
+            touching either occupant, because neither occupant ever knew about the other. Three
+            components, zero wires among them: every one of them is portable independently.
+          </p>
+
+          <h2 id="dialogs" data-content-id="15-minimize-the-wires::h2::6">
+            15.6 Dialogs are encapsulation boundaries
+          </h2>
+          <p data-content-id="15-minimize-the-wires::p::17">
+            A dialog is the cleanest test of this chapter's discipline, because it is a complete
+            interaction in one component: a trigger opens it, a body collects input (often against a
+            fetched list of options), and a mutation closes it.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span> Count the wires the naive version
+            borrows from its host: the open flag lifted into the page, the options fetched and
+            <em>awaited at the page level</em> and drilled down, an <code>onSubmit</code> callback
+            up, an <code>onSuccess</code> refresh callback after that. Five wires for one
+            interaction. The host re-renders on every open and close, the page pays a server-side
+            gate for data nothing on screen renders from (<a
+              href="14-blocking-requests.html#no-bystanders"
+              >§14.5</a
+            >), and the dialog cannot move anywhere without re-plumbing all of it (<a href="#cost"
+              >§15.1</a
+            >, <a href="#portability">§15.5</a>).
+          </p>
+          <p data-content-id="15-minimize-the-wires::p::18">
+            The encapsulated version keeps all three concerns inside:
+          </p>
+          <ul data-content-id="15-minimize-the-wires::ul::2">
+            <li>
+              <strong>State: the open flag lives with the trigger.</strong> The button that opens
+              the dialog owns whether it is open (<a
+                href="05-client-server-boundaries.html#self-contained"
+                >§5.7</a
+              >); the page never knows. Opening and closing re-render one leaf, not the host tree.
+            </li>
+            <li>
+              <strong>Data: a dialog's options are never page-level data.</strong> Nothing on screen
+              renders from them while the dialog is closed, so awaiting them at the page level is a
+              pure bystander gate. They have exactly two good homes: a client-side fetch that fires
+              when the dialog opens (<a href="16-dedupe-caching.html#client">§16.3</a>), or a
+              streamed, unawaited promise the dialog's interior resolves with
+              <code>use()</code> behind its own boundary (the full mechanics are
+              <a href="11-suspense-streaming.html#skeletons-example">§11.4's worked example</a>).
+            </li>
+            <li>
+              <strong>Mutations: the dialog imports its own server action.</strong> Submission and
+              its pending state live inside; completion propagates by invalidating the name, never
+              by a callback wire: <code>revalidateTag</code>/<code>revalidatePath</code> or
+              <code>router.refresh()</code> for server-rendered consumers (<a
+                href="05-client-server-boundaries.html#self-contained"
+                >§5.7</a
+              >), a keyed <code>mutate</code> when the consumer is legitimately client-side (<a
+                href="#callbacks"
+                >§15.4</a
+              >).
+            </li>
+          </ul>
+
+          <div class="compare" data-content-id="15-minimize-the-wires::compare::3">
+            <div class="bad">
+              <div class="col-label">✕ Five wires for one interaction</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::9">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">ProgramHeader.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useState } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-kw">import</span> { useRouter } <span class="tok-kw">from</span> <span class="tok-str">"next/navigation"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramHeader</span>({
+  programId,
+  invitable,
+}) {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+
+  <span class="tok-com">/* The host holds the dialog's state, its
+     data (awaited at the page level), and
+     both ends of its mutation. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">h1</span>&gt;Program&lt;/<span class="tok-fn">h1</span>&gt;
+      &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">true</span>)}&gt;
+        Invite member
+      &lt;/<span class="tok-fn">Button</span>&gt;
+      {open &amp;&amp; (
+        &lt;<span class="tok-fn">InviteMemberDialog</span>
+          <span class="tok-prop">people</span>={invitable}
+          <span class="tok-prop">onClose</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">false</span>)}
+          <span class="tok-prop">onSubmit</span>={inviteMember}
+          <span class="tok-prop">onSuccess</span>={() =&gt; router.<span class="tok-fn">refresh</span>()}
+        /&gt;
+      )}
+    &lt;/&gt;
+  );
+}</pre>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ One wire: identity</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::10">
+                <pre
+                  class="code v-good"
+                ><span class="filename">ProgramHeader.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> {
+  InviteMemberButton,
+} <span class="tok-kw">from</span> <span class="tok-str">"./InviteMemberButton"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramHeader</span>({ programId }) {
+  <span class="tok-com">/* The trigger owns the dialog: its open
+     state, its data, and its mutation all
+     live inside. The host passes identity
+     and nothing else. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">h1</span>&gt;Program&lt;/<span class="tok-fn">h1</span>&gt;
+      &lt;<span class="tok-fn">InviteMemberButton</span> <span class="tok-prop">programId</span>={programId} /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  One identity prop is the entire contract. The same button now drops into the page
+                  header, a row's action menu, or an empty state without touching the host, which is
+                  the portability test of <a href="#portability">§15.5</a> passed by construction.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="15-minimize-the-wires::p::19">
+            Inside the trigger, one detail carries most of the weight:
+            <strong
+              >conditionally render the dialog; never park it mounted and toggle an
+              <code>open</code> prop.</strong
+            >
+            A permanently mounted dialog runs its hooks from the page's first paint: a client fetch
+            fires for a dialog nobody opened, and a <code>use()</code> on a passed promise suspends
+            for something invisible. "Fetch on open" and "resolve on open" only mean anything
+            because <em>open</em> means <em>mounted</em>:
+          </p>
+
+          <div class="compare" data-content-id="15-minimize-the-wires::compare::4">
+            <div class="bad">
+              <div class="col-label">✕ Always mounted, told to hide</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::11">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">InviteMemberButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useState } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberButton</span>({ programId }) {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+
+  <span class="tok-com">/* Mounted from the first paint: its
+     hooks run, its fetch fires, and a
+     use() would suspend, all for a
+     dialog nobody opened. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">true</span>)}&gt;
+        Invite member
+      &lt;/<span class="tok-fn">Button</span>&gt;
+      &lt;<span class="tok-fn">InviteMemberDialog</span>
+        <span class="tok-prop">open</span>={open}
+        <span class="tok-prop">programId</span>={programId}
+        <span class="tok-prop">onClose</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">false</span>)}
+      /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Conditionally rendered</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::12">
+                <pre
+                  class="code v-good"
+                ><span class="filename">InviteMemberButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useState } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberButton</span>({ programId }) {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+
+  <span class="tok-com">/* Not rendered until open: no mount,
+     no hooks, no fetch, no resolved
+     promise. "Open" means "exists". */</span>
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">true</span>)}&gt;
+        Invite member
+      &lt;/<span class="tok-fn">Button</span>&gt;
+      {open &amp;&amp; (
+        &lt;<span class="tok-fn">InviteMemberDialog</span>
+          <span class="tok-prop">programId</span>={programId}
+          <span class="tok-prop">onClose</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">false</span>)}
+        /&gt;
+      )}
+    &lt;/&gt;
+  );
+}</pre>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="15-minimize-the-wires::p::20">
+            And the dialog itself, in both data shapes, each performing
+            <strong>its own mutation</strong>: the server action is imported by the dialog,
+            submission runs in a transition inside it, and there is no <code>onSubmit</code> or
+            <code>onSuccess</code> in its props at all. Consumers find out the way everything else
+            does: the action revalidates, and server-rendered content refreshes by name (<a
+              href="#callbacks"
+              >§15.4</a
+            >):
+          </p>
+
+          <div class="compare" data-content-id="15-minimize-the-wires::compare::5">
+            <div class="good">
+              <div class="col-label">✓ Fetch on open: no data contract</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::13">
+                <pre
+                  class="code v-good"
+                ><span class="filename">InviteMemberDialog.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useTransition } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-kw">import</span> useSWR <span class="tok-kw">from</span> <span class="tok-str">"swr"</span>;
+<span class="tok-kw">import</span> { inviteMember } <span class="tok-kw">from</span> <span class="tok-str">"./actions"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberDialog</span>({
+  programId,
+  onClose,
+}) {
+  <span class="tok-com">/* Data: fetched here, on mount, which
+     the trigger has made mean "on open". */</span>
+  <span class="tok-kw">const</span> { data: people, isLoading } = <span class="tok-fn">useSWR</span>(
+    [<span class="tok-str">"invitable"</span>, programId],
+    () =&gt; <span class="tok-fn">fetchInvitablePeople</span>(programId),
+  );
+  <span class="tok-kw">const</span> [isPending, start] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-com">/* Mutation: the dialog's own action.
+     No onSubmit wire, no onSuccess. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Dialog</span> <span class="tok-prop">onClose</span>={onClose}&gt;
+      &lt;<span class="tok-fn">InviteForm</span>
+        <span class="tok-prop">people</span>={people}
+        <span class="tok-prop">loading</span>={isLoading}
+        <span class="tok-prop">pending</span>={isPending}
+        <span class="tok-prop">onInvite</span>={(personId) =&gt;
+          <span class="tok-fn">start</span>(<span class="tok-kw">async</span> () =&gt; {
+            <span class="tok-kw">await</span> <span class="tok-fn">inviteMember</span>({
+              programId,
+              personId,
+            });
+            <span class="tok-fn">onClose</span>();
+          })
+        }
+      /&gt;
+    &lt;/<span class="tok-fn">Dialog</span>&gt;
+  );
+}</pre>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Streamed promise: warmed data</div>
+
+              <div class="snippet" data-content-id="15-minimize-the-wires::snippet::14">
+                <pre
+                  class="code v-good"
+                ><span class="filename">InviteMemberDialog.tsx (promise variant)</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { Suspense } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberDialog</span>({
+  peoplePromise,
+  onClose,
+}) {
+  <span class="tok-com">/* Data: a streamed, unawaited promise
+     (§14.5). The interior resolves it
+     with use() behind this boundary, on
+     open; full mechanics in §11.4. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Dialog</span> <span class="tok-prop">onClose</span>={onClose}&gt;
+      &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">OptionsSkeleton</span> /&gt;}&gt;
+        &lt;<span class="tok-fn">InviteDialogContent</span>
+          <span class="tok-prop">peoplePromise</span>={peoplePromise}
+          <span class="tok-prop">onDone</span>={onClose}
+        /&gt;
+      &lt;/<span class="tok-fn">Suspense</span>&gt;
+    &lt;/<span class="tok-fn">Dialog</span>&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  The interior owns the same dialog-scoped mutation as the client-fetch variant: it
+                  imports the action itself and closes the dialog when the transition settles. In
+                  both shapes the dialog's public surface stays identity plus <code>onClose</code>:
+                  no data props in the first, no callback wires in either.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="15-minimize-the-wires::p::21">
+            The client-fetch variant is the extreme of this argument, and that is precisely its
+            appeal: with the options fetched inside on open, the dialog has
+            <em>no data contract at all</em>, only identity. Two different screens can mount the
+            same dialog and share one cache entry through the fetch key instead of sharing a wire
+            (<a href="#repetition">§15.2</a>, <a href="16-dedupe-caching.html#client">§16.3</a>).
+            Prefer it whenever the lookup is cheap; reach for the streamed promise when warming the
+            data ahead of the click is genuinely worth it. Either way the dialog stays portable,
+            independent, and invisible to its host: encapsulation is not a style preference here, it
+            is what makes the component safe to move.
+          </p>
+
+          <h2 id="rules" data-content-id="15-minimize-the-wires::h2::7">The rules</h2>
+          <table class="tbl" data-content-id="15-minimize-the-wires::table::1">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Scope</th>
+                <th>Importance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Components are as isolated and encapsulated as humanly possible.</strong>
+                  A component owns its own data, its own state, and its own behavior; nothing
+                  outside it needs to know how it works, and it needs to know nothing about its
+                  surroundings beyond the names it's given.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>The wires connecting components are minimized, always.</strong> Every
+                  prop, callback, and shared-state link is a dependency to justify; when in doubt,
+                  cut the wire and let the cache, the URL, or the component's own question replace
+                  it.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Never pass a child anything the parent doesn't itself need.</strong>
+                  Identity, slots, and parent-owned config are the exceptions.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Don't pass external data to children in parallel:
+                  <strong>let each child ask the deduped data layer itself</strong>.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>Prefer <strong>repetition backed by dedupe</strong> over shared plumbing.</td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  App-level communication goes <strong>through the URL or the cache</strong>, not
+                  callbacks up the tree.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Self-contained interactions (dialogs above all)
+                  <strong>carry their own state, data, and mutation</strong>; the consumer passes
+                  identity, nothing else.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout callout-info" data-content-id="15-minimize-the-wires::callout::2">
+            <div class="callout-title">Where to go deeper</div>
+
+            <p>
+              React 19 docs:
+              <a
+                href="https://react.dev/learn/passing-data-deeply-with-context"
+                target="_blank"
+                rel="noopener"
+                >Passing Data Deeply with Context</a
+              >
+              (including its "before you use context" checklist) ·
+              <a
+                href="https://react.dev/learn/you-might-not-need-an-effect"
+                target="_blank"
+                rel="noopener"
+                >You Might Not Need an Effect</a
+              >. Next.js docs:
+              <a
+                href="https://nextjs.org/docs/app/getting-started/server-and-client-components"
+                target="_blank"
+                rel="noopener"
+                >Server and Client Components</a
+              >
+              (composition patterns) ·
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+                target="_blank"
+                rel="noopener"
+                >revalidateTag</a
+              >. Full list in <a href="24-references.html">§24</a>.
+            </p>
+          </div>
+
+          <div
+            id="pager"
+            data-prev-href="14-blocking-requests.html"
+            data-prev-label="14. Blocking Requests"
+            data-next-href="16-dedupe-caching.html"
+            data-next-label="16. Dedupe &amp; Caching"
+          ></div>
+        </div>
+      </main>
+    </div>
+
+    <script defer src="../assets/search-index.js"></script>
+    <script src="../assets/nav.js"></script>
+  </body>
+</html>

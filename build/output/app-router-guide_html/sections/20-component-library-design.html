@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Component Library Design - App Router Guide</title>
+    <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar">
+        <a class="brand" href="../index.html" title="Back to the table of contents">
+          <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+              <img class="mark" src="../assets/logomark.svg" alt="The App Router Guide" />
+              <div class="brand-title">App Router Guide</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0px; padding-left: 34px">
+              <div class="brand-sub">NextJS 16 App Router &middot; React 19</div>
+            </div>
+          </div>
+          <svg class="brand-go" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="2.5" cy="3.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="3.5"
+              x2="14"
+              y2="3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="8" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="8"
+              x2="14"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="12.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="12.5"
+              x2="14"
+              y2="12.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+          </svg>
+        </a>
+        <div class="side-search">
+          <input
+            id="side-search-input"
+            type="search"
+            placeholder="Search the guide…  /"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search the guide"
+          />
+          <button
+            id="side-search-clear"
+            class="side-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+              <path
+                d="M 2.5 2.5 L 11.5 11.5 M 11.5 2.5 L 2.5 11.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                fill="none"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div id="side-scroll" class="side-scroll">
+          <div id="side-search-results" hidden></div>
+          <div id="side-toc">
+            <div class="part-label">Foundation</div>
+            <a class="toc-item" href="01-introduction.html">
+              <span class="n">1</span>
+              Introduction </a
+            ><a class="toc-item" href="02-goals.html">
+              <span class="n">2</span>
+              The Goals </a
+            ><a class="toc-item" href="03-mental-model.html">
+              <span class="n">3</span>
+              The Mental Model
+            </a>
+            <div class="part-label">Part A: Maximize the Known</div>
+            <a class="toc-item" href="04-ssr.html">
+              <span class="n">4</span>
+              Server-Side Rendering </a
+            ><a class="toc-item" href="05-client-server-boundaries.html">
+              <span class="n">5</span>
+              Client/Server Boundaries </a
+            ><a class="toc-item" href="06-bootstrapping-first-paint.html">
+              <span class="n">6</span>
+              Bootstrapping the First Paint </a
+            ><a class="toc-item" href="07-first-render-js.html">
+              <span class="n">7</span>
+              First-Render JavaScript </a
+            ><a class="toc-item" href="08-bundle-size-code-splitting.html">
+              <span class="n">8</span>
+              Bundle Size &amp; Code Splitting </a
+            ><a class="toc-item" href="09-server-resolvable-state.html">
+              <span class="n">9</span>
+              Server-Resolvable State
+            </a>
+            <div class="part-label">Part B: Contain the Unknown</div>
+            <a class="toc-item" href="10-containers-content-shifting.html">
+              <span class="n">10</span>
+              Containers &amp; Content Shifting </a
+            ><a class="toc-item" href="11-suspense-streaming.html">
+              <span class="n">11</span>
+              Suspense &amp; Streaming </a
+            ><a class="toc-item" href="12-error-boundaries.html">
+              <span class="n">12</span>
+              Error Boundaries </a
+            ><a class="toc-item" href="13-designing-for-the-unknown.html">
+              <span class="n">13</span>
+              Designing for the Unknown </a
+            ><a class="toc-item" href="14-blocking-requests.html">
+              <span class="n">14</span>
+              Blocking Requests
+            </a>
+            <div class="part-label">Part C: Decouple the Parts</div>
+            <a class="toc-item" href="15-minimize-the-wires.html">
+              <span class="n">15</span>
+              Minimize the Wires </a
+            ><a class="toc-item" href="16-dedupe-caching.html">
+              <span class="n">16</span>
+              Dedupe &amp; Caching </a
+            ><a class="toc-item" href="17-component-breakdown.html">
+              <span class="n">17</span>
+              Component Breakdown
+            </a>
+            <div class="part-label">Part D: Own the Data</div>
+            <a class="toc-item" href="18-state-management.html">
+              <span class="n">18</span>
+              State Management </a
+            ><a class="toc-item" href="19-network-boundary.html">
+              <span class="n">19</span>
+              The Network Boundary </a
+            ><a class="toc-item current" href="20-component-library-design.html">
+              <span class="n">20</span>
+              Component Library Design
+            </a>
+            <div class="part-label">Part E: Applied</div>
+            <a class="toc-item" href="21-signs-doing-it-wrong.html">
+              <span class="n">21</span>
+              Signs You&#39;re Doing It Wrong </a
+            ><a class="toc-item" href="22-anatomy-client-first-app.html">
+              <span class="n">22</span>
+              Anatomy of a Client-First App
+            </a>
+            <div class="part-label">Appendix</div>
+            <a class="toc-item" href="23-new-primitives.html">
+              <span class="n">23</span>
+              New Primitives </a
+            ><a class="toc-item" href="24-references.html">
+              <span class="n">24</span>
+              References
+            </a>
+          </div>
+        </div>
+      </nav>
+      <main class="content">
+        <div class="content-inner">
+          <div class="kicker">Chapter 20 · Part D: Own the Data</div>
+          <h1 data-content-id="20-component-library-design::h1::1">Component Library Design</h1>
+          <p class="lede" data-content-id="20-component-library-design::p::1">
+            A shared component library decides more about your app's architecture than any single
+            page does, because every page inherits its choices. A library designed for
+            client-rendered React quietly forces its callers to the client. This chapter is about
+            designing one for server components: navigation is a link with an <code>href</code>,
+            components accept data and elements rather than functions, client code sits at the
+            leaves, and the line between library and business code is drawn by what a component
+            knows, not by what it imports.
+          </p>
+
+          <h2 id="api-decides" data-content-id="20-component-library-design::h2::1">
+            20.1 A component's API decides where its callers render
+          </h2>
+          <p data-content-id="20-component-library-design::p::2">
+            The props that cross from a server component into a client component have to be
+            serializable: strings, numbers, plain objects, dates, promises, React elements, and
+            server actions. An ordinary function is not on the list.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> That one rule turns API design into
+            architecture. If a library component requires an <code>onChange</code>, an
+            <code>onNavigate</code>, a <code>getHref</code> or a <code>renderRow</code>, then
+            whoever renders it must be a client component, because only a client component can
+            create that function. Every callback prop in a shared component is a
+            <code>"use client"</code> directive waiting to be added to its callers.
+          </p>
+          <p data-content-id="20-component-library-design::p::3">
+            It compounds. The caller that became a client component to supply the callback is now
+            where
+            <code>router.push</code>, client fetching and local copies of server data accumulate,
+            because it is already on the client and those are the tools at hand. Teams then wrap the
+            library in per-app "adapter" components whose only job is to create closures, and the
+            client boundary climbs another level. The fix is in the library's API, not in the pages.
+          </p>
+
+          <h2 id="links" data-content-id="20-component-library-design::h2::2">
+            20.2 Navigation is a link, not a callback
+          </h2>
+          <p data-content-id="20-component-library-design::p::4">
+            The flagship example is tabs. <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> The client-rendered habit is a
+            <code>Tabs</code> component that takes <code>items</code>, a <code>value</code> and an
+            <code>onChange</code>, with the caller wiring <code>onChange</code> to
+            <code>router.push</code>. When the tabs represent routes, which they usually do (<a
+              href="09-server-resolvable-state.html#tabs"
+              >§9.3</a
+            >), that API is wrong in every direction.
+          </p>
+
+          <div class="compare" data-content-id="20-component-library-design::compare::1">
+            <div class="bad">
+              <div class="col-label">✕ Tabs as a callback that navigates</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::1">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">ProgramTabs.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramTabs</span>({ programId, active }) {
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Tabs</span>
+      <span class="tok-prop">items</span>={<span class="tok-fn">TABS</span>}
+      <span class="tok-prop">value</span>={active}
+      <span class="tok-prop">onChange</span>={(tab) =&gt;
+        router.<span class="tok-fn">push</span>(<span class="tok-str">`/programs/${programId}/${tab}`</span>)
+      }
+    /&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  Each tab is a <code>&lt;button&gt;</code>: no <code>href</code>, no prefetch, no
+                  open-in-new-tab, nothing works before hydration, and the layout that renders it
+                  has to be a client component or wrap one.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Tabs whose children are links</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::2">
+                <pre
+                  class="code v-good"
+                ><span class="filename">app/programs/[programId]/layout.tsx</span><span class="tok-kw">const</span> base = <span class="tok-str">`/programs/${programId}`</span>;
+
+&lt;<span class="tok-fn">TabList</span> <span class="tok-prop">label</span>=<span class="tok-str">"Program sections"</span>&gt;
+  &lt;<span class="tok-fn">TabLink</span> <span class="tok-prop">href</span>={<span class="tok-str">`${base}/reports`</span>} <span class="tok-prop">segment</span>=<span class="tok-str">"reports"</span>&gt;
+    <span class="tok-fn">Reports</span>
+  &lt;/<span class="tok-fn">TabLink</span>&gt;
+  &lt;<span class="tok-fn">TabLink</span> <span class="tok-prop">href</span>={<span class="tok-str">`${base}/roster`</span>} <span class="tok-prop">segment</span>=<span class="tok-str">"roster"</span>&gt;
+    <span class="tok-fn">Roster</span>
+  &lt;/<span class="tok-fn">TabLink</span>&gt;
+&lt;/<span class="tok-fn">TabList</span>&gt;</pre>
+                <div class="code-caption">
+                  A server layout renders the tabs with strings only. Each tab is a real
+                  <code>&lt;Link&gt;</code>: prefetched, crawlable, cmd-clickable, and working the
+                  instant the HTML arrives.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="20-component-library-design::p::5">
+            The only client code is the leaf that needs the browser: the piece that knows which tab
+            is active and whether its navigation is pending. Everything else, including the list,
+            the labels and the hrefs, stays on the server.
+          </p>
+
+          <div class="snippet" data-content-id="20-component-library-design::snippet::3">
+            <pre
+              class="code v-good"
+            ><span class="filename">ui/tabs/TabLink.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> <span class="tok-fn">Link</span>, { useLinkStatus } <span class="tok-kw">from</span> <span class="tok-str">"next/link"</span>;
+<span class="tok-kw">import</span> { useSelectedLayoutSegment } <span class="tok-kw">from</span> <span class="tok-str">"next/navigation"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">TabLink</span>({ href, segment, children }: <span class="tok-fn">TabLinkProps</span>) {
+  <span class="tok-kw">const</span> active = <span class="tok-fn">useSelectedLayoutSegment</span>() === segment;
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Link</span> <span class="tok-prop">href</span>={href} <span class="tok-prop">className</span>={<span class="tok-fn">tabClass</span>({ active })} aria-<span class="tok-prop">current</span>={active ? <span class="tok-str">"page"</span> : <span class="tok-kw">undefined</span>}&gt;
+      {children}
+      &lt;<span class="tok-fn">PendingIndicator</span> /&gt;
+    &lt;/<span class="tok-fn">Link</span>&gt;
+  );
+}
+
+<span class="tok-kw">function</span> <span class="tok-fn">PendingIndicator</span>() {
+  <span class="tok-com">// Reads the status of the nearest parent Link.</span>
+  <span class="tok-kw">const</span> { pending } = <span class="tok-fn">useLinkStatus</span>();
+  <span class="tok-kw">return</span> &lt;span <span class="tok-prop">className</span>=<span class="tok-str">"tab-pending"</span> data-<span class="tok-prop">pending</span>={pending || <span class="tok-kw">undefined</span>} /&gt;;
+}</pre>
+            <div class="code-caption">
+              Active state comes from the router (<code>useSelectedLayoutSegment</code>) in a tiny
+              leaf, or from
+              <code>params</code> when a server component renders the tab. Pending state comes from
+              <code>useLinkStatus</code> (<a href="23-new-primitives.html#use-link-status">§23.4</a
+              >). No caller re-implements either, and <code>TabList</code> itself needs no directive
+              at all.
+            </div>
+          </div>
+
+          <p data-content-id="20-component-library-design::p::6">
+            The same reasoning covers every control whose state belongs in the URL: pagination, sort
+            headers, filter chips, segmented view switchers. A server component that already has
+            <code>searchParams</code> can render each option as a link to the URL it represents,
+            with
+            <code
+              >&lt;Link href=&#123;&#123; query: &#123; ...query, page: 3 &#125;
+              &#125;&#125;&gt;</code
+            >, and there is nothing for the client to do. Keep a <code>value</code>/<code
+              >onChange</code
+            >
+            variant of the primitive for the cases where the state genuinely isn't a location, such
+            as tabs inside a dialog that switch between two halves of a form. One primitive, two
+            variants, chosen by whether the state is in the URL.
+          </p>
+
+          <h2 id="dont-rebuild-link" data-content-id="20-component-library-design::h2::3">
+            20.3 Don't re-implement the link
+          </h2>
+          <p data-content-id="20-component-library-design::p::7">
+            A close cousin of callback navigation is the house <code>Link</code> that wraps an
+            anchor, calls <code>preventDefault()</code>, and navigates with
+            <code>router.push</code> inside a transition so it can show a pending style.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-very">Very important</span> It looks like a thin wrapper, and it
+            quietly drops everything the real link does.
+          </p>
+
+          <div class="compare" data-content-id="20-component-library-design::compare::2">
+            <div class="bad">
+              <div class="col-label">✕ A link that hijacks the click</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::4">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">ui/AppLink.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">AppLink</span>({ href, ...props }) {
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">const</span> [pending, start] = <span class="tok-fn">useTransition</span>();
+  <span class="tok-kw">return</span> (
+    &lt;a
+      {...props}
+      <span class="tok-prop">href</span>={href}
+      data-<span class="tok-prop">pending</span>={pending || <span class="tok-kw">undefined</span>}
+      <span class="tok-prop">onClick</span>={(e) =&gt; {
+        e.<span class="tok-fn">preventDefault</span>();
+        <span class="tok-fn">start</span>(() =&gt; router.<span class="tok-fn">push</span>(href));
+      }}
+    /&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  Cmd-click and middle-click no longer open a tab, <code>target</code> and
+                  <code>scroll</code>
+                  are ignored, object hrefs break, and nothing prefetches.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Let Link navigate; style the status</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::5">
+                <pre
+                  class="code v-good"
+                ><span class="filename">usage</span>&lt;<span class="tok-fn">Button</span> asChild&gt;
+  &lt;<span class="tok-fn">Link</span> <span class="tok-prop">href</span>={<span class="tok-str">`/programs/${id}/edit`</span>}&gt;
+    Edit program
+    &lt;<span class="tok-fn">LinkSpinner</span> /&gt;
+  &lt;/<span class="tok-fn">Link</span>&gt;
+&lt;/<span class="tok-fn">Button</span>&gt;
+
+<span class="tok-com">// LinkSpinner is a tiny client leaf:</span>
+<span class="tok-com">// const { pending } = useLinkStatus();</span></pre>
+                <div class="code-caption">
+                  The button supplies the look, <code>Link</code> supplies the behavior, and
+                  <code>useLinkStatus</code> supplies the pending state.
+                </div>
+              </div>
+            </div>
+          </div>
+          <p data-content-id="20-component-library-design::p::8">
+            The same goes for buttons and selects that navigate, and for prefetching turned off
+            globally "for performance". If clicking it changes the URL, render a link. If you need
+            to run something as a navigation starts (cancel it on unsaved changes, log it),
+            <code>Link</code>'s <code>onNavigate</code> prop is the hook for that. Reserve
+            <code>router.push</code> for navigation that follows an action, and prefer
+            <code>redirect()</code> inside the action when you can.
+          </p>
+
+          <h2 id="inject-elements" data-content-id="20-component-library-design::h2::4">
+            20.4 Inject data and elements, not closures
+          </h2>
+          <p data-content-id="20-component-library-design::p::9">
+            Libraries that want to stay framework-free often get there by dependency injection
+            through callbacks: <code>onNavigate</code>, <code>onTrack</code>,
+            <code>getRowHref</code>, <code>renderEmpty</code>, <code>renderIndicators</code>,
+            <code>action=&#123;&#123; onClick &#125;&#125;</code>. The intent is right; the
+            mechanism forces every consumer to the client (<a href="#api-decides">§20.1</a>).
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span> Inject the two things that do
+            serialize instead: <strong>data</strong> (an <code>href</code> string, an id, a label)
+            and <strong>elements</strong> (<code>children</code> and named
+            <code>ReactNode</code> slots).
+          </p>
+
+          <div class="compare" data-content-id="20-component-library-design::compare::3">
+            <div class="bad">
+              <div class="col-label">✕ Closures and render props</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::6">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">roster/page.tsx (must be client)</span>&lt;<span class="tok-fn">DataTable</span>
+  <span class="tok-prop">rows</span>={learners}
+  <span class="tok-prop">getRowHref</span>={(l) =&gt; <span class="tok-str">`/learners/${l.id}`</span>}
+  <span class="tok-prop">onRowClick</span>={(l) =&gt; <span class="tok-fn">track</span>(<span class="tok-str">"open"</span>, l.id)}
+  <span class="tok-prop">renderEmpty</span>={() =&gt; &lt;<span class="tok-fn">NoLearners</span> /&gt;}
+  renderCell={(l, col) =&gt; l[col.key]}
+/&gt;</pre>
+                <div class="code-caption">
+                  Five functions, so the page is a client component, and the table can't render a
+                  single row until it has the whole dataset in the browser.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Data and elements</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::7">
+                <pre
+                  class="code v-good"
+                ><span class="filename">roster/page.tsx (server)</span>&lt;<span class="tok-fn">DataTable</span> <span class="tok-prop">empty</span>={&lt;<span class="tok-fn">NoLearners</span> /&gt;}&gt;
+  {learners.<span class="tok-fn">map</span>((l) =&gt; (
+    &lt;<span class="tok-fn">DataTableRow</span>
+      <span class="tok-prop">key</span>={l.id}
+      <span class="tok-prop">href</span>={<span class="tok-str">`/learners/${l.id}`</span>}
+    &gt;
+      &lt;<span class="tok-fn">Cell</span>&gt;{l.name}&lt;/<span class="tok-fn">Cell</span>&gt;
+      &lt;<span class="tok-fn">Cell</span>&gt;{l.cohort}&lt;/<span class="tok-fn">Cell</span>&gt;
+    &lt;/<span class="tok-fn">DataTableRow</span>&gt;
+  ))}
+&lt;/<span class="tok-fn">DataTable</span>&gt;</pre>
+                <div class="code-caption">
+                  The server maps data to elements. The table's client parts (row hover, keyboard
+                  focus) own behavior only, and the content inside them stays server-rendered (<a
+                    href="05-client-server-boundaries.html#children-pattern"
+                    >§5.4</a
+                  >).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="20-component-library-design::p::10">
+            Two details make this work in practice. First, export compound parts as separate named
+            exports (<code>DataTableRow</code>, not <code>DataTable.Row</code>): a server component
+            can't dot into a client module's export. Second, when a client wrapper needs to expose
+            its state to the content inside it (an accordion that is open, a row that is selected),
+            expose it as a data attribute or CSS state rather than a render prop.
+            <code>&lt;div data-state="open"&gt;</code> lets server-rendered children style
+            themselves with plain CSS, and a small context covers the rare child that really needs
+            the value in JavaScript. For links, the <code>asChild</code> pattern from
+            <a href="#dont-rebuild-link">§20.3</a> is the element-based answer to "let the caller
+            choose the link component".
+          </p>
+
+          <h2 id="layers" data-content-id="20-component-library-design::h2::5">
+            20.5 Three layers: primitives, composites, features
+          </h2>
+          <p data-content-id="20-component-library-design::p::11">
+            "Library versus business code" is usually enforced by imports alone: the shared UI
+            package doesn't import the router, the store or the app, so it is considered pure.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span> That rule is easy to satisfy while
+            being wrong. A package can avoid importing the router and still contain whole feature
+            views, hard-coded route strings, <code>fetch</code> calls, storage keys and domain
+            rules, and alias back into the app through a path mapping. Draw the line by what a
+            component <em>knows</em>, in three layers.
+          </p>
+          <table class="tbl" data-content-id="20-component-library-design::table::1">
+            <thead>
+              <tr>
+                <th style="width: 18%">Layer</th>
+                <th>Contains</th>
+                <th style="width: 34%">Never contains</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Primitives</strong></td>
+                <td>
+                  Button, Input, Dialog, Tabs, TabLink, Table parts. Server-renderable unless
+                  interactive by nature.
+                </td>
+                <td>Domain nouns, route strings, I/O, storage, analytics.</td>
+              </tr>
+              <tr>
+                <td><strong>Composites</strong></td>
+                <td>
+                  Domain-free assemblies: a data table, a filter bar shell, a page shell with header
+                  and action slots.
+                </td>
+                <td>Anything a product manager would name.</td>
+              </tr>
+              <tr>
+                <td><strong>Features</strong></td>
+                <td>
+                  The roster table, the enroll dialog, the program header. They know the domain,
+                  call the data layer and live with the feature's routes.
+                </td>
+                <td>Nothing is forbidden; they are just not in the library.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p data-content-id="20-component-library-design::p::12">
+            Three litmus tests for whether something belongs in the shared library:
+          </p>
+          <ul data-content-id="20-component-library-design::ul::1">
+            <li>
+              <strong>Does it have two unrelated consumers</strong>, or could it? One caller is a
+              feature component living in the wrong folder.
+            </li>
+            <li>
+              <strong>Does it contain zero route strings and zero endpoints?</strong> Routes and
+              data arrive as props; the library never decides where things are.
+            </li>
+            <li>
+              <strong>Can you describe it without a product noun?</strong> "A table with sortable
+              headers" belongs; "the learners table" doesn't.
+            </li>
+          </ul>
+          <p data-content-id="20-component-library-design::p::13">
+            Enforce the layers with tooling, not memory: lint rules that ban app imports and path
+            aliases from the library, ban <code>fetch</code> and storage APIs inside it, and flag
+            string literals that look like routes. The import rule is still worth having; it is just
+            the floor.
+          </p>
+
+          <h2 id="leaves" data-content-id="20-component-library-design::h2::6">
+            20.6 Client boundaries at the leaves of the library
+          </h2>
+          <p data-content-id="20-component-library-design::p::14">
+            A server-first app is only possible if its library is server-first.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> Most of a design system has no business
+            on the client: cards, badges, layout primitives, typography, table shells and page
+            shells render from props and need no JavaScript. Only the parts that handle events or
+            read browser state carry <code>"use client"</code>, and they should be as small as
+            <a href="#links">§20.2</a>'s <code>PendingIndicator</code>. The same applies to how the
+            library is used: a page that does nothing but render
+            <code>&lt;ProgramPageClient &#123;...everything&#125; /&gt;</code> has moved its
+            boundary to the top (<a href="05-client-server-boundaries.html#push-down">§5.3</a>), and
+            persistent chrome such as the nav belongs once, in the highest layout that shares it,
+            not re-mounted inside every page.
+          </p>
+          <p data-content-id="20-component-library-design::p::15">
+            Directive hygiene is where libraries most often go wrong:
+          </p>
+          <ul data-content-id="20-component-library-design::ul::2">
+            <li>
+              <strong><code>"use client"</code> on files with no client features</strong> turns a
+              server component into a client one for nothing. The directive belongs exactly where
+              hooks, event handlers or browser APIs are used.
+            </li>
+            <li>
+              <strong>Hook-using files without the directive</strong> work only because every
+              current importer happens to be a client component. The first server component that
+              imports one breaks the build.
+            </li>
+            <li>
+              <strong>Barrels that mix server and client exports</strong> make importing one
+              primitive pull in the other's graph, and can drag a <code>server-only</code> module
+              toward the client. Give client and server parts separate entry points, or import from
+              deep paths (<a href="08-bundle-size-code-splitting.html">§8</a>).
+            </li>
+            <li>
+              <strong>Guard both directions</strong>: <code>import "server-only"</code> in modules
+              that must never ship, <code>import "client-only"</code> in modules that touch
+              <code>window</code>, and a lint rule that checks directives against hook usage.
+            </li>
+          </ul>
+
+          <h2 id="css-not-js" data-content-id="20-component-library-design::h2::7">
+            20.7 CSS, not JavaScript, for responsive layout
+          </h2>
+          <p data-content-id="20-component-library-design::p::16">
+            <code>useIsMobile()</code> is one of the most expensive small hooks in a component
+            library.
+            <span class="chip chip-ux">UI/UX</span>
+            <span class="chip chip-very">Very important</span> The server can't know the viewport,
+            so it renders one branch, the client renders the other after hydration, and the layout
+            shifts (<a href="10-containers-content-shifting.html">§10</a>). Worse, any layout that
+            calls it must be a client component, and in practice this hook alone can be the reason a
+            whole family of layouts went client.
+          </p>
+
+          <div class="compare" data-content-id="20-component-library-design::compare::4">
+            <div class="bad">
+              <div class="col-label">✕ JavaScript picks the markup</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::8">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">ui/PageShell.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">PageShell</span>({ nav, children }) {
+  <span class="tok-kw">const</span> isMobile = <span class="tok-fn">useIsMobile</span>();
+  <span class="tok-kw">return</span> isMobile ? (
+    &lt;<span class="tok-fn">MobileShell</span> <span class="tok-prop">nav</span>={nav}&gt;{children}&lt;/<span class="tok-fn">MobileShell</span>&gt;
+  ) : (
+    &lt;<span class="tok-fn">DesktopShell</span> <span class="tok-prop">nav</span>={nav}&gt;{children}&lt;/<span class="tok-fn">DesktopShell</span>&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  A guess on the server, a flip on the client, and a client boundary around every
+                  page.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Render both; CSS chooses</div>
+
+              <div class="snippet" data-content-id="20-component-library-design::snippet::9">
+                <pre
+                  class="code v-good"
+                ><span class="filename">ui/PageShell.tsx (server)</span><span class="tok-kw">export function</span> <span class="tok-fn">PageShell</span>({ nav, children }) {
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"shell"</span>&gt;
+      &lt;aside <span class="tok-prop">className</span>=<span class="tok-str">"hidden md:block"</span>&gt;{nav}&lt;/aside&gt;
+      &lt;<span class="tok-fn">MobileNavToggle</span> <span class="tok-prop">className</span>=<span class="tok-str">"md:hidden"</span>&gt;
+        {nav}
+      &lt;/<span class="tok-fn">MobileNavToggle</span>&gt;
+      &lt;main&gt;{children}&lt;/main&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  Breakpoints and container queries decide what shows, correctly in the first paint.
+                  Only the toggle that opens the mobile drawer is a client leaf.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h2 id="one-primitive" data-content-id="20-component-library-design::h2::8">
+            20.8 One primitive per concept, built from small parts
+          </h2>
+          <p data-content-id="20-component-library-design::p::17">
+            Two smells show up in libraries that grew without these rules.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-imp">Important</span> The first is the giant component: a table
+            or editor of a thousand lines or more that fetches, persists its own preferences,
+            virtualizes, and renders, so it can only ever be used whole and only ever on the client.
+            Split it the way <a href="17-component-breakdown.html">§17</a> splits any component: a
+            headless hook for the behavior, a persistence adapter that lives at the feature layer
+            (where it knows the storage key), and presentational parts that render from props.
+          </p>
+          <p data-content-id="20-component-library-design::p::18">
+            The second is parallel primitives: two or three tab systems, several tables, each added
+            because the existing one couldn't do a new thing. Every duplicate doubles the surface to
+            keep accessible, themed and server-friendly. Keep one canonical primitive per concept,
+            with variants for the real differences (link-driven and state-driven tabs, a static and
+            a virtualized table body), and make extending it cheaper than forking it.
+          </p>
+
+          <div
+            class="callout callout-voice"
+            data-content-id="20-component-library-design::callout::1"
+          >
+            <div class="callout-title">The test for every prop</div>
+
+            <p>
+              For each prop on a shared component, ask whether a server component could pass it.
+              Strings, numbers, elements and <code>href</code>s: yes. Functions: no, and each one
+              decides that every caller of the component will be a client component. Most of the
+              time there is a data-shaped or element-shaped version of the same prop, and finding it
+              is the whole job.
+            </p>
+          </div>
+
+          <h2 id="rules" data-content-id="20-component-library-design::h2::9">The rules</h2>
+          <table class="tbl" data-content-id="20-component-library-design::table::2">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Scope</th>
+                <th>Importance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Navigation is a link</strong>: tabs, pagination, sort and filters that
+                  change the URL render <code>&lt;Link href&gt;</code>, never
+                  <code>onChange</code> plus <code>router.push</code>.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Active state comes from the URL (<code>params</code>,
+                  <code>useSelectedLayoutSegment</code>, <code>usePathname</code> in a leaf);
+                  pending state from <code>useLinkStatus</code>.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Never re-implement <code>Link</code></strong
+                  >; compose it (<code>asChild</code>) and use <code>onNavigate</code> for side
+                  effects.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Shared components take data and elements, not functions</strong>:
+                  <code>href</code>s, ids, <code>children</code> and slots instead of callbacks and
+                  render props.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Three layers (primitives, composites, features), enforced by lint: no domain
+                  nouns, routes or I/O in the library.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Library components are server components unless interactive; directives sit
+                  exactly where client features are used; no mixed barrels.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Responsive layout is CSS (breakpoints, container queries), never a viewport hook.
+                </td>
+                <td><span class="chip chip-ux">UI/UX</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  One canonical primitive per concept, with variants; giant components split into
+                  hook, adapter and parts.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-imp">Important</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div
+            class="callout callout-info"
+            data-content-id="20-component-library-design::callout::2"
+          >
+            <div class="callout-title">Where to go deeper</div>
+
+            <p>
+              Next.js docs:
+              <a
+                href="https://nextjs.org/docs/app/api-reference/components/link"
+                target="_blank"
+                rel="noopener"
+                >Link</a
+              >
+              (including <code>onNavigate</code>) ·
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/use-link-status"
+                target="_blank"
+                rel="noopener"
+                >useLinkStatus</a
+              >
+              ·
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/use-selected-layout-segment"
+                target="_blank"
+                rel="noopener"
+                >useSelectedLayoutSegment</a
+              >
+              ·
+              <a
+                href="https://nextjs.org/docs/app/getting-started/server-and-client-components"
+                target="_blank"
+                rel="noopener"
+                >Server and Client Components</a
+              >. React docs:
+              <a href="https://react.dev/reference/rsc/use-client" target="_blank" rel="noopener"
+                >"use client"</a
+              >
+              (serializable props). Full list in <a href="24-references.html">§24</a>.
+            </p>
+          </div>
+
+          <div
+            id="pager"
+            data-prev-href="19-network-boundary.html"
+            data-prev-label="19. The Network Boundary"
+            data-next-href="21-signs-doing-it-wrong.html"
+            data-next-label="21. Signs You're Doing It Wrong"
+          ></div>
+        </div>
+      </main>
+    </div>
+
+    <script defer src="../assets/search-index.js"></script>
+    <script src="../assets/nav.js"></script>
+  </body>
+</html>

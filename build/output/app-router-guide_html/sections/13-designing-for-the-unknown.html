@@ -1,0 +1,2639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Designing for the Unknown - App Router Guide</title>
+    <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar">
+        <a class="brand" href="../index.html" title="Back to the table of contents">
+          <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+              <img class="mark" src="../assets/logomark.svg" alt="The App Router Guide" />
+              <div class="brand-title">App Router Guide</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0px; padding-left: 34px">
+              <div class="brand-sub">NextJS 16 App Router &middot; React 19</div>
+            </div>
+          </div>
+          <svg class="brand-go" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="2.5" cy="3.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="3.5"
+              x2="14"
+              y2="3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="8" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="8"
+              x2="14"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="12.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="12.5"
+              x2="14"
+              y2="12.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+          </svg>
+        </a>
+        <div class="side-search">
+          <input
+            id="side-search-input"
+            type="search"
+            placeholder="Search the guide…  /"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search the guide"
+          />
+          <button
+            id="side-search-clear"
+            class="side-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+              <path
+                d="M 2.5 2.5 L 11.5 11.5 M 11.5 2.5 L 2.5 11.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                fill="none"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div id="side-scroll" class="side-scroll">
+          <div id="side-search-results" hidden></div>
+          <div id="side-toc">
+            <div class="part-label">Foundation</div>
+            <a class="toc-item" href="01-introduction.html">
+              <span class="n">1</span>
+              Introduction </a
+            ><a class="toc-item" href="02-goals.html">
+              <span class="n">2</span>
+              The Goals </a
+            ><a class="toc-item" href="03-mental-model.html">
+              <span class="n">3</span>
+              The Mental Model
+            </a>
+            <div class="part-label">Part A: Maximize the Known</div>
+            <a class="toc-item" href="04-ssr.html">
+              <span class="n">4</span>
+              Server-Side Rendering </a
+            ><a class="toc-item" href="05-client-server-boundaries.html">
+              <span class="n">5</span>
+              Client/Server Boundaries </a
+            ><a class="toc-item" href="06-bootstrapping-first-paint.html">
+              <span class="n">6</span>
+              Bootstrapping the First Paint </a
+            ><a class="toc-item" href="07-first-render-js.html">
+              <span class="n">7</span>
+              First-Render JavaScript </a
+            ><a class="toc-item" href="08-bundle-size-code-splitting.html">
+              <span class="n">8</span>
+              Bundle Size &amp; Code Splitting </a
+            ><a class="toc-item" href="09-server-resolvable-state.html">
+              <span class="n">9</span>
+              Server-Resolvable State
+            </a>
+            <div class="part-label">Part B: Contain the Unknown</div>
+            <a class="toc-item" href="10-containers-content-shifting.html">
+              <span class="n">10</span>
+              Containers &amp; Content Shifting </a
+            ><a class="toc-item" href="11-suspense-streaming.html">
+              <span class="n">11</span>
+              Suspense &amp; Streaming </a
+            ><a class="toc-item" href="12-error-boundaries.html">
+              <span class="n">12</span>
+              Error Boundaries </a
+            ><a class="toc-item current" href="13-designing-for-the-unknown.html">
+              <span class="n">13</span>
+              Designing for the Unknown </a
+            ><a class="toc-item" href="14-blocking-requests.html">
+              <span class="n">14</span>
+              Blocking Requests
+            </a>
+            <div class="part-label">Part C: Decouple the Parts</div>
+            <a class="toc-item" href="15-minimize-the-wires.html">
+              <span class="n">15</span>
+              Minimize the Wires </a
+            ><a class="toc-item" href="16-dedupe-caching.html">
+              <span class="n">16</span>
+              Dedupe &amp; Caching </a
+            ><a class="toc-item" href="17-component-breakdown.html">
+              <span class="n">17</span>
+              Component Breakdown
+            </a>
+            <div class="part-label">Part D: Own the Data</div>
+            <a class="toc-item" href="18-state-management.html">
+              <span class="n">18</span>
+              State Management </a
+            ><a class="toc-item" href="19-network-boundary.html">
+              <span class="n">19</span>
+              The Network Boundary </a
+            ><a class="toc-item" href="20-component-library-design.html">
+              <span class="n">20</span>
+              Component Library Design
+            </a>
+            <div class="part-label">Part E: Applied</div>
+            <a class="toc-item" href="21-signs-doing-it-wrong.html">
+              <span class="n">21</span>
+              Signs You&#39;re Doing It Wrong </a
+            ><a class="toc-item" href="22-anatomy-client-first-app.html">
+              <span class="n">22</span>
+              Anatomy of a Client-First App
+            </a>
+            <div class="part-label">Appendix</div>
+            <a class="toc-item" href="23-new-primitives.html">
+              <span class="n">23</span>
+              New Primitives </a
+            ><a class="toc-item" href="24-references.html">
+              <span class="n">24</span>
+              References
+            </a>
+          </div>
+        </div>
+      </nav>
+      <main class="content">
+        <div class="content-inner">
+          <div class="kicker">Chapter 13 · Part B: Contain the Unknown</div>
+          <h1 data-content-id="13-designing-for-the-unknown::h1::1">Designing for the Unknown</h1>
+          <p class="lede" data-content-id="13-designing-for-the-unknown::p::1">
+            Everything in <a href="10-containers-content-shifting.html">§10</a> and
+            <a href="11-suspense-streaming.html">§11</a> assumed the layout <em>can</em> be
+            contained. That is not an engineering given; it is decided earlier, in design. Some
+            layouts are containable and some fight containment no matter how carefully they are
+            implemented, which makes stability a cross-team goal: engineering, UX, and design
+            deciding together what the page does while the data is still unknown.
+          </p>
+
+          <div
+            class="callout callout-voice"
+            data-content-id="13-designing-for-the-unknown::callout::1"
+          >
+            <div class="callout-title">&quot;Design is how it works&quot;</div>
+
+            <p>
+              "Most people make the mistake of thinking design is what it looks like. People think
+              it's this veneer, that the designers are handed this box and told, 'Make it look
+              good!' That's not what we think design is. It's not just what it looks like and feels
+              like. Design is how it works."
+              <br />
+              <span style="color: var(--color-muted); font-size: 0.92em"
+                >Steve Jobs, in The New York Times Magazine, 2003</span
+              >
+            </p>
+            <p>
+              That cuts both ways. If design is how it works, then design has technical elements,
+              always, and the people who know how it works are obligated to be part of designing it.
+              Comps aren't a fixed spec to implement, and mocks aren't the end of the conversation:
+              how a layout behaves while its data is unknown is a design property, and it's one that
+              engineering understands first. This chapter is about carrying that knowledge back
+              across the table.
+            </p>
+          </div>
+
+          <h2 id="shared-goal" data-content-id="13-designing-for-the-unknown::h2::1">
+            13.1 Stability is a cross-team goal
+          </h2>
+          <p data-content-id="13-designing-for-the-unknown::p::2">
+            Cumulative Layout Shift is the engineering measurement of a goal that is fundamentally
+            shared: <strong>the page must not move under the user.</strong> Nothing they are reading
+            jumps, nothing they are about to click dodges, nothing "settles" in three visible steps.
+            The metric lives in engineering's world, but its causes mostly do not: they live in
+            composition decisions (what shares an axis with what, what gets how much space, what the
+            page shows before the data) that are made in design, before any code exists. A goal
+            whose measurement belongs to one team and whose causes belong to another cannot be owned
+            by either alone. It has to be a standing conversation.
+          </p>
+          <p data-content-id="13-designing-for-the-unknown::p::3">
+            Today that conversation mostly doesn't happen, and the reason it must is timing.
+            <span class="chip chip-very">Very important</span> By the time engineering discovers a
+            layout is unstable, the design is approved, the component is half built, and every fix
+            is a compromise: a hardcoded height that is wrong half the time, a spinner where a
+            skeleton should be, a container that scrolls awkwardly because the space it was given
+            never matched its content. The cheap moment to catch instability is
+            <em>while the design is still a design</em>: identifying the places where a composition
+            introduces content that is hard to contain, early enough that the UX can be shaped
+            toward predictability instead of patched toward it. Done consistently, that pressure
+            compounds: the design system itself drifts toward layouts that are stable by default,
+            for the screens being built now and the ones not yet designed.
+          </p>
+
+          <div
+            class="callout callout-voice"
+            data-content-id="13-designing-for-the-unknown::callout::2"
+          >
+            <div class="callout-title">What the channel is for</div>
+
+            <p>
+              Not a review gate, a two-way channel. Engineering brings what only engineering can
+              see: which regions arrive late, in what order, and what the page does in the states
+              the mock doesn't show. UX brings what only UX can see: which compositions are worth
+              the containment cost and where stability should bend to hierarchy. The failure mode
+              this chapter exists to prevent is both sides discovering the conflict after the layout
+              is built.
+            </p>
+          </div>
+
+          <h2 id="happy-path" data-content-id="13-designing-for-the-unknown::h2::2">
+            13.2 The comp is a happy path
+          </h2>
+          <p data-content-id="13-designing-for-the-unknown::p::4">
+            A Figma comp is a snapshot of exactly one state: the <strong>happy path</strong>. The
+            data has arrived, every region is populated, and the row counts were chosen so the
+            composition looks balanced inside the frame: the table shows the six rows that fit, the
+            cards have names of pleasant length, and nothing is empty, loading, or overflowing. None
+            of this is laziness; it is what comps are <em>for</em>: selling a composition. But a
+            static tool produces static answers, and the states that break layouts are precisely the
+            ones a static frame never has to confront: the second before the data arrives, the day
+            the table has one row, the customer whose program list needs three screens of scrolling.
+          </p>
+          <p data-content-id="13-designing-for-the-unknown::p::5">
+            The subtler version of the problem survives even in thorough comps. Often the empty
+            state <em>is</em> mocked, but it's drawn at the same size the container had when it held
+            the artboard's eight rows, as if "empty" were just different content in the same box.
+            The box only had that size because eight rows fit it; the height was an artifact of the
+            sample data, not a decision. What the comp never shows is the page
+            <em>flipping between</em> those states: empty today, 1 row after the first save, 300
+            rows next quarter, with everything below the container living or dying by which state
+            it's in. The count is never knowable ahead of time; that is permanent. So the real
+            design question is not "what does empty look like?" but
+            <strong
+              >"how do all of these states swap through the same space without pushing everything
+              else around?"</strong
+            >
+          </p>
+          <p data-content-id="13-designing-for-the-unknown::p::6">
+            So the questions engineering must put on the table, for every data-driven region in
+            every mock, are these:
+          </p>
+          <ul data-content-id="13-designing-for-the-unknown::ul::1">
+            <li>
+              <strong>"What does this region show before its content is known?"</strong> Not "a
+              spinner": what shape, what height, what happens to its neighbors while it waits (<a
+                href="11-suspense-streaming.html#fallback-trade"
+                >§11.2</a
+              >).
+            </li>
+            <li>
+              <strong>"What happens when the content is much smaller than this?"</strong> One row.
+              Zero rows: the empty state is a designed state, not a gap (<a
+                href="11-suspense-streaming.html#orthogonal"
+                >§11.6</a
+              >).
+            </li>
+            <li>
+              <strong>"What happens when the content is much larger than this?"</strong> Does the
+              region grow (pushing what's below it), scroll, paginate, or truncate? Someone must
+              pick one, and the pick changes the layout.
+            </li>
+            <li>
+              <strong>"Which of these regions arrive at different times?"</strong> Two regions that
+              stream independently (<a href="11-suspense-streaming.html">§11</a>) will resolve in
+              either order; the design has to look intentional in both.
+            </li>
+          </ul>
+          <p data-content-id="13-designing-for-the-unknown::p::7">
+            These questions are the channel from <a href="#shared-goal">§13.1</a> in practice, and
+            they flow both ways. The more consistently they get asked, the more natural they become
+            on both sides: engineers start noticing containment problems in mocks reflexively and
+            raising them while the design is still cheap to change, and UX starts anticipating the
+            unknown-size states in the compositions themselves, before anyone has to ask. The
+            deliverable is not any single fixed mock; it is that both teams end up thinking in
+            states by default.
+          </p>
+
+          <h2 id="stacked-tables" data-content-id="13-designing-for-the-unknown::h2::3">
+            13.3 The worked example: two stacked tables
+          </h2>
+          <p data-content-id="13-designing-for-the-unknown::p::8">
+            Here is a common hard case, and it looks completely innocent in a comp: two tables
+            stacked vertically inside the app chrome, say <em>Assignments</em> above
+            <em>Submissions</em> on a program page. In the mock, each shows a handful of rows and
+            together they fill the content area exactly. Now walk the states. On first paint the row
+            counts are unknown (and even with SSR, the <em>server</em> knows them but the
+            <em>designer</em> still didn't when the heights were drawn). So how much vertical space
+            does each table get?
+          </p>
+          <p data-content-id="13-designing-for-the-unknown::p::9">
+            Every naive answer fails a different way.
+            <strong>Guess 1, split the height 50/50:</strong> the guess is wrong almost every time,
+            because real data is skewed: the top table has 1 assignment and sits in a sea of dead
+            space while the bottom one crams 50 submissions into the same half and scrolls within
+            it. <strong>Guess 2, size each table to its content with a min-height:</strong> now the
+            pre-data state reserves the min-height, but the moment the top table's 30 rows arrive it
+            grows and <em>shoves the bottom table down the page</em>, possibly below the fold: the
+            exact reading-interrupting shift this whole effort exists to prevent, and it happens on
+            every load, in front of the user.
+            <strong>Guess 3, just let both tables be auto-height:</strong> no constraints at all, so
+            the table bodies are never contained and never scroll; the content area around them
+            (usually the whole page) becomes the scroll container instead. The shift is the same as
+            Guess 2: whatever the top table turns out to be pushes everything below it, except now
+            the page's total length is also data-dependent, the scrollbar jumps as each table
+            resolves, and the app chrome is the only thing standing still. Auto-height is not a
+            neutral default; it is a decision to let the data lay out the page.
+          </p>
+
+          <figure class="diagram" data-content-id="13-designing-for-the-unknown::diagram::1">
+            <svg
+              viewBox="0 0 720 294"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="aDU1"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <text
+                class="fill-dg-red"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Guess 1: split the height 50/50 - the guess is wrong almost every time
+              </text>
+
+              <!-- Frame A: pre-data, 50/50 skeletons -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="60"
+                y="28"
+                width="240"
+                height="240"
+                rx="8"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="74"
+                y="42"
+                width="212"
+                height="103"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="86" y="60" font-size="9.5">Assignments</text>
+              <rect class="fill-dg-amber-border" x="86" y="72" width="188" height="7" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="86" y="86" width="188" height="7" rx="3"></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="100"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="114"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="128"
+                width="148"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="74"
+                y="153"
+                width="212"
+                height="103"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="86" y="171" font-size="9.5">Submissions</text>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="183"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="197"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="211"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="225"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="239"
+                width="148"
+                height="7"
+                rx="3"
+              ></rect>
+              <text class="fill-dg-gray" x="180" y="288" font-size="10" text-anchor="middle">
+                pre-data: half each, plausible
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="316"
+                y1="148"
+                x2="400"
+                y2="148"
+                stroke-width="1.5"
+                marker-end="url(#aDU1)"
+              ></line>
+              <text class="fill-dg-gray" x="358" y="138" font-size="8.5" text-anchor="middle">
+                data lands
+              </text>
+
+              <!-- Frame B: data, 1 row vs 50 rows -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="416"
+                y="28"
+                width="240"
+                height="240"
+                rx="8"
+              ></rect>
+              <!-- data-lint-ignore: dead space inside the top half is the failure being shown -->
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                data-lint-ignore="scene"
+                x="430"
+                y="42"
+                width="212"
+                height="103"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="442" y="60" font-size="9.5">Assignments · 1 row</text>
+              <rect class="fill-dg-blue-fill" x="442" y="72" width="188" height="8" rx="3"></rect>
+              <text class="fill-dg-red" x="536" y="122" font-size="9" text-anchor="middle">
+                dead space: the half it reserved
+              </text>
+              <!-- data-lint-ignore: cramped scroll region is the failure being shown -->
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                data-lint-ignore="scene"
+                x="430"
+                y="153"
+                width="212"
+                height="103"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="442" y="171" font-size="9.5">
+                Submissions · 50 rows
+              </text>
+              <rect class="fill-dg-blue-fill" x="442" y="183" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="197" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="211" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="225" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-border" x="634" y="183" width="4" height="30" rx="2"></rect>
+              <text class="fill-dg-red" x="536" y="248" font-size="9" text-anchor="middle">
+                50 rows crammed into the other half
+              </text>
+              <text class="fill-dg-gray" x="536" y="288" font-size="10" text-anchor="middle">
+                data: skewed, like real data always is
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  G1("pre-data: 50/50 skeletons<br/>half each, plausible"):::amberdash
+  G1 -->|"data lands, skewed like real data always is"| G2("Assignments · 1 row: dead space in its half<br/>Submissions · 50 rows: crammed + scrolling"):::red
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+</pre>
+            </template>
+            <figcaption>
+              The 50/50 guess is stable (nothing moves when data lands) but wrong: real row counts
+              are skewed, so one table drowns in dead space while the other scrolls inside a cramped
+              half. Stability achieved, usability lost.
+            </figcaption>
+          </figure>
+
+          <figure class="diagram" data-content-id="13-designing-for-the-unknown::diagram::2">
+            <svg
+              viewBox="0 0 720 294"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <text
+                class="fill-dg-red"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Guess 2: content-sized with a min-height - the top table shoves the bottom one
+              </text>
+
+              <!-- Frame A: pre-data, two min-height boxes -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="60"
+                y="28"
+                width="240"
+                height="240"
+                rx="8"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="74"
+                y="42"
+                width="212"
+                height="64"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="86" y="60" font-size="9.5">
+                Assignments · min-height
+              </text>
+              <rect class="fill-dg-amber-border" x="86" y="72" width="188" height="7" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="86" y="86" width="148" height="7" rx="3"></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="74"
+                y="114"
+                width="212"
+                height="64"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="86" y="132" font-size="9.5">
+                Submissions · min-height
+              </text>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="144"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="158"
+                width="148"
+                height="7"
+                rx="3"
+              ></rect>
+              <!-- data-lint-ignore: empty lower area shows the unreserved remainder -->
+              <rect
+                class="fill-dg-surface stroke-dg-line"
+                data-lint-ignore="scene"
+                x="74"
+                y="186"
+                width="212"
+                height="70"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-faint" x="180" y="224" font-size="9" text-anchor="middle">
+                unreserved remainder
+              </text>
+              <text class="fill-dg-gray" x="180" y="288" font-size="10" text-anchor="middle">
+                pre-data: compact, tidy, a lie
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="316"
+                y1="148"
+                x2="400"
+                y2="148"
+                stroke-width="1.5"
+                marker-end="url(#aDU1)"
+              ></line>
+              <text class="fill-dg-gray" x="358" y="138" font-size="8.5" text-anchor="middle">
+                30 rows land on top
+              </text>
+
+              <!-- Frame B: top grows, bottom shoved below the fold -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="416"
+                y="28"
+                width="240"
+                height="240"
+                rx="8"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                x="430"
+                y="42"
+                width="212"
+                height="176"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="442" y="60" font-size="9.5">
+                Assignments · 30 rows
+              </text>
+              <rect class="fill-dg-blue-fill" x="442" y="72" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="86" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="100" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="114" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="128" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="142" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="156" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="170" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="184" width="188" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="198" width="148" height="8" rx="3"></rect>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="430"
+                y="226"
+                width="212"
+                height="30"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-red" x="536" y="244" font-size="9.5" text-anchor="middle">
+                Submissions: shoved below the fold
+              </text>
+              <line
+                class="stroke-dg-red"
+                x1="536"
+                y1="256"
+                x2="536"
+                y2="272"
+                stroke-width="1.5"
+                marker-end="url(#aDU1)"
+              ></line>
+              <text class="fill-dg-red" x="536" y="288" font-size="10" text-anchor="middle">
+                every load, in front of the user
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  H1("pre-data: min-heights<br/>compact, tidy, a lie"):::amberdash
+  H1 -->|"30 rows land on top"| H2("top table grows tenfold<br/>Submissions shoved below the fold, every load"):::red
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+</pre>
+            </template>
+            <figcaption>
+              The min-height guess inverts the failure: the pre-data state is compact and tidy, and
+              then the real content arrives and rewrites the page. The top table grows tenfold and
+              the bottom table is thrown below the fold: a layout shift the user watches happen on
+              every single visit.
+            </figcaption>
+          </figure>
+
+          <h3 id="stacked-tables-resolution" data-content-id="13-designing-for-the-unknown::h3::1">
+            The resolution is a design decision
+          </h3>
+          <p data-content-id="13-designing-for-the-unknown::p::10">
+            Notice what kind of problem this is. There is no clever CSS that makes "two stacked,
+            unbounded tables" stable, because the instability is in the <em>concept</em>: two
+            regions of unknowable size competing for one axis. The fixes all involve changing the
+            design, which is exactly why design has to be in the room:
+          </p>
+          <ul data-content-id="13-designing-for-the-unknown::ul::2">
+            <li>
+              <strong>Partition the viewport deliberately.</strong> Give each table a fixed share of
+              the content area (not necessarily 50/50: weighted by expected volume) and let each
+              scroll <em>internally</em>. The frame never moves; only content inside each pane
+              changes. This is the strongest containment, built with
+              <a href="10-containers-content-shifting.html">§10</a>'s flex-grow-and-scroll frame.
+            </li>
+            <li>
+              <strong>Cap the secondary table.</strong> Decide one table is primary and give the
+              other a fixed budget: "5 most recent submissions" plus a "View all" link to its own
+              page. Fixed row count, fixed height, fully containable; and often better UX than the
+              original.
+            </li>
+            <li>
+              <strong>Don't stack them.</strong> Tabs, a master-detail split, or side-by-side panes
+              each remove the shared vertical axis entirely. If the user rarely needs both tables at
+              once, the stack was the wrong composition to begin with.
+            </li>
+          </ul>
+          <figure class="diagram" data-content-id="13-designing-for-the-unknown::diagram::3">
+            <svg
+              viewBox="0 0 720 294"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <text
+                class="fill-dg-amber-ink"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                The partitioned compromise: stable by construction, but still not the ideal
+                composition
+              </text>
+
+              <!-- Frame A: pre-data, weighted panes -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="60"
+                y="28"
+                width="240"
+                height="240"
+                rx="8"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="74"
+                y="42"
+                width="212"
+                height="80"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="86" y="60" font-size="9.5">
+                Assignments · fixed 40%
+              </text>
+              <rect class="fill-dg-amber-border" x="86" y="72" width="188" height="7" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="86" y="86" width="188" height="7" rx="3"></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="100"
+                width="148"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="74"
+                y="130"
+                width="212"
+                height="126"
+                rx="5"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="86" y="146" font-size="9.5">
+                Submissions · fixed 60%
+              </text>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="158"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="172"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="186"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="200"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="214"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="228"
+                width="188"
+                height="7"
+                rx="3"
+              ></rect>
+              <rect
+                class="fill-dg-amber-border"
+                x="86"
+                y="242"
+                width="148"
+                height="7"
+                rx="3"
+              ></rect>
+              <text class="fill-dg-gray" x="180" y="288" font-size="10" text-anchor="middle">
+                pre-data: weighted, reserved
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="316"
+                y1="148"
+                x2="400"
+                y2="148"
+                stroke-width="1.5"
+                marker-end="url(#aDU1)"
+              ></line>
+              <text class="fill-dg-gray" x="358" y="138" font-size="8.5" text-anchor="middle">
+                data lands
+              </text>
+
+              <!-- Frame B: same geometry, internal scroll -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="416"
+                y="28"
+                width="240"
+                height="240"
+                rx="8"
+              ></rect>
+              <!-- data-lint-ignore: sparse pane - one row inside a reserved pane is the point -->
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                data-lint-ignore="scene"
+                x="430"
+                y="42"
+                width="212"
+                height="80"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="442" y="60" font-size="9.5">Assignments · 1 row</text>
+              <rect class="fill-dg-blue-fill" x="442" y="72" width="188" height="8" rx="3"></rect>
+              <rect
+                class="fill-dg-white stroke-dg-line-strong"
+                x="430"
+                y="130"
+                width="212"
+                height="126"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-muted" x="442" y="146" font-size="9.5">
+                Submissions · 50 rows
+              </text>
+              <rect class="fill-dg-blue-fill" x="442" y="158" width="180" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="172" width="180" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="186" width="180" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="200" width="180" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="214" width="180" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="228" width="180" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="442" y="242" width="140" height="8" rx="3"></rect>
+              <rect class="fill-dg-border" x="630" y="158" width="4" height="36" rx="2"></rect>
+              <text class="fill-dg-amber-ink" x="536" y="288" font-size="10" text-anchor="middle">
+                same frame, scroll inside; stable, but still a compromise
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  I1("pre-data: panes fixed by design<br/>Assignments 40% · Submissions 60%, reserved"):::blue
+  I1 -->|"data lands"| I2("same frame: the 1 row shows inside its pane<br/>the 50 rows scroll inside theirs · stable, still a compromise"):::amber
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+</pre>
+            </template>
+            <figcaption>
+              The stable version of the same page, drawn in the color it deserves: this is the
+              better choice among the survivable ones, not a good outcome. The panes' geometry is
+              identical before and after the data (the sparse table shows its one row inside its
+              reserved pane, the busy table scrolls internally, nothing outside either pane ever
+              moves), but a decision like this shouldn't have to be made at all. The real resolution
+              is upstream: layouts, navigation, and pages designed to communicate the same
+              information without stacking two unbounded regions on one axis in the first place.
+            </figcaption>
+          </figure>
+
+          <p data-content-id="13-designing-for-the-unknown::p::11">
+            All three resolutions share the property that matters:
+            <strong
+              >the space each region occupies is decided by design, before the data, instead of by
+              whichever response happens to arrive.</strong
+            >
+            That is what "contain the unknown" means at the design layer.
+          </p>
+          <p data-content-id="13-designing-for-the-unknown::p::12">
+            And be clear about what the partitioned version is:
+            <em>a compromise, not the ideal</em>. It makes the stacked composition survivable
+            (nothing moves), but the user still pays for it: a pane that is mostly dead space when
+            its table is sparse, an internal scrollbar working hard when it is busy, two regions
+            forever negotiating one axis. The genuinely better outcome is the one further upstream,
+            where the composition never puts two unbounded regions on top of each other in the first
+            place: tabs, a capped secondary list, a master-detail split. Engineering cannot get
+            there alone, because "don't stack these" is a design decision; this is
+            <a href="#shared-goal">§13.1's channel</a> paying for itself. When the conversation
+            happens at mock time, the answer is a better composition; when it happens at build time,
+            the answer is a partition.
+          </p>
+
+          <h2 id="hard-patterns" data-content-id="13-designing-for-the-unknown::h2::4">
+            13.4 Other patterns that fight containment
+          </h2>
+          <p data-content-id="13-designing-for-the-unknown::p::13">
+            Stacked unbounded regions are the most common offender, but the same analysis (walk the
+            states, find who moves) catches a family of patterns worth recognizing on sight, in
+            review, before they are built:
+          </p>
+          <table class="tbl" data-content-id="13-designing-for-the-unknown::table::1">
+            <thead>
+              <tr>
+                <th>Pattern</th>
+                <th>Why it shifts</th>
+                <th>Stable version</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Stacked unbounded lists/tables</strong></td>
+                <td>Regions of unknown size compete for one axis; whoever loads first wins.</td>
+                <td>Partitioned panes with internal scroll; or cap one region.</td>
+              </tr>
+              <tr>
+                <td><strong>Wizard dialogs sized per step</strong></td>
+                <td>
+                  Each frame has drastically different content, so the dialog resizes (and
+                  re-centers!) on every step: the world moves between every click.
+                </td>
+                <td>
+                  One frame sized for the largest step (smaller steps center inside it), or a
+                  top-anchored dialog that only ever grows downward.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Banners/alerts injected above content</strong></td>
+                <td>
+                  Appears after first paint and pushes the entire page down exactly when the user
+                  starts reading.
+                </td>
+                <td>Reserved banner slot in the chrome, or overlay/toast that floats.</td>
+              </tr>
+              <tr>
+                <td><strong>Images and embeds without dimensions</strong></td>
+                <td>
+                  Height is unknown until the asset loads; every image shifts everything below it.
+                </td>
+                <td>
+                  Aspect-ratio boxes reserved in CSS (<code>next/image</code> requires dimensions
+                  for exactly this reason).
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Accordions/rows that expand inline</strong></td>
+                <td>
+                  Expanding one row relocates every row after it; collapse and the page snaps back.
+                </td>
+                <td>
+                  Fine when user-initiated (expected motion); unstable when expanded state is
+                  data-driven on load. Never auto-expand after paint.
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Type-dependent detail panels</strong></td>
+                <td>
+                  A panel that renders wildly different content by record type changes size when the
+                  record loads.
+                </td>
+                <td>One panel frame with a designed layout per type, all sharing the frame.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p data-content-id="13-designing-for-the-unknown::p::14">
+            The wizard case deserves the spelled-out version because it hides so well in a comp.
+            Each step is mocked as its own artboard, each artboard is individually beautiful, and no
+            artboard shows the <em>transition</em>: a short confirmation step does not need the
+            space the split-pane review step needs, so the dialog snaps from 720px wide to 400px and
+            back, re-centering each time, and the user's eyes chase the buttons around the screen.
+            The stable versions cost one design decision: size the frame once for the largest step
+            and let smaller steps breathe inside it, or anchor the top edge so growth only ever
+            extends downward. Both are decisions about the <em>set</em> of steps, which is precisely
+            what a per-artboard mock never forces anyone to make.
+          </p>
+
+          <figure class="diagram" data-content-id="13-designing-for-the-unknown::diagram::4">
+            <svg
+              viewBox="0 0 720 332"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="aDU2"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <text
+                class="fill-dg-red"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Sized per step: the dialog resizes and re-centers on every click
+              </text>
+
+              <!-- LANE 1: three screens, dialogs of different sizes, all centered -->
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="40"
+                y="24"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="70"
+                y="44"
+                width="120"
+                height="70"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="130" y="60" font-size="8.5" text-anchor="middle">
+                Step 1 · pick items
+              </text>
+              <rect class="fill-dg-amber-border" x="80" y="68" width="100" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="80" y="80" width="100" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="146"
+                y="94"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="228"
+                y1="79"
+                x2="262"
+                y2="79"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="270"
+                y="24"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="325"
+                y="59"
+                width="70"
+                height="40"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="360" y="74" font-size="8.5" text-anchor="middle">
+                Confirm?
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="354"
+                y="82"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="458"
+                y1="79"
+                x2="492"
+                y2="79"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="500"
+                y="24"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="515"
+                y="34"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="590" y="50" font-size="8.5" text-anchor="middle">
+                Step 3 · split-pane review
+              </text>
+              <rect class="fill-dg-amber-border" x="525" y="58" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="525" y="70" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="595" y="58" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-amber-border" x="595" y="70" width="60" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="619"
+                y="104"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-red" x="360" y="156" font-size="9.5" text-anchor="middle">
+                three sizes, three centers: the confirm button is somewhere new on every step
+              </text>
+
+              <text
+                class="fill-dg-green-ink"
+                x="360"
+                y="184"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                One frame for the flow: sized for the largest step, steps change inside it
+              </text>
+
+              <!-- LANE 2: three screens, one fixed dialog frame -->
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="40"
+                y="196"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-green"
+                x="55"
+                y="206"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="130" y="222" font-size="8.5" text-anchor="middle">
+                Step 1 · pick items
+              </text>
+              <rect class="fill-dg-green-skel" x="65" y="230" width="130" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="65" y="242" width="130" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="159"
+                y="276"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="228"
+                y1="251"
+                x2="262"
+                y2="251"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="270"
+                y="196"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <!-- data-lint-ignore: sparse step content centered in the shared frame is the point -->
+              <rect
+                class="fill-dg-white stroke-dg-green"
+                data-lint-ignore="scene"
+                x="285"
+                y="206"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="360" y="248" font-size="8.5" text-anchor="middle">
+                Confirm?
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="389"
+                y="276"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="458"
+                y1="251"
+                x2="492"
+                y2="251"
+                stroke-width="1.5"
+                marker-end="url(#aDU2)"
+              ></line>
+              <rect
+                class="fill-dg-surface stroke-dg-line-strong"
+                x="500"
+                y="196"
+                width="180"
+                height="110"
+                rx="6"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-green"
+                x="515"
+                y="206"
+                width="150"
+                height="90"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-green-ink" x="590" y="222" font-size="8.5" text-anchor="middle">
+                Step 3 · split-pane review
+              </text>
+              <rect class="fill-dg-green-skel" x="525" y="230" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="525" y="242" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="595" y="230" width="60" height="6" rx="3"></rect>
+              <rect class="fill-dg-green-skel" x="595" y="242" width="60" height="6" rx="3"></rect>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="619"
+                y="276"
+                width="36"
+                height="12"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-green-ink" x="360" y="328" font-size="9.5" text-anchor="middle">
+                one size, one center: the confirm button never moves between steps
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  subgraph PS["Sized per step"]
+    direction LR
+    W1("Step 1 · pick items<br/>mid-size dialog"):::neutral
+    W1 --> W2("Confirm?<br/>small dialog, re-centered"):::amber
+    W2 --> W3("Step 3 · split-pane review<br/>large dialog, re-centered again"):::red
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style PS fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+%%split%%
+flowchart LR
+  subgraph OF["One frame for the flow"]
+    direction LR
+    X1("Step 1 · pick items"):::green
+    X1 --> X2("Confirm?<br/>centered inside the same frame"):::green
+    X2 --> X3("Step 3 · split-pane review<br/>same frame; the buttons never move"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style OF fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+            </template>
+            <figcaption>
+              The same three-step flow, mocked per artboard versus designed as a set. In the top row
+              every step is individually fine and the flow is chaos: the frame and the actions
+              relocate on each click. In the bottom row the frame is sized once for the largest
+              step, sparse steps center inside it, and the buttons stay put.
+            </figcaption>
+          </figure>
+
+          <h3 id="wizard-shell" data-content-id="13-designing-for-the-unknown::h3::2">
+            Building the one frame: wizard drawers and dialogs
+          </h3>
+          <p data-content-id="13-designing-for-the-unknown::p::15">
+            The design rule above has an engineering twin: <strong>one component per flow.</strong>
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span> The drawer or dialog's shell (its
+            container, header, tab bar, footer) is static across every step, and only the inner
+            content region changes as the user progresses. Never unmount and remount three different
+            drawers as the step changes; that rebuilds, re-lays out, and re-animates the exact
+            structure the user is mid-flow inside of. The goal here is the same as everywhere else
+            in the UI:
+            <strong
+              >hold constant what is static and unchanging, maximize that structure, and minimize
+              the dynamic.</strong
+            >
+            The one component that <em>is</em> mounted and unmounted is the drawer itself: it's a
+            floating element, so it lives in its own dynamically imported file, mounted on open and
+            unmounted on close (<a href="08-bundle-size-code-splitting.html#triggers">§8.4</a>).
+            Everything below applies verbatim to dialogs; drawers just make the vertical geometry
+            more interesting.
+          </p>
+
+          <h4 id="wizard-shell-bad">The wrong shape: a drawer per step</h4>
+          <p data-content-id="13-designing-for-the-unknown::p::16">
+            The failure mode is worth seeing before the fix. Give each step its own drawer component
+            and the flow tears itself down on every advance: React sees a different element type
+            each time, so it unmounts the entire tree the user is standing in and mounts a
+            lookalike.
+          </p>
+
+          <figure class="diagram" data-content-id="13-designing-for-the-unknown::diagram::5">
+            <svg
+              viewBox="0 0 720 224"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="aWzR"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-red"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <text
+                class="fill-dg-red"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                One flow, three drawers: the whole structure is swapped on every advance
+              </text>
+              <text class="fill-dg-gray" x="115" y="32" font-size="8.5" text-anchor="middle">
+                step 1 · PickLearnersDrawer
+              </text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="30"
+                y="40"
+                width="170"
+                height="148"
+                rx="8"
+                stroke-dasharray="5 4"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="40"
+                y="50"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="40"
+                y="74"
+                width="150"
+                height="80"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="115"
+                y="114"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                PickLearners
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="40"
+                y="160"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <text class="fill-dg-red" x="237" y="100" font-size="7.5" text-anchor="middle">
+                unmount,
+              </text>
+              <text class="fill-dg-red" x="237" y="109" font-size="7.5" text-anchor="middle">
+                remount
+              </text>
+              <line
+                class="stroke-dg-red"
+                x1="208"
+                y1="114"
+                x2="267"
+                y2="114"
+                stroke-width="1.2"
+                marker-end="url(#aWzR)"
+              ></line>
+              <text class="fill-dg-gray" x="360" y="32" font-size="8.5" text-anchor="middle">
+                step 2 · ReviewConflictsDrawer
+              </text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="275"
+                y="40"
+                width="170"
+                height="148"
+                rx="8"
+                stroke-dasharray="5 4"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="285"
+                y="50"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="285"
+                y="74"
+                width="150"
+                height="80"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="360"
+                y="114"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                ReviewConflicts
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="285"
+                y="160"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <text class="fill-dg-red" x="482" y="100" font-size="7.5" text-anchor="middle">
+                unmount,
+              </text>
+              <text class="fill-dg-red" x="482" y="109" font-size="7.5" text-anchor="middle">
+                remount
+              </text>
+              <line
+                class="stroke-dg-red"
+                x1="453"
+                y1="114"
+                x2="512"
+                y2="114"
+                stroke-width="1.2"
+                marker-end="url(#aWzR)"
+              ></line>
+              <text class="fill-dg-gray" x="605" y="32" font-size="8.5" text-anchor="middle">
+                step 3 · ConfirmAssignmentsDrawer
+              </text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="520"
+                y="40"
+                width="170"
+                height="148"
+                rx="8"
+                stroke-dasharray="5 4"
+              ></rect>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="530"
+                y="50"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="530"
+                y="74"
+                width="150"
+                height="80"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="605"
+                y="114"
+                font-size="8"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                ConfirmAssignments
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="530"
+                y="160"
+                width="150"
+                height="18"
+                rx="4"
+              ></rect>
+              <text class="fill-dg-red" x="360" y="206" font-size="8.5" text-anchor="middle">
+                the dashed red box is the entire drawer: on every advance React unmounts all of it
+                and mounts a lookalike,
+              </text>
+              <text class="fill-dg-red" x="360" y="219" font-size="8.5" text-anchor="middle">
+                so the open animation replays, focus and scroll are lost, and the identical header,
+                content frame, and footer rebuild for no reason
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  D1("PickLearnersDrawer<br/>whole structure: header + content + footer"):::bad
+  D1 -->|"unmount, remount"| D2("ReviewConflictsDrawer<br/>whole structure: header + content + footer"):::bad
+  D2 -->|"unmount, remount"| D3("ConfirmAssignmentsDrawer<br/>whole structure: header + content + footer"):::bad
+  linkStyle default stroke:#b3261e,stroke-width:1.5px
+  classDef bad fill:#fdecea,stroke:#b3261e,color:#b3261e,stroke-dasharray:5 4
+</pre>
+            </template>
+            <figcaption>
+              A drawer per step. The dashed red box is the entire drawer, and every frame is a
+              near-clone of its neighbors (same header, same content frame, same footer), yet all of
+              it is unmounted and remounted on every click because the element type changed. The
+              user pays for the duplication in replayed animations, lost focus, and reset scroll,
+              and the code pays for it in three copies of the same shell.
+            </figcaption>
+          </figure>
+
+          <div class="snippet" data-content-id="13-designing-for-the-unknown::snippet::1">
+            <pre
+              class="code v-bad"
+            ><span class="filename">AssignLearnersFlow.tsx - a drawer per step: the frame rebuilds on every click</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">const</span> DRAWERS = [PickLearnersDrawer, ReviewConflictsDrawer, ConfirmAssignmentsDrawer] <span class="tok-kw">as const</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">AssignLearnersFlow</span>({ programId, onClose }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">const</span> [step, setStep] = <span class="tok-fn">useState</span>(<span class="tok-str">0</span>);
+
+  <span class="tok-com">/* A different drawer component per step. Each advance unmounts the
+     entire drawer the user is standing in (container, header, footer,
+     open animation, scroll position) and mounts a lookalike. */</span>
+  <span class="tok-kw">const</span> StepDrawer = DRAWERS[step];
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">StepDrawer</span>
+      <span class="tok-prop">programId</span>={programId}
+      <span class="tok-prop">onNext</span>={() =&gt; <span class="tok-fn">setStep</span>((s) =&gt; s + <span class="tok-str">1</span>)}
+      <span class="tok-prop">onClose</span>={onClose}
+    /&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              The anti-pattern in one line: <code>DRAWERS[step]</code> changes the element type, so
+              React reconciles by teardown. Each of the three drawers also duplicates the header and
+              footer internally, which means "make the buttons match across steps" is now a
+              maintenance task instead of a guarantee.
+            </div>
+          </div>
+
+          <h4 id="wizard-flow">Wizard flows: one shell, a swappable step</h4>
+          <p data-content-id="13-designing-for-the-unknown::p::17">
+            The correct shape mounts one drawer for the whole flow. The shell (container, header,
+            footer) renders once per open; between the static pieces sits a
+            <strong>static content region</strong> (<code>flex min-h-0 grow overflow-hidden</code>)
+            that is itself part of the frame. Only the step rendered <em>inside</em> that region
+            changes, and the inner frame is what decides how to use the reserved space: cap at it
+            and scroll, or take all of it and center.
+          </p>
+
+          <figure class="diagram" data-content-id="13-designing-for-the-unknown::diagram::6">
+            <svg
+              viewBox="0 0 690 290"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="aWzG"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+                <marker
+                  id="aWzA"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="8"
+                  markerHeight="8"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-amber"
+                    d="M 2 1 L 8.5 5 L 2 9"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+
+              <!-- candidate step components, on the left -->
+              <text
+                class="fill-dg-amber-ink"
+                x="80"
+                y="10"
+                font-size="8.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                empty / loading state
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="10"
+                y="18"
+                width="140"
+                height="92"
+                rx="6"
+              ></rect>
+              <g transform="translate(60 44) scale(0.0625)">
+                <path
+                  class="fill-dg-border"
+                  d="M160 144C151.2 144 144 151.2 144 160L144 480C144 488.8 151.2 496 160 496L480 496C488.8 496 496 488.8 496 480L496 160C496 151.2 488.8 144 480 144L160 144zM96 160C96 124.7 124.7 96 160 96L480 96C515.3 96 544 124.7 544 160L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160zM224 192C241.7 192 256 206.3 256 224C256 241.7 241.7 256 224 256C206.3 256 192 241.7 192 224C192 206.3 206.3 192 224 192zM360 264C368.5 264 376.4 268.5 380.7 275.8L460.7 411.8C465.1 419.2 465.1 428.4 460.8 435.9C456.5 443.4 448.6 448 440 448L200 448C191.1 448 182.8 443 178.7 435.1C174.6 427.2 175.2 417.6 180.3 410.3L236.3 330.3C240.8 323.9 248.1 320.1 256 320.1C263.9 320.1 271.2 323.9 275.7 330.3L292.9 354.9L339.4 275.9C343.7 268.6 351.6 264.1 360.1 264.1z"
+                ></path>
+              </g>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="122"
+                font-size="8"
+                text-anchor="middle"
+              >
+                fills full height &amp; width;
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="132"
+                font-size="8"
+                text-anchor="middle"
+              >
+                content centered
+              </text>
+
+              <text
+                class="fill-dg-amber-ink"
+                x="80"
+                y="152"
+                font-size="8.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                list state
+              </text>
+              <!-- data-lint-ignore: scene - skeleton rows are top-aligned like a real list -->
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                data-lint-ignore="scene"
+                x="10"
+                y="158"
+                width="140"
+                height="92"
+                rx="6"
+              ></rect>
+              <rect class="fill-dg-skel" x="22" y="168" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="182" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="196" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="210" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="224" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="238" width="116" height="9" rx="3"></rect>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="262"
+                font-size="8"
+                text-anchor="middle"
+              >
+                at most full height;
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="272"
+                font-size="8"
+                text-anchor="middle"
+              >
+                scrolls inside
+              </text>
+
+              <!-- arrows: either candidate slots into the dynamic region; arrowheads land inside the dotted
+           box -->
+
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="288"
+                y="124"
+                font-size="7.5"
+                text-anchor="middle"
+              >
+                slots in
+              </text>
+
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="288"
+                y="166"
+                font-size="7.5"
+                text-anchor="middle"
+              >
+                slots in
+              </text>
+
+              <!-- the drawer shell, on the right -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="308"
+                y="18"
+                width="282"
+                height="250"
+                rx="8"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="596"
+                y1="18"
+                x2="596"
+                y2="268"
+                stroke-width="1.2"
+                marker-start="url(#aWzG)"
+                marker-end="url(#aWzG)"
+              ></line>
+              <text class="fill-dg-gray" x="602" y="133" font-size="7.5">fills viewport</text>
+              <text class="fill-dg-gray" x="602" y="144" font-size="7.5">height;</text>
+              <text class="fill-dg-gray" x="602" y="155" font-size="7.5">disallows overflow</text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="320"
+                y="28"
+                width="258"
+                height="26"
+                rx="5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="330"
+                y="41"
+                font-size="9.5"
+                dominant-baseline="central"
+              >
+                Drawer header (static)
+              </text>
+              <!-- data-lint-ignore: nested scene - static region wrapping the dynamic inner frame -->
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                data-lint-ignore="scene"
+                x="320"
+                y="62"
+                width="258"
+                height="152"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="449" y="72" font-size="8" text-anchor="middle">
+                content region (static): reserves &amp; fills the space
+              </text>
+              <text class="fill-dg-blue-ink" x="449" y="81" font-size="8" text-anchor="middle">
+                for the dynamic content below
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="572"
+                y1="66"
+                x2="572"
+                y2="210"
+                stroke-width="1.2"
+                marker-start="url(#aWzG)"
+                marker-end="url(#aWzG)"
+              ></line>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="334"
+                y="90"
+                width="232"
+                height="116"
+                rx="4"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="450" y="150" font-size="9.5" text-anchor="middle">
+                step content (dynamic)
+              </text>
+              <!-- data-lint-ignore: footer scene - actions right-aligned by design -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                data-lint-ignore="scene"
+                x="320"
+                y="222"
+                width="258"
+                height="34"
+                rx="5"
+              ></rect>
+              <rect
+                class="fill-dg-white stroke-dg-blue-border"
+                x="450"
+                y="230"
+                width="56"
+                height="18"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="478"
+                y="239"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                Previous
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue-border"
+                x="512"
+                y="230"
+                width="56"
+                height="18"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="540"
+                y="239"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                Next
+              </text>
+              <text
+                class="fill-dg-blue-ink"
+                x="330"
+                y="239"
+                font-size="9.5"
+                dominant-baseline="central"
+              >
+                Footer (static)
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="449"
+                y="284"
+                font-size="9.5"
+                text-anchor="middle"
+              >
+                one drawer; only STEPS[step] swaps inside
+              </text>
+              <path
+                class="stroke-dg-amber"
+                d="M 150 64 L 232 64 L 232 130 L 360 130"
+                fill="none"
+                stroke-width="1.4"
+                marker-end="url(#aWzA)"
+              ></path>
+              <path
+                class="stroke-dg-amber"
+                d="M 150 204 L 232 204 L 232 172 L 360 172"
+                fill="none"
+                stroke-width="1.4"
+                marker-end="url(#aWzA)"
+              ></path>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  EM("empty / loading state<br/>fills full height &amp; width; content centered"):::amber
+  LS("list state<br/>at most full height; scrolls inside"):::amber
+  EM -->|"slots in"| C1
+  LS -->|"slots in"| C1
+  subgraph SW["Wizard drawer · fills viewport height; disallows overflow"]
+    direction TB
+    h1("Drawer header · static"):::blue
+    h1 --> r1("content region · static: reserves &amp; fills the space<br/>for the dynamic content below"):::blue
+    r1 --> C1("step content · dynamic"):::amberdash
+    C1 --> f1("Footer: Previous / Next · static"):::blue
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style SW fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef amber fill:#ffffff,stroke:#b45309,color:#8a5a00
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+</pre>
+            </template>
+            <figcaption>
+              The wizard-flow anatomy. The outer double-headed arrow: the drawer fills the viewport
+              height and disallows overflow, so the frame itself can never grow or scroll. The inner
+              double-headed arrow: the static blue content region is what reserves and fills the
+              space between the header and the footer, so nothing shifts when the step changes.
+              Either kind of step content then slots into that region: the empty or loading state
+              fills the full height and centers its content, while the list state caps at the
+              available height and scrolls inside it. The region is fixed; only what fills it
+              changes.
+            </figcaption>
+          </figure>
+
+          <div class="snippet" data-content-id="13-designing-for-the-unknown::snippet::2">
+            <pre
+              class="code v-good"
+            ><span class="filename">AssignLearnersDrawer.tsx - one shell for the whole flow; only the step swaps</span><span class="tok-dir">"use client"</span>;
+<span class="tok-com">/* Mounted on open, unmounted on close, dynamically imported by its
+   trigger (§8.4). The steps live in their own files. */</span>
+<span class="tok-kw">const</span> STEPS = [PickLearners, ReviewConflicts, ConfirmAssignments] <span class="tok-kw">as const</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">AssignLearnersDrawer</span>({ programId, onClose }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">const</span> [step, setStep] = <span class="tok-fn">useState</span>(<span class="tok-str">0</span>);
+  <span class="tok-kw">const</span> Step = STEPS[step];
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Drawer</span> <span class="tok-prop">onClose</span>={onClose}&gt;
+      &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex max-h-full grow flex-col overflow-hidden"</span>&gt;
+        <span class="tok-com">{/* Static: rendered once per open; never changes per step. */}</span>
+        &lt;<span class="tok-fn">DrawerHeader</span> <span class="tok-prop">title</span>=<span class="tok-str">"Assign learners"</span> <span class="tok-prop">onClose</span>={onClose} /&gt;
+
+        <span class="tok-com">{/* Static container: reserves everything between the header and
+            the footer and never changes. Only the step INSIDE it swaps;
+            the step's inner frame decides how to use the space. */}</span>
+        &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex min-h-0 grow flex-col overflow-hidden"</span>&gt;
+          &lt;<span class="tok-fn">Step</span> <span class="tok-prop">programId</span>={programId} /&gt;
+        &lt;/div&gt;
+
+        <span class="tok-com">{/* Static: the buttons never move under the user's cursor. */}</span>
+        &lt;<span class="tok-fn">DrawerFooter</span>&gt;
+          &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setStep</span>((s) =&gt; s - <span class="tok-str">1</span>)} <span class="tok-prop">disabled</span>={step === <span class="tok-str">0</span>}&gt;
+            Previous
+          &lt;/<span class="tok-fn">Button</span>&gt;
+          &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setStep</span>((s) =&gt; s + <span class="tok-str">1</span>)}&gt;
+            {step === STEPS.length - <span class="tok-str">1</span> ? <span class="tok-str">"Finish"</span> : <span class="tok-str">"Next"</span>}
+          &lt;/<span class="tok-fn">Button</span>&gt;
+        &lt;/<span class="tok-fn">DrawerFooter</span>&gt;
+      &lt;/div&gt;
+    &lt;/<span class="tok-fn">Drawer</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              Three steps, one drawer. The shell (container, header, footer) renders when the drawer
+              opens and is never rebuilt; advancing the wizard changes <code>STEPS[step]</code> and
+              nothing else. The wrong version mounts a different drawer per step, and the user
+              watches the frame they were standing in tear down and reassemble on every click.
+            </div>
+          </div>
+
+          <div class="snippet" data-content-id="13-designing-for-the-unknown::snippet::3">
+            <pre
+              class="code v-good"
+            ><span class="filename">PickLearners.tsx - dynamic content slotting into the static frame</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">PickLearners</span>({ programId }: { programId: <span class="tok-kw">string</span> }) {
+  <span class="tok-kw">const</span> { data: learners } = <span class="tok-fn">useLearners</span>(programId);
+
+  <span class="tok-com">/* Unknown or empty: the static container already reserved the space.
+     Take all of it (h-full + min-h-full) and center the children within
+     it: the centering is free because the height is real and fixed. */</span>
+  <span class="tok-kw">if</span> (!learners || learners.length === <span class="tok-str">0</span>) {
+    <span class="tok-kw">return</span> (
+      &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex h-full min-h-full items-center justify-center"</span>&gt;
+        {learners ? <span class="tok-str">"No learners to assign."</span> : &lt;<span class="tok-fn">Spinner</span> /&gt;}
+      &lt;/div&gt;
+    );
+  }
+
+  <span class="tok-com">/* List content: caps at the reserved height and scrolls inside it.
+     No grow, no min-h-0: the container already owns the geometry. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;ul <span class="tok-prop">className</span>=<span class="tok-str">"max-h-full overflow-y-auto"</span>&gt;
+      {learners.map((l) =&gt; (
+        &lt;<span class="tok-fn">LearnerRow</span> <span class="tok-prop">key</span>={l.id} <span class="tok-prop">learner</span>={l} /&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              Both fill modes of the inner frame, against the same reserved space. A spinner or
+              empty message takes the full height (<code>h-full</code>) and centers within it; a
+              list caps at that height (<code>max-h-full</code>) and scrolls inside it with
+              <code>overflow-y-auto</code>; and in neither case does the drawer's frame move a
+              pixel. The panel showing its own loading indicator is the legitimate case (<a
+                href="16-dedupe-caching.html#when-client"
+                >§16.7</a
+              >): the drawer is the container, and its content was never knowable before the click.
+            </div>
+          </div>
+
+          <h4 id="tabbed-flow">Tabbed flows: tabs in the static shell</h4>
+          <p data-content-id="13-designing-for-the-unknown::p::18">
+            When the "steps" aren't ordered, the shell gains a tab bar and loses the footer, and the
+            doctrine doesn't change: the tab bar is part of the static frame, the content region
+            below it is a static container, and only the panel inside that region swaps.
+          </p>
+
+          <figure class="diagram" data-content-id="13-designing-for-the-unknown::diagram::7">
+            <svg
+              viewBox="0 0 690 290"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="aWzG2"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+                <marker
+                  id="aWzA2"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="8"
+                  markerHeight="8"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-amber"
+                    d="M 2 1 L 8.5 5 L 2 9"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <!-- candidate tab components, on the left -->
+              <text
+                class="fill-dg-amber-ink"
+                x="80"
+                y="10"
+                font-size="8.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                empty / loading state
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                x="10"
+                y="18"
+                width="140"
+                height="92"
+                rx="6"
+              ></rect>
+              <g transform="translate(60 44) scale(0.0625)">
+                <path
+                  class="fill-dg-border"
+                  d="M160 144C151.2 144 144 151.2 144 160L144 480C144 488.8 151.2 496 160 496L480 496C488.8 496 496 488.8 496 480L496 160C496 151.2 488.8 144 480 144L160 144zM96 160C96 124.7 124.7 96 160 96L480 96C515.3 96 544 124.7 544 160L544 480C544 515.3 515.3 544 480 544L160 544C124.7 544 96 515.3 96 480L96 160zM224 192C241.7 192 256 206.3 256 224C256 241.7 241.7 256 224 256C206.3 256 192 241.7 192 224C192 206.3 206.3 192 224 192zM360 264C368.5 264 376.4 268.5 380.7 275.8L460.7 411.8C465.1 419.2 465.1 428.4 460.8 435.9C456.5 443.4 448.6 448 440 448L200 448C191.1 448 182.8 443 178.7 435.1C174.6 427.2 175.2 417.6 180.3 410.3L236.3 330.3C240.8 323.9 248.1 320.1 256 320.1C263.9 320.1 271.2 323.9 275.7 330.3L292.9 354.9L339.4 275.9C343.7 268.6 351.6 264.1 360.1 264.1z"
+                ></path>
+              </g>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="122"
+                font-size="8"
+                text-anchor="middle"
+              >
+                fills full height &amp; width;
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="132"
+                font-size="8"
+                text-anchor="middle"
+              >
+                content centered
+              </text>
+
+              <text
+                class="fill-dg-amber-ink"
+                x="80"
+                y="152"
+                font-size="8.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                list state
+              </text>
+              <!-- data-lint-ignore: scene - skeleton rows are top-aligned like a real list -->
+              <rect
+                class="fill-dg-white stroke-dg-amber"
+                data-lint-ignore="scene"
+                x="10"
+                y="158"
+                width="140"
+                height="92"
+                rx="6"
+              ></rect>
+              <rect class="fill-dg-skel" x="22" y="168" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="182" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="196" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="210" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="224" width="116" height="9" rx="3"></rect>
+              <rect class="fill-dg-skel" x="22" y="238" width="116" height="9" rx="3"></rect>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="262"
+                font-size="8"
+                text-anchor="middle"
+              >
+                at most full height;
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="80"
+                y="272"
+                font-size="8"
+                text-anchor="middle"
+              >
+                scrolls inside
+              </text>
+
+              <!-- arrows: either candidate slots into the dynamic region, reaching into it -->
+
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="288"
+                y="146"
+                font-size="7.5"
+                text-anchor="middle"
+              >
+                slots in
+              </text>
+
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="288"
+                y="206"
+                font-size="7.5"
+                text-anchor="middle"
+              >
+                slots in
+              </text>
+
+              <!-- the drawer shell, on the right -->
+              <rect
+                class="fill-dg-white stroke-dg-border"
+                x="308"
+                y="18"
+                width="282"
+                height="250"
+                rx="8"
+              ></rect>
+              <line
+                class="stroke-dg-gray"
+                x1="596"
+                y1="18"
+                x2="596"
+                y2="268"
+                stroke-width="1.2"
+                marker-start="url(#aWzG2)"
+                marker-end="url(#aWzG2)"
+              ></line>
+              <text class="fill-dg-gray" x="602" y="133" font-size="7.5">fills viewport</text>
+              <text class="fill-dg-gray" x="602" y="144" font-size="7.5">height;</text>
+              <text class="fill-dg-gray" x="602" y="155" font-size="7.5">disallows overflow</text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="320"
+                y="28"
+                width="258"
+                height="26"
+                rx="5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="330"
+                y="41"
+                font-size="9.5"
+                dominant-baseline="central"
+              >
+                Drawer header (static)
+              </text>
+              <!-- tab tiles: active tab is the darker filled tile -->
+              <rect
+                class="fill-dg-blue-fill stroke-dg-blue"
+                x="320"
+                y="60"
+                width="82"
+                height="22"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="361"
+                y="71"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+                font-weight="600"
+              >
+                Details
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue-border"
+                x="406"
+                y="60"
+                width="82"
+                height="22"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="447"
+                y="71"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                Schedule
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue-border"
+                x="492"
+                y="60"
+                width="82"
+                height="22"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="533"
+                y="71"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                History
+              </text>
+              <!-- data-lint-ignore: nested scene - static region wrapping the dynamic inner frame -->
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                data-lint-ignore="scene"
+                x="320"
+                y="88"
+                width="258"
+                height="172"
+                rx="5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="449" y="98" font-size="8" text-anchor="middle">
+                content region (static): reserves &amp; fills the space
+              </text>
+              <text class="fill-dg-blue-ink" x="449" y="107" font-size="8" text-anchor="middle">
+                for the dynamic content below
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="572"
+                y1="92"
+                x2="572"
+                y2="256"
+                stroke-width="1.2"
+                marker-start="url(#aWzG2)"
+                marker-end="url(#aWzG2)"
+              ></line>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="334"
+                y="116"
+                width="232"
+                height="132"
+                rx="4"
+                stroke-dasharray="5 4"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="450" y="185" font-size="9.5" text-anchor="middle">
+                tab content (dynamic)
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="449"
+                y="284"
+                font-size="9.5"
+                text-anchor="middle"
+              >
+                one drawer; only TABS[tab] swaps inside
+              </text>
+              <path
+                class="stroke-dg-amber"
+                d="M 150 64 L 232 64 L 232 152 L 360 152"
+                fill="none"
+                stroke-width="1.4"
+                marker-end="url(#aWzA2)"
+              ></path>
+              <path
+                class="stroke-dg-amber"
+                d="M 150 204 L 232 204 L 232 212 L 360 212"
+                fill="none"
+                stroke-width="1.4"
+                marker-end="url(#aWzA2)"
+              ></path>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  EM("empty / loading state<br/>fills full height &amp; width; content centered"):::amber
+  LS("list state<br/>at most full height; scrolls inside"):::amber
+  EM -->|"slots in"| C2
+  LS -->|"slots in"| C2
+  subgraph TD["Tabbed drawer · fills viewport height; disallows overflow"]
+    direction TB
+    h2("Drawer header + tab tiles · static<br/>active tab is the darker tile"):::blue
+    h2 --> r2("content region · static: reserves &amp; fills the space<br/>for the dynamic content below"):::blue
+    r2 --> C2("tab content · dynamic"):::amberdash
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style TD fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef amber fill:#ffffff,stroke:#b45309,color:#8a5a00
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+</pre>
+            </template>
+            <figcaption>
+              The tabbed anatomy: the same two double-headed arrows (the drawer fills the viewport
+              height and disallows overflow; the static blue content region reserves and fills the
+              space below the tab bar), with the active tab shown as a darker filled tile rather
+              than an underline. The user skips around freely, and just as in the wizard-flow case,
+              either kind of content slots into the same fixed region: only the amber inner frame
+              ever changes.
+            </figcaption>
+          </figure>
+
+          <div class="snippet" data-content-id="13-designing-for-the-unknown::snippet::4">
+            <pre
+              class="code v-good"
+            ><span class="filename">ProgramDetailsDrawer.tsx - tabbed flow: static tabs, same doctrine</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">const</span> TABS = { <span class="tok-prop">details</span>: DetailsTab, <span class="tok-prop">schedule</span>: ScheduleTab, <span class="tok-prop">history</span>: HistoryTab } <span class="tok-kw">as const</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramDetailsDrawer</span>({ programId, onClose }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">const</span> [tab, setTab] = <span class="tok-fn">useState</span>&lt;<span class="tok-kw">keyof typeof</span> TABS&gt;(<span class="tok-str">"details"</span>);
+  <span class="tok-kw">const</span> Tab = TABS[tab];
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Drawer</span> <span class="tok-prop">onClose</span>={onClose}&gt;
+      &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex max-h-full grow flex-col overflow-hidden"</span>&gt;
+        &lt;<span class="tok-fn">DrawerHeader</span> <span class="tok-prop">title</span>=<span class="tok-str">"Program details"</span> <span class="tok-prop">onClose</span>={onClose} /&gt;
+
+        <span class="tok-com">{/* Static: the tab bar holds still; the user skips around freely. */}</span>
+        &lt;<span class="tok-fn">TabList</span> <span class="tok-prop">value</span>={tab} <span class="tok-prop">onChange</span>={setTab} /&gt;
+
+        <span class="tok-com">{/* Static container: everything below the tabs, stretched to the
+            bottom. Only the tab panel INSIDE it swaps. */}</span>
+        &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex min-h-0 grow flex-col overflow-hidden"</span>&gt;
+          &lt;<span class="tok-fn">Tab</span> <span class="tok-prop">programId</span>={programId} /&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/<span class="tok-fn">Drawer</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              The tabbed cousin: no footer, tabs pinned at the top, and the same flex-grow region
+              absorbing everything beneath them. Tab identity in <code>useState</code> is correct
+              here, not a violation of <a href="09-server-resolvable-state.html#tabs">§9.3</a>:
+              these tabs live inside a transient overlay, not a page, which is exactly the ladder's
+              bottom rung. One drawer, three tabs, and only <code>TABS[tab]</code> ever changes.
+            </div>
+          </div>
+
+          <h2 id="seed-data" data-content-id="13-designing-for-the-unknown::h2::5">
+            13.5 Seed data is part of the discipline
+          </h2>
+          <p data-content-id="13-designing-for-the-unknown::p::19">
+            There is a development-side habit that keeps all of the above honest:
+            <strong>test with data volumes that vary wildly.</strong>
+            <span class="chip chip-very">Very important</span> A dev database seeded with three tidy
+            rows per table is the engineering version of the happy-path comp: every layout looks
+            contained because nothing ever has enough content to fight. The failure modes in this
+            chapter only become visible when the seed data forces them: one table with 1 row above a
+            table with 50; a program title that wraps to three lines; a list that is legitimately
+            empty; a page where one region resolves instantly and its sibling takes two seconds.
+          </p>
+          <p data-content-id="13-designing-for-the-unknown::p::20">
+            So seed generously and unevenly, on purpose: some entities with 0 children, some with 1,
+            some with 5, some with 50 or 500. Make the skew part of the fixture set rather than
+            something you construct by hand once and lose. And when a layout survives the skewed
+            seed <em>and</em> a throttled network, it has actually earned the word "stable": the
+            states design signed off on and the states the seed data forces are, together, the whole
+            state space.
+          </p>
+
+          <div
+            class="callout callout-info"
+            data-content-id="13-designing-for-the-unknown::callout::3"
+          >
+            <div class="callout-title">The checklist, for design reviews</div>
+
+            <p>
+              For every data-driven region in the mock: (1) What renders before the data? (2) What
+              does 0 / 1 / 50 items look like? (3) When it's bigger than its space: grow, scroll,
+              paginate, or truncate? (4) Which regions arrive at different times, and does the page
+              look intentional in both orders? (5) Does anything already painted ever move? If a
+              question has no answer, the mock isn't done; if the answer is "it moves," the design
+              isn't stable.
+            </p>
+          </div>
+
+          <h2 id="rules" data-content-id="13-designing-for-the-unknown::h2::6">The rules</h2>
+          <table class="tbl" data-content-id="13-designing-for-the-unknown::table::2">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Scope</th>
+                <th>Importance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>Keep the engineering/UX channel open, in both directions:</strong>
+                  containment concerns surface while a design is still a design, not after the
+                  layout is built.
+                </td>
+                <td><span class="chip chip-ux">UI/UX</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Every data-driven region in a mock needs its
+                  <strong>pre-data, empty, sparse, and overflowing states</strong> answered before
+                  it is approved.
+                </td>
+                <td><span class="chip chip-ux">UI/UX</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Regions of unknown size must not compete for one axis.</strong> Partition
+                  the space, cap one region, or change the composition.
+                </td>
+                <td><span class="chip chip-ux">UI/UX</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Overlays and dialogs get <strong>one frame per flow</strong>, sized for the
+                  largest step; steps change inside the frame.
+                </td>
+                <td><span class="chip chip-ux">UI/UX</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Seed data <strong>skewed on purpose</strong> (0 / 1 / 5 / 50 / 500) so unstable
+                  layouts fail in development, not in front of users.
+                </td>
+                <td><span class="chip chip-ux">UI/UX</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div
+            class="callout callout-info"
+            data-content-id="13-designing-for-the-unknown::callout::4"
+          >
+            <div class="callout-title">Where to go deeper</div>
+
+            <p>
+              <a href="https://web.dev/articles/cls" target="_blank" rel="noopener"
+                >web.dev: Cumulative Layout Shift</a
+              >
+              - the metric itself, with the field data on how shifts are scored; useful for the
+              engineering half of the conversation.
+              <a href="https://web.dev/articles/optimize-cls" target="_blank" rel="noopener"
+                >web.dev: Optimize CLS</a
+              >
+              - the standard remediation catalog (dimensions on media, reserved space for late
+              content).
+              <a
+                href="https://nextjs.org/docs/app/api-reference/components/image"
+                target="_blank"
+                rel="noopener"
+                >Next.js docs: &lt;Image&gt;</a
+              >
+              - why the component demands width/height: reserved space as an API requirement.
+              <a href="https://react.dev/reference/react/Suspense" target="_blank" rel="noopener"
+                >React docs: &lt;Suspense&gt;</a
+              >
+              - fallbacks are UI you design, not UI you get.
+            </p>
+          </div>
+
+          <div
+            id="pager"
+            data-prev-href="12-error-boundaries.html"
+            data-prev-label="12. Error Boundaries"
+            data-next-href="14-blocking-requests.html"
+            data-next-label="14. Blocking Requests"
+          ></div>
+        </div>
+      </main>
+    </div>
+
+    <script defer src="../assets/search-index.js"></script>
+    <script src="../assets/nav.js"></script>
+  </body>
+</html>

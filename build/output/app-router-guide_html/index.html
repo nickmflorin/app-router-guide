@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The App Router Guide</title>
+    <link rel="icon" href="assets/logomark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="_astro/GuidePage.DCbWU8Tr.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar">
+        <a class="brand" href="index.html" title="Back to the table of contents">
+          <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+              <img class="mark" src="assets/logomark.svg" alt="The App Router Guide" />
+              <div class="brand-title">App Router Guide</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0px; padding-left: 34px">
+              <div class="brand-sub">NextJS 16 App Router &middot; React 19</div>
+            </div>
+          </div>
+          <svg class="brand-go" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="2.5" cy="3.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="3.5"
+              x2="14"
+              y2="3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="8" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="8"
+              x2="14"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="12.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="12.5"
+              x2="14"
+              y2="12.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+          </svg>
+        </a>
+        <div class="side-search">
+          <input
+            id="side-search-input"
+            type="search"
+            placeholder="Search the guide…  /"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search the guide"
+          />
+          <button
+            id="side-search-clear"
+            class="side-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+              <path
+                d="M 2.5 2.5 L 11.5 11.5 M 11.5 2.5 L 2.5 11.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                fill="none"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div id="side-scroll" class="side-scroll">
+          <div id="side-search-results" hidden></div>
+          <div id="side-toc">
+            <div class="part-label">Foundation</div>
+            <a class="toc-item" href="sections/01-introduction.html">
+              <span class="n">1</span>
+              Introduction </a
+            ><a class="toc-item" href="sections/02-goals.html">
+              <span class="n">2</span>
+              The Goals </a
+            ><a class="toc-item" href="sections/03-mental-model.html">
+              <span class="n">3</span>
+              The Mental Model
+            </a>
+            <div class="part-label">Part A: Maximize the Known</div>
+            <a class="toc-item" href="sections/04-ssr.html">
+              <span class="n">4</span>
+              Server-Side Rendering </a
+            ><a class="toc-item" href="sections/05-client-server-boundaries.html">
+              <span class="n">5</span>
+              Client/Server Boundaries </a
+            ><a class="toc-item" href="sections/06-bootstrapping-first-paint.html">
+              <span class="n">6</span>
+              Bootstrapping the First Paint </a
+            ><a class="toc-item" href="sections/07-first-render-js.html">
+              <span class="n">7</span>
+              First-Render JavaScript </a
+            ><a class="toc-item" href="sections/08-bundle-size-code-splitting.html">
+              <span class="n">8</span>
+              Bundle Size &amp; Code Splitting </a
+            ><a class="toc-item" href="sections/09-server-resolvable-state.html">
+              <span class="n">9</span>
+              Server-Resolvable State
+            </a>
+            <div class="part-label">Part B: Contain the Unknown</div>
+            <a class="toc-item" href="sections/10-containers-content-shifting.html">
+              <span class="n">10</span>
+              Containers &amp; Content Shifting </a
+            ><a class="toc-item" href="sections/11-suspense-streaming.html">
+              <span class="n">11</span>
+              Suspense &amp; Streaming </a
+            ><a class="toc-item" href="sections/12-error-boundaries.html">
+              <span class="n">12</span>
+              Error Boundaries </a
+            ><a class="toc-item" href="sections/13-designing-for-the-unknown.html">
+              <span class="n">13</span>
+              Designing for the Unknown </a
+            ><a class="toc-item" href="sections/14-blocking-requests.html">
+              <span class="n">14</span>
+              Blocking Requests
+            </a>
+            <div class="part-label">Part C: Decouple the Parts</div>
+            <a class="toc-item" href="sections/15-minimize-the-wires.html">
+              <span class="n">15</span>
+              Minimize the Wires </a
+            ><a class="toc-item" href="sections/16-dedupe-caching.html">
+              <span class="n">16</span>
+              Dedupe &amp; Caching </a
+            ><a class="toc-item" href="sections/17-component-breakdown.html">
+              <span class="n">17</span>
+              Component Breakdown
+            </a>
+            <div class="part-label">Part D: Own the Data</div>
+            <a class="toc-item" href="sections/18-state-management.html">
+              <span class="n">18</span>
+              State Management </a
+            ><a class="toc-item" href="sections/19-network-boundary.html">
+              <span class="n">19</span>
+              The Network Boundary </a
+            ><a class="toc-item" href="sections/20-component-library-design.html">
+              <span class="n">20</span>
+              Component Library Design
+            </a>
+            <div class="part-label">Part E: Applied</div>
+            <a class="toc-item" href="sections/21-signs-doing-it-wrong.html">
+              <span class="n">21</span>
+              Signs You&#39;re Doing It Wrong </a
+            ><a class="toc-item" href="sections/22-anatomy-client-first-app.html">
+              <span class="n">22</span>
+              Anatomy of a Client-First App
+            </a>
+            <div class="part-label">Appendix</div>
+            <a class="toc-item" href="sections/23-new-primitives.html">
+              <span class="n">23</span>
+              New Primitives </a
+            ><a class="toc-item" href="sections/24-references.html">
+              <span class="n">24</span>
+              References
+            </a>
+          </div>
+        </div>
+      </nav>
+      <main class="content">
+        <div class="content-inner cover">
+          <div class="kicker">Next.js 16 · React 19</div>
+          <h1 data-content-id="index::h1::1">The App Router Guide</h1>
+          <p class="lede" data-content-id="index::p::1">
+            How to build with Next.js and React the way they are designed to be used: server-first.
+            Patterns for composition, data fetching, streaming, and the client/server boundary, and
+            the goals behind them.
+          </p>
+
+          <div class="callout callout-voice" data-content-id="index::callout::1">
+            <div class="callout-title">Why this document exists</div>
+
+            <p>
+              The architecture and approach a team picks early sets the stage for the rest of the
+              product's life. This guide is the shared mental model: what we optimize for on every
+              page, the patterns that get a codebase there, and the signs it has drifted. Read the
+              docs it links to; this is the map, they are the territory.
+            </p>
+          </div>
+
+          <h2 style="margin-top: 36px" data-content-id="index::h2::1">The thesis</h2>
+          <p data-content-id="index::p::2">
+            On every page, your job is to
+            <strong>separate what can be known at first render from what cannot</strong>; then
+            <strong>maximize the known</strong>, <strong>contain the unknown</strong>, and
+            <strong>decouple the parts</strong>. Everything in this guide is in service of one of
+            those three goals. Server-side rendering matters because it makes the "known" surface
+            dramatically larger than a browser-only app can ever make it.
+          </p>
+
+          <h2 data-content-id="index::h2::2">How to read this document</h2>
+          <p data-content-id="index::p::3">
+            Every practice in this guide is tagged twice: by <strong>scope</strong> (does it apply
+            to all React, or specifically to Next.js?) and by <strong>importance</strong> (how much
+            it matters that we follow it).
+          </p>
+          <div class="legend">
+            <div class="legend-box">
+              <h4>Scope</h4>
+              <div class="legend-row">
+                <span class="chip chip-react">React</span
+                ><span class="desc"
+                  >Applies to any React application, with or without Next.js.</span
+                >
+              </div>
+              <div class="legend-row">
+                <span class="chip chip-next">Next.js</span
+                ><span class="desc"
+                  >Specific to, or dramatically amplified by, the App Router.</span
+                >
+              </div>
+              <div class="legend-row">
+                <span class="chip chip-ux">UI/UX</span
+                ><span class="desc"
+                  >A general UI/UX practice, independent of the framework; usually a cross-team
+                  concern.</span
+                >
+              </div>
+            </div>
+            <div class="legend-box">
+              <h4>Importance</h4>
+              <div class="legend-row">
+                <span class="chip chip-critical">Critical</span
+                ><span class="desc"
+                  >Foundational. Getting this wrong undermines the architecture itself; deviate only
+                  with a specific, articulable reason; legitimate exceptions are named where they
+                  exist.</span
+                >
+              </div>
+              <div class="legend-row">
+                <span class="chip chip-very">Very important</span
+                ><span class="desc"
+                  >The default on every page. Occasional exceptions expected; use judgment and be
+                  ready to explain the deviation.</span
+                >
+              </div>
+              <div class="legend-row">
+                <span class="chip chip-imp">Important</span
+                ><span class="desc"
+                  >A meaningful improvement worth adopting as habit; lowest ceremony to deviate
+                  from.</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <h2 data-content-id="index::h2::3">Contents</h2>
+          <div class="toc-grid">
+            <div class="toc-part">
+              <div class="part-name pz">Foundation</div>
+              <a class="toc-row" href="sections/01-introduction.html">
+                <span class="n">1</span>
+                <span class="t">Introduction</span>
+                <span class="d">don&#39;t fight the framework</span> </a
+              ><a class="toc-row" href="sections/02-goals.html">
+                <span class="n">2</span>
+                <span class="t">The Goals</span>
+                <span class="d">what you&#39;re optimizing, on every page</span> </a
+              ><a class="toc-row" href="sections/03-mental-model.html">
+                <span class="n">3</span>
+                <span class="t">The Mental Model</span>
+                <span class="d">what a render actually is, and why the old model breaks</span>
+              </a>
+            </div>
+            <div class="toc-part">
+              <div class="part-name pa">Part A: Maximize the Known</div>
+              <a class="toc-row" href="sections/04-ssr.html">
+                <span class="n">4</span>
+                <span class="t">Server-Side Rendering</span>
+                <span class="d">what it is, and why the server wins</span> </a
+              ><a class="toc-row" href="sections/05-client-server-boundaries.html">
+                <span class="n">5</span>
+                <span class="t">Client/Server Boundaries</span>
+                <span class="d">push interactivity to the leaves</span> </a
+              ><a class="toc-row" href="sections/06-bootstrapping-first-paint.html">
+                <span class="n">6</span>
+                <span class="t">Bootstrapping the First Paint</span>
+                <span class="d"
+                  >complete paint when URL state won&#39;t fit; idle-deferred client twin</span
+                > </a
+              ><a class="toc-row" href="sections/07-first-render-js.html">
+                <span class="n">7</span>
+                <span class="t">First-Render JavaScript</span>
+                <span class="d">dynamic imports, heavy dependencies</span> </a
+              ><a class="toc-row" href="sections/08-bundle-size-code-splitting.html">
+                <span class="n">8</span>
+                <span class="t">Bundle Size &amp; Code Splitting</span>
+                <span class="d">wholesale components, heavy imports, barrels</span> </a
+              ><a class="toc-row" href="sections/09-server-resolvable-state.html">
+                <span class="n">9</span>
+                <span class="t">Server-Resolvable State</span>
+                <span class="d">use the URL more</span>
+              </a>
+            </div>
+            <div class="toc-part">
+              <div class="part-name pb">Part B: Contain the Unknown</div>
+              <a class="toc-row" href="sections/10-containers-content-shifting.html">
+                <span class="n">10</span>
+                <span class="t">Containers &amp; Content Shifting</span>
+                <span class="d">containers are known; they reserve space</span> </a
+              ><a class="toc-row" href="sections/11-suspense-streaming.html">
+                <span class="n">11</span>
+                <span class="t">Suspense &amp; Streaming</span>
+                <span class="d">boundary placement, streaming, loading files</span> </a
+              ><a class="toc-row" href="sections/12-error-boundaries.html">
+                <span class="n">12</span>
+                <span class="t">Error Boundaries</span>
+                <span class="d"
+                  >granular error.tsx, parallel-route isolation, custom boundaries</span
+                > </a
+              ><a class="toc-row" href="sections/13-designing-for-the-unknown.html">
+                <span class="n">13</span>
+                <span class="t">Designing for the Unknown</span>
+                <span class="d">stability is designed with UX, not retrofitted</span> </a
+              ><a class="toc-row" href="sections/14-blocking-requests.html">
+                <span class="n">14</span>
+                <span class="t">Blocking Requests</span>
+                <span class="d">parallel fetching, parallel routes</span>
+              </a>
+            </div>
+            <div class="toc-part">
+              <div class="part-name pc">Part C: Decouple the Parts</div>
+              <a class="toc-row" href="sections/15-minimize-the-wires.html">
+                <span class="n">15</span>
+                <span class="t">Minimize the Wires</span>
+                <span class="d">props, callbacks, and repetition over dependency</span> </a
+              ><a class="toc-row" href="sections/16-dedupe-caching.html">
+                <span class="n">16</span>
+                <span class="t">Dedupe &amp; Caching</span>
+                <span class="d">fetch dedupe, React cache, &quot;use cache&quot;, SWR</span> </a
+              ><a class="toc-row" href="sections/17-component-breakdown.html">
+                <span class="n">17</span>
+                <span class="t">Component Breakdown</span>
+                <span class="d">by UI and responsibility; one per file</span>
+              </a>
+            </div>
+            <div class="toc-part">
+              <div class="part-name pd">Part D: Own the Data</div>
+              <a class="toc-row" href="sections/18-state-management.html">
+                <span class="n">18</span>
+                <span class="t">State Management</span>
+                <span class="d">the server is your store</span> </a
+              ><a class="toc-row" href="sections/19-network-boundary.html">
+                <span class="n">19</span>
+                <span class="t">The Network Boundary</span>
+                <span class="d">the browser only ever talks to your app</span> </a
+              ><a class="toc-row" href="sections/20-component-library-design.html">
+                <span class="n">20</span>
+                <span class="t">Component Library Design</span>
+                <span class="d">links not callbacks, layers not imports</span>
+              </a>
+            </div>
+            <div class="toc-part">
+              <div class="part-name pe">Part E: Applied</div>
+              <a class="toc-row" href="sections/21-signs-doing-it-wrong.html">
+                <span class="n">21</span>
+                <span class="t">Signs You&#39;re Doing It Wrong</span>
+                <span class="d">the checklist, grouped by category</span> </a
+              ><a class="toc-row" href="sections/22-anatomy-client-first-app.html">
+                <span class="n">22</span>
+                <span class="t">Anatomy of a Client-First App</span>
+                <span class="d">the eight patterns, and where each fix lives</span>
+              </a>
+            </div>
+            <div class="toc-part">
+              <div class="part-name pz">Appendix</div>
+              <a class="toc-row" href="sections/23-new-primitives.html">
+                <span class="n">23</span>
+                <span class="t">New Primitives</span>
+                <span class="d">Actions, form hooks, ViewTransition, Activity</span> </a
+              ><a class="toc-row" href="sections/24-references.html">
+                <span class="n">24</span>
+                <span class="t">References</span>
+                <span class="d">every source used in this guide</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script defer src="assets/search-index.js"></script>
+    <script src="assets/nav.js"></script>
+  </body>
+</html>

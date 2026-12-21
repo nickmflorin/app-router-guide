@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/artifact_sync.py\" status --hook 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
+  }
+}

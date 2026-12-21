@@ -1,0 +1,1766 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+import Chip from '../../components/Chip.astro';
+import Callout from '../../components/Callout.astro';
+import GoDeeper from '../../components/GoDeeper.astro';
+import Diagram from '../../components/Diagram.astro';
+import Compare from '../../components/Compare.astro';
+import CompareCol from '../../components/CompareCol.astro';
+import CodeCaption from '../../components/CodeCaption.astro';
+import Snippet from '../../components/Snippet.astro';
+---
+
+<GuidePage title='Server-Resolvable State - App Router Guide' root='..'>
+  <div class='kicker'>Chapter 9 · Part A: Maximize the Known</div>
+  <h1>Server-Resolvable State</h1>
+  <p class='lede'>
+    The first render is a function of the request. Nothing more. State the request carries (the URL,
+    route params, search params, cookies) is <em>known</em>; state living in a component's memory is
+    invisible to the server, and every pixel that depends on it is unknown. This chapter is about
+    putting state where the server can see it, which mostly means: use the URL more.
+  </p>
+
+  <h2 id='principle'>
+    9.1 The principle: state the server can see is content the server can finish
+  </h2>
+  <p>
+    When a request arrives, the server knows exactly four kinds of state: the
+    <strong>path</strong> (which page, and its route params), the
+    <strong>search params</strong> (the query string), the <strong>cookies</strong>, and the
+    <strong>headers</strong>. That's the complete list. Everything the first render shows must be
+    derived from those, so every piece of UI state you store anywhere else is a piece of UI the
+    server cannot finish. <Chip k='next' />
+    <Chip k='critical' />
+  </p>
+  <p>
+    Watch what happens when a filtered table keeps its filter in <code>useState</code>. The server
+    renders the page with… which rows? It doesn't know the filter: the state won't exist until a
+    client component mounts and initializes it. So the table can't be server-rendered with real
+    content; it becomes a client component that fetches after hydration, and that buys the entire
+    Part B problem set (spinners, shifting, waterfalls; <a href='04-ssr.html#simplicity'>§4.2</a>)
+    for a filter the URL could have carried. Move the same state into the URL and the request
+    <em>is</em> the state: the server reads <code>?status=active</code>, renders the right rows into
+    HTML, and the "state management" is the platform's.
+  </p>
+  <p>
+    The bonus features come free, and they're not small. State in the URL is
+    <strong>shareable</strong> (paste the link, get the view),
+    <strong>refresh-proof</strong> (F5 reproduces the page instead of resetting it),
+    <strong>navigable</strong> (back/forward walk through filter history),
+    <strong>deep-linkable</strong> (dashboards, emails, and docs can point at a specific view), and <strong
+      >supportable</strong
+    > ("send me the link" replaces "describe every dropdown you touched"). A view that lives in component
+    state has none of these; it dies with the tab.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 204'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='mU'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- URL pieces -->
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='14' y='13' width='200' height='26' rx='6'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='24' y='29.5' font-size='10'>/programs/42: route param</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='14' y='49' width='200' height='26' rx='6'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='24' y='65.5' font-size='10'>/reports: route segment</text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='14' y='87' width='200' height='26' rx='6'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='24' y='103.5' font-size='10'>?q=algebra: search param</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='14' y='163' width='200' height='26' rx='6'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='24' y='179.5' font-size='10'
+        >&amp;page=3: search param</text
+      >
+
+      <line
+        class='stroke-dg-gray'
+        x1='218'
+        y1='26'
+        x2='312'
+        y2='26'
+        stroke-width='1.5'
+        marker-end='url(#mU)'></line>
+      <line
+        class='stroke-dg-gray'
+        x1='218'
+        y1='62'
+        x2='312'
+        y2='62'
+        stroke-width='1.5'
+        marker-end='url(#mU)'></line>
+      <line
+        class='stroke-dg-gray'
+        x1='218'
+        y1='100'
+        x2='312'
+        y2='100'
+        stroke-width='1.5'
+        marker-end='url(#mU)'></line>
+      <line
+        class='stroke-dg-gray'
+        x1='218'
+        y1='176'
+        x2='312'
+        y2='176'
+        stroke-width='1.5'
+        marker-end='url(#mU)'></line>
+
+      <!-- rendered page -->
+      <rect
+        class='fill-dg-white stroke-dg-line-strong'
+        x='320'
+        y='4'
+        width='386'
+        height='196'
+        rx='8'></rect>
+      <text class='fill-dg-ink' x='336' y='30' font-size='11' font-weight='500'>
+        Program 42 · Algebra I
+      </text>
+      <rect class='fill-dg-fill stroke-dg-border' x='336' y='52' width='74' height='20' rx='10'
+      ></rect>
+      <text class='fill-dg-muted' x='373' y='65' font-size='9.5' text-anchor='middle'>
+        Overview
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='418' y='52' width='66' height='20' rx='10'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='451' y='65' font-size='9.5' text-anchor='middle'>
+        Reports
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='336' y='88' width='200' height='24' rx='6'
+      ></rect>
+      <text class='fill-dg-ink' x='348' y='103.5' font-size='10'>algebra</text>
+      <rect class='fill-dg-fill' x='336' y='124' width='354' height='7' rx='3'></rect>
+      <rect class='fill-dg-fill' x='336' y='138' width='354' height='7' rx='3'></rect>
+      <rect class='fill-dg-fill' x='336' y='152' width='354' height='7' rx='3'></rect>
+      <rect class='fill-dg-white stroke-dg-border' x='600' y='166' width='20' height='20' rx='4'
+      ></rect>
+      <text class='fill-dg-muted' x='610' y='179' font-size='9.5' text-anchor='middle'>1</text>
+      <rect class='fill-dg-white stroke-dg-border' x='628' y='166' width='20' height='20' rx='4'
+      ></rect>
+      <text class='fill-dg-muted' x='638' y='179' font-size='9.5' text-anchor='middle'>2</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='656' y='166' width='20' height='20' rx='4'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='666' y='179' font-size='9.5' text-anchor='middle'>3</text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  U1("/programs/42 · route param"):::blue -->|"resolves to"| P1("page header: Program 42 · Algebra I"):::neutral
+  U2("/reports · route segment"):::blue -->|"resolves to"| P2("active tab: Reports"):::neutral
+  U3("?q=algebra · search param"):::blue -->|"resolves to"| P3("search input: algebra"):::neutral
+  U4("&page=3 · search param"):::blue -->|"resolves to"| P4("pagination: page 3"):::neutral
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+</pre>
+
+    <Fragment slot='caption'>
+      One URL, <code>/programs/42/reports?q=algebra&amp;page=3</code>, is a complete, serialized
+      description of this view: the page, the active tab, the search text, and the pagination all
+      resolve from it, on the server, into finished HTML. Anyone opening this link gets exactly this
+      screen; nothing about it needs a client fetch or a
+      <code>useState</code> to exist.
+    </Fragment>
+  </Diagram>
+
+  <h2 id='url-state'>9.2 The URL is the state manager</h2>
+  <p>
+    What belongs in it:
+    <strong
+      >filters, search text, sort column and direction, pagination, tabs, view modes (table/grid),
+      date ranges, expanded-group state on reports, selected item when it drives a panel</strong
+    >; in short, anything that describes
+    <em>which view of the data the user is looking at</em>.
+    <Chip k='next' />
+    <Chip k='very' /> The reading side is a <a
+      href='https://nextjs.org/docs/app/api-reference/file-conventions/page'
+      target='_blank'
+      rel='noopener'>server page prop</a
+    >; both are Promises in <a href='https://nextjs.org/blog/next-16' target='_blank' rel='noopener'
+      >Next 16</a
+    >:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[programId]/reports/page.tsx</span><span class="tok-kw">export default async function</span> <span class="tok-fn">ReportsPage</span>({ params, searchParams }: <span class="tok-fn">PageProps</span>) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-kw">await</span> params;
+  <span class="tok-kw">const</span> { q = <span class="tok-str">""</span>, page = <span class="tok-str">"1"</span> } = <span class="tok-kw">await</span> searchParams;
+
+  <span class="tok-com">/* The URL fully determines this render. The same link produces the same
+     page for anyone, the rows arrive as HTML, and there is no client-side
+     state to hydrate, restore, or lose. */</span>
+  <span class="tok-kw">const</span> reports = <span class="tok-kw">await</span> <span class="tok-fn">getReports</span>(programId, { q, <span class="tok-prop">page</span>: <span class="tok-fn">Number</span>(page) });
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">ReportTable</span> <span class="tok-prop">reports</span>={reports} /&gt;;
+}</pre>
+  </Snippet>
+
+  <p>
+    The writing side you've already seen: an interactive leaf updates the query string with
+    <a
+      href='https://nextjs.org/docs/app/api-reference/functions/use-router'
+      target='_blank'
+      rel='noopener'><code>router.replace()</code></a
+    > inside a transition, and the server page re-renders with fresh rows:
+    <a href='05-client-server-boundaries.html#refresh'>§5.8</a> has the search input, <a
+      href='11-suspense-streaming.html#refetch'>§11.5</a
+    > builds the full table around it, and
+    <a href='05-client-server-boundaries.html#searchparams-boundary'>§5.6</a> covers the Suspense boundary
+    the reading leaf must carry. Two writing details worth pinning down:
+  </p>
+  <ul>
+    <li>
+      <strong
+        ><code>replace</code> vs <code>push</code> is a product decision about the back button.</strong
+      >
+      Keystrokes and minor refinements should <code>replace</code> (back shouldn't step through every
+      character typed); discrete view changes (a tab, a page number) can
+      <code>push</code> so back walks the user's actual path.
+    </li>
+    <li>
+      <strong>Reading a search param makes that part of the render request-time</strong>, which is
+      exactly why it must sit behind a Suspense boundary under PPR (<a
+        href='05-client-server-boundaries.html#searchparams-boundary'>§5.6</a
+      >): the static shell prerenders, and the param-dependent region is a deliberate dynamic hole (<a
+        href='04-ssr.html#page-cache'>§4.4</a
+      >).
+    </li>
+  </ul>
+
+  <h2 id='tabs'>9.3 Tabs are routes in disguise</h2>
+  <p>
+    The clearest instance of the whole principle, and the instinct most worth unlearning, is
+    <strong>tabs held in <code>useState</code></strong>. A tab bar is a set of views with
+    identities. "Which view am I looking at?" is precisely the kind of state the URL exists to
+    answer, and holding it in memory forfeits everything at once: the link can't say which tab it
+    points at, refresh snaps back to the default, the server can't render the active panel's
+    content, and, since every panel must be reachable by a client-side click, <em>all</em> the panels
+    ship to the client, rendered or not (<a href='07-first-render-js.html'>§7</a>).
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ Tabs in state: the smell'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">ProgramView.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramView</span>() {
+  <span class="tok-kw">const</span> [tab, setTab] = <span class="tok-fn">useState</span>(<span class="tok-str">"reports"</span>);
+
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">TabButton</span>
+        <span class="tok-prop">active</span>={tab === <span class="tok-str">"reports"</span>}
+        <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setTab</span>(<span class="tok-str">"reports"</span>)}
+      &gt;
+        Reports
+      &lt;/<span class="tok-fn">TabButton</span>&gt;
+      {tab === <span class="tok-str">"reports"</span> &amp;&amp; &lt;<span class="tok-fn">Reports</span> /&gt;}
+      {tab === <span class="tok-str">"roster"</span> &amp;&amp; &lt;<span class="tok-fn">Roster</span> /&gt;}
+    &lt;/&gt;
+  );
+}</pre>
+        <CodeCaption>
+          View identity held in memory: not shareable, not refresh-proof, invisible to the server,
+          and every panel ships to the client whether shown or not.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Tabs as route segments'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">the route structure</span>app/
+└── programs/
+    └── [programId]/
+        ├── <span class="tok-fn">layout.tsx</span>
+        ├── reports/
+        │   ├── <span class="tok-fn">page.tsx</span>
+        │   ├── loading.tsx
+        │   └── error.tsx
+        ├── roster/
+        │   ├── <span class="tok-fn">page.tsx</span>
+        │   ├── loading.tsx
+        │   └── error.tsx
+        └── settings/
+            ├── <span class="tok-fn">page.tsx</span>
+            ├── loading.tsx
+            └── error.tsx</pre>
+        <CodeCaption>
+          The header and tab bar render once in <code>layout.tsx</code> and persist across tab changes
+          (<a href='03-mental-model.html#rendering-model'>§3.1</a>). Each tab is a segment whose <code
+            >page.tsx</code
+          > is server-rendered, streamed, and prefetched by its Link, and each brings its own <code
+            >loading.tsx</code
+          > and <code>error.tsx</code> boundaries (<a href='11-suspense-streaming.html#streaming'
+            >§11.2</a
+          >).
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <p>
+    With segments, each tab is a page: server-rendered with real content, prefetched by its
+    <code>&lt;Link&gt;</code> before the click (<a href='04-ssr.html#prefetching'>§4.5</a>), and
+    addressable from anywhere. That leaves one real decision: <strong
+      >where does the tab bar live, and how does it know which tab is active?</strong
+    > There are four URL-backed approaches, and they are not equal. In order of preference:
+  </p>
+
+  <h3 id='tabs-page'>Approach 1: segments, with the bar in each page</h3>
+  <p>
+    The page already knows which page it is. So let each sibling page render the tab bar and
+    <em>tell it</em> which tab is active, as a plain prop. The bar becomes a pure server component: no
+    directive, no hook, no hydration, nothing read back from the URL at runtime, because the active tab
+    is a static fact of the file it is rendered from.
+    <Chip k='react' />
+    <Chip k='very' />
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">components/program/ProgramTabs.tsx - a server component; no directive, no hook</span><span class="tok-kw">export function</span> <span class="tok-fn">ProgramTabs</span>({ programId, active }: { programId: <span class="tok-kw">string</span>; active: <span class="tok-fn">TabId</span> }) {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">TabList</span>&gt;
+      {TABS.map((tab) =&gt; (
+        &lt;<span class="tok-fn">TabLink</span>
+          <span class="tok-prop">key</span>={tab.href}
+          <span class="tok-prop">href</span>={<span class="tok-str">`/programs/${programId}/${tab.href}`</span>}
+          <span class="tok-prop">active</span>={tab.href === active}
+        &gt;
+          {tab.label}
+        &lt;/<span class="tok-fn">TabLink</span>&gt;
+      ))}
+    &lt;/<span class="tok-fn">TabList</span>&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[programId]/reports/page.tsx - the page declares its own identity</span><span class="tok-kw">export default async function</span> <span class="tok-fn">ReportsPage</span>({ params }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-kw">await</span> params;
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex min-h-0 grow flex-col"</span>&gt;
+      &lt;<span class="tok-fn">ProgramTabs</span> <span class="tok-prop">programId</span>={programId} <span class="tok-prop">active</span>=<span class="tok-str">"reports"</span> /&gt;
+      &lt;<span class="tok-fn">Reports</span> <span class="tok-prop">programId</span>={programId} /&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The benefit is purity: zero client JavaScript for the strip, and the active state never has to
+      be computed because it was never unknown. The costs are two. The bar lives at page level, so
+      it re-renders on every tab change (cheaply: it is a row of links, and the swap is invisible
+      when the markup is identical), and every sibling page must remember to render it, which a
+      shared server wrapper mitigates but does not delete.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='tabs-layout'>Approach 2: segments, with the bar in the layout</h3>
+  <p>
+    If the bar should be written once and <em>never repaint</em> across tab changes, it belongs in the
+    (group) layout (<a href='10-containers-content-shifting.html#layouts'>§10.4</a>). That buys the
+    strongest stability the router offers, and it costs exactly one small client boundary: layouts
+    persist across navigations without re-rendering (<a href='03-mental-model.html#rendering-model'
+      >§3.1</a
+    >), so a server-rendered active state in a layout would go stale on the first click. Only a
+    client component re-renders during navigation, and the platform ships a purpose-built hook for
+    precisely this: <code>useSelectedLayoutSegment</code>, which reads the active route segment one
+    level below the layout. Prefer it over <code>usePathname</code> string-matching: it is semantic, and
+    it doesn't break when routes nest.
+    <Chip k='next' />
+    <Chip k='very' />
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[programId]/layout.tsx - the bar is written once, in the persistent frame</span><span class="tok-kw">export default async function</span> <span class="tok-fn">ProgramLayout</span>({ children, params }: <span class="tok-fn">LayoutProps</span>) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-kw">await</span> params;
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex max-h-full flex-col overflow-hidden"</span>&gt;
+      &lt;<span class="tok-fn">ProgramHeader</span> <span class="tok-prop">programId</span>={programId} /&gt;
+      &lt;<span class="tok-fn">ProgramTabs</span> <span class="tok-prop">programId</span>={programId} /&gt;
+      &lt;main <span class="tok-prop">className</span>=<span class="tok-str">"min-h-0 grow overflow-y-auto"</span>&gt;{children}&lt;/main&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The layout owns the header and the bar; each tab's <code>page.tsx</code> swaps in as <code
+        >children</code
+      > beneath them. Because the layout persists across sibling navigations, this markup renders once
+      per visit, not once per tab change.
+    </CodeCaption>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">components/program/ProgramTabs.tsx - the one client leaf a layout-resident bar needs</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useSelectedLayoutSegment } <span class="tok-kw">from</span> <span class="tok-str">"next/navigation"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramTabs</span>({ programId }: { programId: <span class="tok-kw">string</span> }) {
+  <span class="tok-com">/* The segment one level below the layout: "reports" | "roster" |
+     "settings". Re-renders on navigation because this is a client leaf;
+     the layout around it never does. */</span>
+  <span class="tok-kw">const</span> segment = <span class="tok-fn">useSelectedLayoutSegment</span>();
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">TabList</span>&gt;
+      {TABS.map((tab) =&gt; (
+        &lt;<span class="tok-fn">TabLink</span>
+          <span class="tok-prop">key</span>={tab.href}
+          <span class="tok-prop">href</span>={<span class="tok-str">`/programs/${programId}/${tab.href}`</span>}
+          <span class="tok-prop">active</span>={tab.href === segment}
+        &gt;
+          {tab.label}
+        &lt;/<span class="tok-fn">TabLink</span>&gt;
+      ))}
+    &lt;/<span class="tok-fn">TabList</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      Rendered once from the layout, persistent across every tab change, and the active indicator
+      updates because this leaf (alone) re-renders. The trade against Approach 1 is one small client
+      boundary and its hydration, purchased deliberately for the never-repaints guarantee. Between
+      the two segment approaches the choice is taste and stakes: bar-in-page when zero client JS
+      matters most, bar-in-layout when the persistent frame does.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='tabs-parallel'>
+    Approach 3: a parallel-route slot, when tabs are one region among several
+  </h3>
+  <p>
+    A third segment-based shape exists for a specific composition: the tabbed area is <em>part</em>
+    of the page, sitting beside content that must not re-render when the tab changes. Make the tabbed
+    region a <strong
+      ><a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes'
+        target='_blank'
+        rel='noopener'>parallel-route slot</a
+      ></strong
+    > (<a href='14-blocking-requests.html#parallel-routes'>§14.3</a>) with its own sub-routes: the
+    tab links are ordinary URLs, only the slot's subtree navigates, and every sibling region keeps
+    its state untouched (<a href='14-blocking-requests.html#slot-subroutes'>§14.3</a>'s
+    sub-navigation mechanics). Each tab is still a real segment, so the per-tab splitting,
+    <code>loading.tsx</code>/<code>error.tsx</code>, and prefetching all survive.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[programId]/ - the tabbed region is a slot beside the main content</span>[programId]/
+├── layout.tsx              <span class="tok-com">renders children AND the view slot</span>
+├── page.tsx                <span class="tok-com">the always-present summary</span>
+├── default.tsx             <span class="tok-com">children's fallback on hard loads (§14.3)</span>
+└── @view/
+    ├── reports/page.tsx    <span class="tok-com">/programs/[id]/reports</span>
+    ├── roster/page.tsx     <span class="tok-com">/programs/[id]/roster</span>
+    └── default.tsx</pre>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[programId]/layout.tsx - the slot renders alongside the page</span><span class="tok-kw">export default async function</span> <span class="tok-fn">ProgramLayout</span>({ children, view, params }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-kw">await</span> params;
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex max-h-full flex-col overflow-hidden"</span>&gt;
+      {children}
+      &lt;<span class="tok-fn">ProgramTabs</span> <span class="tok-prop">programId</span>={programId} /&gt;
+      <span class="tok-com">{/* The frame clips; it's up to the slot's children to implement scroll. */}</span>
+      &lt;section <span class="tok-prop">className</span>=<span class="tok-str">"min-h-0 grow overflow-hidden"</span>&gt;{view}&lt;/section&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      A tab click navigates only the <code>@view</code> slot's subtree; the summary above it never re-renders
+      and never loses state. Slots can also be rendered <em>conditionally</em> by the layout (<code
+        >&#123;isAdmin ? adminView : view&#125;</code
+      >), which is how role-dependent tab sets stay server-decided. The cost is ceremony: slot
+      folders, <code>default.tsx</code> files for hard loads, and a structure worth reserving for pages
+      where independent regions genuinely coexist; when the page <em>is</em> the tabs, Approaches 1 and
+      2 are simpler.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='tabs-param'>Approach 4: a query param (the last URL resort)</h3>
+  <p>
+    The fourth shape keeps one route and rides the tab on the query string: <code>?tab=roster</code
+    >, with the server page switching on <code>searchParams</code>. It is still the URL, so it keeps
+    the non-negotiables (shareable, refresh-proof, server-resolvable), which places it far above
+    <code>useState</code>. But among the URL options it should be the <strong
+      >deliberate last choice</strong
+    > for tabs, because it discards everything the router grants to segments:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-warn'
+      is:raw><span class="filename">app/programs/[programId]/page.tsx - one route; the tab rides the query string</span><span class="tok-kw">import</span> dynamic <span class="tok-kw">from</span> <span class="tok-str">"next/dynamic"</span>;
+
+<span class="tok-com">/* Recover code splitting by hand: each panel is its own chunk, loaded
+   only when its tab is active. Segments would have done this for free. */</span>
+<span class="tok-kw">const</span> PANELS = {
+  <span class="tok-prop">reports</span>: <span class="tok-fn">dynamic</span>(() =&gt; <span class="tok-kw">import</span>(<span class="tok-str">"./panels/Reports"</span>).<span class="tok-fn">then</span>((m) =&gt; m.Reports)),
+  <span class="tok-prop">roster</span>: <span class="tok-fn">dynamic</span>(() =&gt; <span class="tok-kw">import</span>(<span class="tok-str">"./panels/Roster"</span>).<span class="tok-fn">then</span>((m) =&gt; m.Roster)),
+  <span class="tok-prop">settings</span>: <span class="tok-fn">dynamic</span>(() =&gt; <span class="tok-kw">import</span>(<span class="tok-str">"./panels/Settings"</span>).<span class="tok-fn">then</span>((m) =&gt; m.Settings)),
+};
+
+<span class="tok-kw">export default async function</span> <span class="tok-fn">ProgramPage</span>({ params, searchParams }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-kw">await</span> params;
+  <span class="tok-kw">const</span> { tab = <span class="tok-str">"reports"</span> } = <span class="tok-kw">await</span> searchParams;
+  <span class="tok-kw">const</span> Panel = PANELS[tab] ?? PANELS.reports;
+
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex min-h-0 grow flex-col"</span>&gt;
+      &lt;<span class="tok-fn">ViewTabs</span> <span class="tok-prop">active</span>={tab} /&gt;
+      <span class="tok-com">{/* Recover the loading boundary by hand: panels that fetch on the
+          server suspend here instead of blocking the whole page. */}</span>
+      &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">PanelSkeleton</span> /&gt;}&gt;
+        &lt;<span class="tok-fn">Panel</span> <span class="tok-prop">programId</span>={programId} /&gt;
+      &lt;/<span class="tok-fn">Suspense</span>&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      If you take this road, take all of it: the panels must be <code>dynamic()</code> imports (or the
+      inactive tabs' code ships anyway, <a href='08-bundle-size-code-splitting.html'>§8</a>) and any
+      panel that fetches server-side data must sit behind its own <code>Suspense</code> (or its fetch
+      blocks the entire page's render). Notice what that adds up to: the page is hand-building the code
+      loading, the boundary, and the switch that the file system provides for free, and it still has no
+      per-tab <code>error.tsx</code> and no per-tab prefetch.
+    </CodeCaption>
+  </Snippet>
+
+  <ul>
+    <li>
+      <strong>No per-tab code splitting.</strong> The router splits by route segment, and it cannot split
+      what the URL doesn't distinguish: all three panels' code belongs to one page module and loads together
+      (<a href='08-bundle-size-code-splitting.html'>§8</a>). With segments, only the visited tab's
+      panel ships.
+    </li>
+    <li>
+      <strong>No per-tab file conventions.</strong> Segments get their own <code>loading.tsx</code>
+      and <code>error.tsx</code> for free; a query-param page hand-builds every boundary, and an error
+      in one panel is contained only as well as you remembered to contain it.
+    </li>
+    <li>
+      <strong>Coarser re-renders, weaker prefetch.</strong> A tab change re-renders the entire page segment
+      on the server rather than swapping one child segment beneath a persistent parent. And
+      <code>&lt;Link&gt;</code> prefetches route segments: three tabs as segments are each prefetched
+      before the click, while <code>?tab=</code> variants of one route are not prefetched apiece.
+    </li>
+    <li>
+      <strong>Wrong semantics.</strong> Query parameters parameterize a view (sort, filter, page); tabs
+      <em>are</em> views. A thing with an identity deserves an address, and downstream machinery (caching,
+      analytics, error reporting) all keys more usefully on paths than on params.
+    </li>
+  </ul>
+  <p>
+    Where the param version is genuinely fine: toggle-like variations of one view that share the
+    same data and nearly the same code, where separate folders would be ceremony; and embedded
+    sub-switches too minor to deserve routes. When you do use it,
+    <a href='#url-writes'>§9.4</a>'s transition-plus-optimistic recipe is what keeps it feeling
+    native.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 248'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        What a tab click re-renders, per approach
+      </text>
+      <text class='fill-dg-gray' x='260' y='34' font-size='9' text-anchor='middle'>Layout</text>
+      <text class='fill-dg-gray' x='390' y='34' font-size='9' text-anchor='middle'>Tab bar</text>
+      <text class='fill-dg-gray' x='525' y='34' font-size='9' text-anchor='middle'>Panel</text>
+
+      <!-- row 1 -->
+      <text
+        class='fill-dg-green-ink'
+        x='12'
+        y='57'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        1 · bar in each page
+      </text>
+      <text class='fill-dg-green-ink-soft' x='12' y='70' font-size='9' dominant-baseline='central'>
+        (zero client JS)
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='200' y='50' width='120' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-gray'
+        x='260'
+        y='61'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>persists</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='330' y='50' width='120' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='390'
+        y='61'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>re-renders (cheap)</text
+      >
+      <rect class='fill-dg-green-soft stroke-dg-green' x='460' y='50' width='130' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='525'
+        y='61'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>segment swaps in</text
+      >
+
+      <!-- row 2 -->
+      <text
+        class='fill-dg-green-ink'
+        x='12'
+        y='105'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        2 · bar in the layout
+      </text>
+      <text class='fill-dg-green-ink-soft' x='12' y='118' font-size='9' dominant-baseline='central'>
+        (one client leaf)
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='200' y='98' width='120' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-gray'
+        x='260'
+        y='109'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>persists</text
+      >
+      <rect class='fill-dg-white stroke-dg-border' x='330' y='98' width='120' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-gray'
+        x='390'
+        y='109'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>persists</text
+      >
+      <rect class='fill-dg-green-soft stroke-dg-green' x='460' y='98' width='130' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='525'
+        y='109'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>segment swaps in</text
+      >
+
+      <!-- row 3 -->
+      <text
+        class='fill-dg-teal-ink'
+        x='12'
+        y='153'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        3 · a @view slot
+      </text>
+      <text class='fill-dg-teal-ink' x='12' y='166' font-size='9' dominant-baseline='central'>
+        (other regions hold state)
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='200' y='146' width='120' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-gray'
+        x='260'
+        y='157'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>persists + siblings</text
+      >
+      <rect class='fill-dg-white stroke-dg-border' x='330' y='146' width='120' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-gray'
+        x='390'
+        y='157'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>persists</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='460' y='146' width='130' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-teal-ink'
+        x='525'
+        y='157'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>slot swaps in</text
+      >
+
+      <!-- row 4 -->
+      <text
+        class='fill-dg-amber-ink'
+        x='12'
+        y='201'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        4 · ?tab= param
+      </text>
+      <text class='fill-dg-amber-ink-soft' x='12' y='214' font-size='9' dominant-baseline='central'>
+        (one module; no prefetch)
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='200' y='194' width='120' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-gray'
+        x='260'
+        y='205'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>persists</text
+      >
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='330'
+        y='194'
+        width='120'
+        height='22'
+        rx='4'></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='390'
+        y='205'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>re-renders</text
+      >
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='460'
+        y='194'
+        width='130'
+        height='22'
+        rx='4'></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='525'
+        y='205'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>re-renders with page</text
+      >
+      <text class='fill-dg-gray' x='360' y='242' font-size='9.5' text-anchor='middle'>
+        green and cyan cells keep per-tab splitting, loading/error files, and prefetch; amber cells
+        do not
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph T1["1 · bar in each page"]
+    direction LR
+    p1("layout: persists"):::neutral --> p2("bar: re-renders, cheap"):::amber
+    p2 --> p3("panel: segment swaps in"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style T1 fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+%%split%%
+flowchart LR
+  subgraph T2["2 · bar in the layout"]
+    direction LR
+    q1("layout: persists"):::neutral --> q2("bar: persists"):::neutral
+    q2 --> q3("panel: segment swaps in"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style T2 fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+%%split%%
+flowchart LR
+  subgraph T3["3 · a @view slot"]
+    direction LR
+    r1("layout + siblings: persist"):::neutral --> r2("bar: persists"):::neutral
+    r2 --> r3("panel: slot swaps in"):::cyan
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style T3 fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+%%split%%
+flowchart LR
+  subgraph T4["4 · ?tab= param"]
+    direction LR
+    s1("layout: persists"):::neutral --> s2("bar: re-renders"):::amber
+    s2 --> s3("panel: re-renders with the page"):::amber
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style T4 fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#525252
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+</pre>
+
+    <Fragment slot='caption'>
+      The same tab click, four blast radii. Approaches 1 and 2 swap a route segment beneath a
+      persistent layout (2 additionally never repaints the bar); Approach 3 confines the swap to one
+      slot while sibling regions hold their state; Approach 4 re-renders the whole page segment, and
+      is the only row where the panel loses per-tab splitting, loading/error files, and prefetching.
+    </Fragment>
+  </Diagram>
+
+  <p>
+    Two of the diagram's labels are worth unpacking. <strong
+      >Why the bar's re-render is cheap in Approach 1 but not in Approach 4:</strong
+    > in Approach 1 the bar is a small server-rendered row of links that swaps in next to its sibling
+    panel segment while the parent layout and the rest of the tree stay untouched, so the work is bounded
+    to the one segment that changed. In Approach 4 the tab is not a segment at all, so the router has
+    nothing to swap surgically: the entire page component re-executes on the server as a single unit,
+    bar and panel and every param-dependent branch together. Same word on the row, a far larger blast
+    radius.
+  </p>
+  <p>
+    <strong>The difference between a segment swapping in and a slot swapping in:</strong> a segment swap
+    replaces the single active child segment beneath a persistent layout, which is ordinary nested routing
+    (a layout has exactly one active child at each level, and that child is what changes). A slot swap
+    navigates one named parallel-route slot (Approach 3's <code>@view</code>) while the layout's
+    other children and its sibling slots keep their own state and do not re-render. That is
+    precisely why Approach 3 can hold sibling state the others cannot: slots let several regions sit
+    side by side and navigate independently, whereas a plain segment is the layout's one dynamic
+    child.
+  </p>
+
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Approach</th>
+        <th>Client JS</th>
+        <th>Bar persistence</th>
+        <th>Per-tab splitting + loading/error files</th>
+        <th>Prefetched per tab</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1 · Segments, bar in each page</strong></td>
+        <td>None</td>
+        <td>Re-renders per change (cheap)</td>
+        <td>Yes</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td><strong>2 · Segments, bar in the layout</strong></td>
+        <td>One small leaf</td>
+        <td>Never repaints</td>
+        <td>Yes</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td><strong>3 · Parallel-route slot</strong></td>
+        <td>One small leaf</td>
+        <td>Bar + sibling regions never repaint</td>
+        <td>Yes (slot sub-routes)</td>
+        <td>Yes</td>
+      </tr>
+      <tr>
+        <td><strong>4 · Query param</strong></td>
+        <td>None required</td>
+        <td>Re-renders with the page</td>
+        <td>No: one module, hand-built boundaries</td>
+        <td>No</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    So the full ladder reads:
+    <strong
+      >segments (bar in the page, or in the layout with the one-leaf indicator), a parallel slot
+      when the tabs share the page with regions that must hold state, then a search param, then, for
+      genuinely cosmetic switches only, state</strong
+    >. Each step down should be a deliberate decision, not a habit.
+    <Chip k='next' />
+    <Chip k='very' />
+  </p>
+
+  <h2 id='url-writes'>9.4 Writing the URL: transitions, stale content, and optimistic tabs</h2>
+  <p>
+    Reading the URL is half the contract; the other half is writing it, because
+    <strong>writing the URL is how a client leaf forces the server to re-render.</strong>
+    <Chip k='next' />
+    <Chip k='critical' /> When a leaf calls
+    <code>router.replace()</code> with a new query string, the router performs a client-side transition
+    to the same route: the server re-renders the page with the new
+    <code>searchParams</code>, and the fresh RSC payload merges into the tree in place (<a
+      href='04-ssr.html#routing'>§4.5</a
+    >). Watch the network tab while it happens: no document reload, just a small RSC request
+    carrying the re-rendered segments. The URL write <em>is</em> the refetch.
+  </p>
+  <p>
+    Three refinements turn that mechanic into UI that feels instant. First,
+    <strong>wrap the write in a transition</strong>: the App Router treats navigations as
+    transitions, so an already-revealed Suspense boundary keeps its current content instead of
+    re-showing a fallback (<a href='11-suspense-streaming.html#refetch'>§11.5</a>), and your own <code
+      >useTransition</code
+    > gives you <code>isPending</code> as the loading indicator. Second, <strong
+      >show the stale content while the new render is in flight</strong
+    >: dim it against <code>isPending</code>, or reach for
+    <code>useDeferredValue</code> when the results are client-rendered; both worked examples live in <a
+      href='11-suspense-streaming.html#refetch'>§11.5</a
+    >. Third, and this is the one that makes tabs feel native: <strong
+      >update the selection optimistically.</strong
+    >
+  </p>
+  <p>
+    The problem with URL-derived tab state alone: the active highlight comes from
+    <code>searchParams</code>, which only changes when the server render lands. Click a tab and the
+    highlight lags behind by the length of the render. React 19's
+    <a href='https://react.dev/reference/react/useOptimistic' target='_blank' rel='noopener'
+      ><code>useOptimistic</code></a
+    > closes that gap: set the optimistic value immediately inside the transition, and React reconciles
+    it with the URL-derived value automatically when the new payload arrives (or reverts it if the navigation
+    fails):
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ViewTabs.tsx (inner; the baked-in Suspense wrapper of §5.6 is omitted)</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ViewTabsInner</span>() {
+  <span class="tok-kw">const</span> searchParams = <span class="tok-fn">useSearchParams</span>();
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-com">/* The URL is the source of truth; the optimistic value fronts for it
+     while the server render is in flight. */</span>
+  <span class="tok-kw">const</span> urlView = searchParams.<span class="tok-fn">get</span>(<span class="tok-str">"view"</span>) ?? <span class="tok-str">"reports"</span>;
+  <span class="tok-kw">const</span> [view, setOptimisticView] = <span class="tok-fn">useOptimistic</span>(urlView);
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">TabList</span> <span class="tok-prop">data-pending</span>={isPending}&gt;
+      {TABS.map((tab) =&gt; (
+        &lt;<span class="tok-fn">TabButton</span>
+          <span class="tok-prop">key</span>={tab.value}
+          <span class="tok-prop">active</span>={view === tab.value}
+          <span class="tok-prop">onClick</span>={() =&gt;
+            <span class="tok-fn">startTransition</span>(() =&gt; {
+              <span class="tok-fn">setOptimisticView</span>(tab.value);
+              <span class="tok-kw">const</span> params = <span class="tok-kw">new</span> <span class="tok-fn">URLSearchParams</span>(searchParams);
+              params.<span class="tok-fn">set</span>(<span class="tok-str">"view"</span>, tab.value);
+              router.<span class="tok-fn">replace</span>(<span class="tok-str">`?${params.toString()}`</span>);
+            })
+          }
+        &gt;
+          {tab.label}
+        &lt;/<span class="tok-fn">TabButton</span>&gt;
+      ))}
+    &lt;/<span class="tok-fn">TabList</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The clicked tab highlights instantly: <code>setOptimisticView</code> applies before the server render
+      starts, the transition carries the URL write, and when the fresh payload lands the optimistic value
+      reconciles with the URL-derived one automatically. If the navigation fails, React reverts the highlight
+      for free. The interaction is never blocked by the page render; only the panel content waits, dimmed,
+      per
+      <a href='11-suspense-streaming.html#refetch'>§11.5</a>.
+    </CodeCaption>
+  </Snippet>
+  <p>
+    The result is the best of both worlds from <a href='#tabs'>§9.3</a>'s ladder: the URL stays the
+    source of truth (shareable, refresh-proof, server-rendered), and the interaction feels as
+    immediate as any <code>useState</code> tab bar. The same recipe applies to any URL-backed control:
+    filters, sort toggles, pagination, view switches.
+  </p>
+
+  <h2 id='filter-table'>9.5 Worked example: a filterable data table</h2>
+  <p>
+    Everything so far in this chapter converges on one very common screen: a page with chrome (a
+    nav, a sidebar, a header), a <strong>filters bar</strong>, and a <strong>data table</strong>
+    below it.
+    <Chip k='next' />
+    <Chip k='critical' /> The instinct from the old model is a single
+    <code>"use client"</code> component that holds the filter values in <code>useState</code> and refetches
+    the rows in an effect whenever they change. The server-first version inverts that: the only client
+    code is the individual inputs, each writing one param to the URL, and the table is a server component
+    that reads those params and fetches. Nothing else on the page is interactive, so nothing else ships
+    JavaScript.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 640 290'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text
+        class='fill-dg-ink'
+        x='320'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+        >A filterable table: what is static, what is a client leaf, what is server-rendered</text
+      >
+      <!-- app chrome frame -->
+      <rect class='fill-dg-white stroke-dg-border' x='20' y='28' width='600' height='236' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='32' y='40' width='576' height='16' rx='3'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='32' y='64' width='44' height='188' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='54'
+        y='158'
+        font-size='7.5'
+        text-anchor='middle'
+        dominant-baseline='central'
+        transform='rotate(-90 54 158)'>sidebar</text
+      >
+      <!-- page header -->
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='88' y='64' width='520' height='24' rx='4'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='98' y='76' font-size='9' dominant-baseline='central'
+        >Programs</text
+      >
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='600'
+        y='76'
+        font-size='8'
+        text-anchor='end'
+        dominant-baseline='central'>page header (static)</text
+      >
+      <!-- filters bar -->
+      <!-- data-lint-ignore: scene - toolbar; inputs left-aligned, label right by design -->
+      <rect
+        class='fill-dg-surface stroke-dg-line'
+        data-lint-ignore='scene'
+        x='88'
+        y='96'
+        width='520'
+        height='32'
+        rx='4'></rect>
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='98' y='102' width='120' height='20' rx='4'
+      ></rect>
+      <circle class='fill-dg-teal-soft stroke-dg-teal' cx='108' cy='112' r='3.5' stroke-width='1.5'
+      ></circle>
+      <text
+        class='fill-dg-teal-ink'
+        x='150'
+        y='112'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'>Status</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='226' y='102' width='180' height='20' rx='4'
+      ></rect>
+      <circle class='fill-dg-teal-soft stroke-dg-teal' cx='236' cy='112' r='3.5' stroke-width='1.5'
+      ></circle>
+      <text
+        class='fill-dg-teal-ink'
+        x='320'
+        y='112'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'>Search</text
+      >
+      <text
+        class='fill-dg-teal-ink'
+        x='600'
+        y='112'
+        font-size='8'
+        text-anchor='end'
+        dominant-baseline='central'>client leaves: one per input</text
+      >
+      <!-- table (server) -->
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='88'
+        y='136'
+        width='520'
+        height='116'
+        rx='4'></rect>
+      <rect class='fill-dg-green-skel' x='96' y='144' width='504' height='16' rx='3'></rect>
+      <rect class='fill-dg-green-soft' x='96' y='166' width='504' height='12' rx='2'></rect>
+      <rect class='fill-dg-green-soft' x='96' y='182' width='504' height='12' rx='2'></rect>
+      <rect class='fill-dg-green-soft' x='96' y='198' width='504' height='12' rx='2'></rect>
+      <rect class='fill-dg-green-soft' x='96' y='214' width='504' height='12' rx='2'></rect>
+      <text class='fill-dg-green-ink' x='344' y='238' font-size='8' text-anchor='middle'
+        >server component: reads searchParams, fetches, streams in behind Suspense</text
+      >
+      <!-- legend -->
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='20' y='276' width='12' height='10' rx='2'
+      ></rect>
+      <text class='fill-dg-gray' x='36' y='281' font-size='8' dominant-baseline='central'
+        >static chrome</text
+      >
+      <circle class='fill-dg-teal-soft stroke-dg-teal' cx='150' cy='281' r='4' stroke-width='1.5'
+      ></circle>
+      <text class='fill-dg-gray' x='160' y='281' font-size='8' dominant-baseline='central'
+        >client leaf (use client)</text
+      >
+      <rect class='fill-dg-green-soft stroke-dg-green' x='300' y='276' width='12' height='10' rx='2'
+      ></rect>
+      <text class='fill-dg-gray' x='316' y='281' font-size='8' dominant-baseline='central'
+        >server-rendered</text
+      >
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart TB
+  hdr("App chrome + page header · static"):::blue
+  hdr --> fb("Filters bar")
+  fb --> st("Status select · client leaf, writes ?status"):::cyan
+  fb --> q("Search input · client leaf, writes ?q"):::cyan
+  fb --> tbl("Programs table · server component<br/>reads searchParams, fetches, behind Suspense"):::green
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      The same anatomy as everywhere else in the guide: the chrome and the page header are static,
+      the two filter inputs are the page's only client leaves (each owns one control and writes one
+      param), and the table is a server component that reads the params, fetches, and streams in
+      behind a <a href='11-suspense-streaming.html#mechanism'>Suspense</a> boundary.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='filter-inputs'>One client leaf per input</h3>
+  <p>
+    Break the filters bar apart so that <strong
+      >each input is its own small
+      <code>"use client"</code> component.</strong
+    > A status dropdown and a text search are two leaves, not one filter panel; each reads only its own
+    current value (handed down from the server) and, on change, writes only its own param, in a transition,
+    preserving the others. This is the push-down instinct of <a
+      href='05-client-server-boundaries.html#push-down'>§5.3</a
+    >
+    applied to a toolbar: the boundary wraps the one control that needs a handler, not the row it sits
+    in.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">StatusFilter.tsx - one leaf, one control, one param</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">StatusFilter</span>({ value }: { value: <span class="tok-kw">string</span> }) {
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">const</span> searchParams = <span class="tok-fn">useSearchParams</span>();
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-kw">function</span> <span class="tok-fn">setStatus</span>(next: <span class="tok-kw">string</span>) {
+    <span class="tok-kw">const</span> params = <span class="tok-kw">new</span> <span class="tok-fn">URLSearchParams</span>(searchParams);
+    next === <span class="tok-str">"all"</span> ? params.<span class="tok-fn">delete</span>(<span class="tok-str">"status"</span>) : params.<span class="tok-fn">set</span>(<span class="tok-str">"status"</span>, next);
+    params.<span class="tok-fn">delete</span>(<span class="tok-str">"page"</span>); <span class="tok-com">// a new filter resets pagination</span>
+    <span class="tok-fn">startTransition</span>(() =&gt; {
+      router.<span class="tok-fn">replace</span>(<span class="tok-str">`?${params.toString()}`</span>, { <span class="tok-prop">scroll</span>: <span class="tok-kw">false</span> });
+    });
+  }
+
+  <span class="tok-kw">return</span> (
+    &lt;select
+      <span class="tok-prop">data-pending</span>={isPending ? <span class="tok-str">""</span> : <span class="tok-kw">undefined</span>}
+      <span class="tok-prop">value</span>={value}
+      <span class="tok-prop">onChange</span>={(e) =&gt; <span class="tok-fn">setStatus</span>(e.target.value)}
+    &gt;
+      &lt;option <span class="tok-prop">value</span>=<span class="tok-str">"all"</span>&gt;All statuses&lt;/option&gt;
+      &lt;option <span class="tok-prop">value</span>=<span class="tok-str">"active"</span>&gt;Active&lt;/option&gt;
+      &lt;option <span class="tok-prop">value</span>=<span class="tok-str">"archived"</span>&gt;Archived&lt;/option&gt;
+    &lt;/select&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The leaf reads its current value from a prop (the server passes it), and its only side effect
+      is writing <code>?status</code>. <code>scroll: false</code> stops the page from jumping to the top
+      on every change; deleting <code>?page</code> is the "reset the dependent state" habit, so filtering
+      never strands you on a page that no longer exists. The write is the refetch (<a
+        href='#url-writes'>§9.4</a
+      >).
+    </CodeCaption>
+  </Snippet>
+
+  <p>
+    The search input is the same shape, with one addition: <strong>debounce the write</strong> so a round
+    trip fires once the user pauses, not on every keystroke. The input stays uncontrolled (<code
+      >defaultValue</code
+    >) because between writes its own keystrokes are the source of truth; the URL catches up a beat
+    later.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">SearchFilter.tsx - same shape, debounced</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">SearchFilter</span>({ value }: { value: <span class="tok-kw">string</span> }) {
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">const</span> searchParams = <span class="tok-fn">useSearchParams</span>();
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-kw">const</span> write = <span class="tok-fn">useDebouncedCallback</span>((q: <span class="tok-kw">string</span>) =&gt; {
+    <span class="tok-kw">const</span> params = <span class="tok-kw">new</span> <span class="tok-fn">URLSearchParams</span>(searchParams);
+    q ? params.<span class="tok-fn">set</span>(<span class="tok-str">"q"</span>, q) : params.<span class="tok-fn">delete</span>(<span class="tok-str">"q"</span>);
+    params.<span class="tok-fn">delete</span>(<span class="tok-str">"page"</span>);
+    <span class="tok-fn">startTransition</span>(() =&gt; {
+      router.<span class="tok-fn">replace</span>(<span class="tok-str">`?${params.toString()}`</span>, { <span class="tok-prop">scroll</span>: <span class="tok-kw">false</span> });
+    });
+  }, <span class="tok-str">300</span>);
+
+  <span class="tok-kw">return</span> (
+    &lt;input
+      <span class="tok-prop">type</span>=<span class="tok-str">"search"</span>
+      <span class="tok-prop">data-pending</span>={isPending ? <span class="tok-str">""</span> : <span class="tok-kw">undefined</span>}
+      <span class="tok-prop">defaultValue</span>={value}
+      <span class="tok-prop">onChange</span>={(e) =&gt; <span class="tok-fn">write</span>(e.target.value)}
+      <span class="tok-prop">placeholder</span>=<span class="tok-str">"Search programs"</span>
+    /&gt;
+  );
+}</pre>
+    <CodeCaption>
+      Two independent leaves, two params, and neither clobbers the other: each rebuilds the query
+      from the live <a
+        href='https://nextjs.org/docs/app/api-reference/functions/use-search-params'
+        target='_blank'
+        rel='noopener'><code>useSearchParams()</code></a
+      > and changes only its own key. Add a sort control or a date range later and it is one more leaf,
+      not a rewrite of a growing filter object.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='filter-server'>The server reads the params and refetches</h3>
+  <p>
+    The page is a server component. It reads the params once, hands each one to the input that
+    renders it (so the controls show the current state after a reload or a shared link), and hands
+    them to the table (so it fetches). The table sits behind a <a
+      href='11-suspense-streaming.html#mechanism'>Suspense</a
+    > boundary so its data never blocks the chrome or the filters bar from painting.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/page.tsx - reads params, feeds the inputs and the table</span><span class="tok-kw">export default async function</span> <span class="tok-fn">ProgramsPage</span>({ searchParams }: <span class="tok-fn">PageProps</span>) {
+  <span class="tok-kw">const</span> { status = <span class="tok-str">"all"</span>, q = <span class="tok-str">""</span> } = <span class="tok-kw">await</span> searchParams;
+
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"group flex min-h-0 grow flex-col"</span>&gt;
+      &lt;<span class="tok-fn">PageHeader</span> <span class="tok-prop">title</span>=<span class="tok-str">"Programs"</span> /&gt;
+
+      <span class="tok-com">{/* Static bar; only its inputs are client leaves. */}</span>
+      &lt;<span class="tok-fn">FiltersBar</span>&gt;
+        &lt;<span class="tok-fn">StatusFilter</span> <span class="tok-prop">value</span>={status} /&gt;
+        &lt;<span class="tok-fn">SearchFilter</span> <span class="tok-prop">value</span>={q} /&gt;
+      &lt;/<span class="tok-fn">FiltersBar</span>&gt;
+
+      <span class="tok-com">{/* Fallback shows once, on first load. A filter change keeps the old
+          rows on screen and dims them (below) instead of flashing this. */}</span>
+      &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">TableSkeleton</span> /&gt;}&gt;
+        &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"transition-opacity group-has-[[data-pending]]:opacity-50"</span>&gt;
+          &lt;<span class="tok-fn">ProgramsTable</span> <span class="tok-prop">status</span>={status} <span class="tok-prop">q</span>={q} /&gt;
+        &lt;/div&gt;
+      &lt;/<span class="tok-fn">Suspense</span>&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      There is deliberately no <code>key</code> on the Suspense boundary: keying it by the params would
+      remount it and re-show the skeleton on every filter change, the exact flash you are trying to avoid.
+      Leaving it stable lets the transition keep the old rows visible while the new ones stream in.
+    </CodeCaption>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ProgramsTable.tsx - the params ARE the function signature</span><span class="tok-kw">export async function</span> <span class="tok-fn">ProgramsTable</span>({ status, q }: <span class="tok-fn">Props</span>) {
+  <span class="tok-com">/* The fetch lives at the leaf that needs it (§5.3), keyed by the params.
+     Changing the URL re-runs this component on the server with new args. */</span>
+  <span class="tok-kw">const</span> programs = <span class="tok-kw">await</span> db.programs.<span class="tok-fn">findMany</span>({
+    <span class="tok-prop">where</span>: {
+      <span class="tok-prop">status</span>: status === <span class="tok-str">"all"</span> ? <span class="tok-kw">undefined</span> : status,
+      <span class="tok-prop">name</span>: q ? { <span class="tok-prop">contains</span>: q, <span class="tok-prop">mode</span>: <span class="tok-str">"insensitive"</span> } : <span class="tok-kw">undefined</span>,
+    },
+    <span class="tok-prop">orderBy</span>: { <span class="tok-prop">updatedAt</span>: <span class="tok-str">"desc"</span> },
+  });
+
+  <span class="tok-kw">if</span> (programs.length === <span class="tok-str">0</span>) <span class="tok-kw">return</span> &lt;<span class="tok-fn">EmptyState</span> <span class="tok-prop">query</span>={q} /&gt;;
+
+  <span class="tok-kw">return</span> (
+    &lt;table&gt;
+      &lt;tbody&gt;
+        {programs.map((p) =&gt; (
+          &lt;<span class="tok-fn">ProgramRow</span> <span class="tok-prop">key</span>={p.id} <span class="tok-prop">program</span>={p} /&gt;
+        ))}
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  );
+}</pre>
+    <CodeCaption>
+      No <code>"use client"</code>, no effect, no request-state machine: the component awaits its
+      data while it renders, and its arguments are the URL params. This is the whole payoff of <a
+        href='#url-state'>§9.2</a
+      >: the query string is the page's function signature, and the server is free to cache and
+      dedupe the fetch (<a href='16-dedupe-caching.html'>§16</a>).
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='filter-swap'>How the table swaps in without a reload</h3>
+  <p>
+    The cycle is the mechanic of <a href='#url-writes'>§9.4</a>, made concrete. A leaf writes the
+    URL inside a transition; the router issues an RSC request for the same route; the server
+    re-renders with the new <code>searchParams</code> and refetches; the fresh RSC payload for the changed
+    segment merges into the tree in place (<a href='04-ssr.html#routing'>§4.5</a>). The document
+    never reloads, and the parts that did not change (the chrome, the sidebar, the filters bar and
+    its focus, the scroll position) are never touched.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 125'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aFlt'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='7'
+          markerHeight='7'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2 1 L 8.5 5 L 2 9'
+            fill='none'
+            stroke-width='1.6'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'>One filter change, one RSC round trip</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='8' y='42' width='140' height='40' rx='6'
+      ></rect>
+      <text class='fill-dg-teal-ink' x='78' y='58' font-size='9' text-anchor='middle'
+        >filter leaf</text
+      >
+      <text class='fill-dg-teal-ink' x='78' y='70' font-size='9' text-anchor='middle'
+        >writes ?status</text
+      >
+      <text class='fill-dg-gray' x='179' y='54' font-size='7.5' text-anchor='middle'
+        >transition</text
+      >
+      <path
+        class='stroke-dg-gray'
+        d='M 148 62 L 210 62'
+        fill='none'
+        stroke-width='1.3'
+        marker-end='url(#aFlt)'></path>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='212' y='42' width='104' height='40' rx='6'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='264'
+        y='62'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>URL changes</text
+      >
+      <text class='fill-dg-gray' x='347' y='54' font-size='7.5' text-anchor='middle'
+        >RSC request</text
+      >
+      <path
+        class='stroke-dg-gray'
+        d='M 316 62 L 378 62'
+        fill='none'
+        stroke-width='1.3'
+        marker-end='url(#aFlt)'></path>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='380' y='42' width='140' height='40' rx='6'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='450' y='58' font-size='9' text-anchor='middle'
+        >server re-renders</text
+      >
+      <text class='fill-dg-blue-ink' x='450' y='70' font-size='9' text-anchor='middle'
+        >and refetches</text
+      >
+      <text class='fill-dg-gray' x='551' y='54' font-size='7.5' text-anchor='middle'
+        >RSC payload</text
+      >
+      <path
+        class='stroke-dg-gray'
+        d='M 520 62 L 582 62'
+        fill='none'
+        stroke-width='1.3'
+        marker-end='url(#aFlt)'></path>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='584' y='42' width='128' height='40' rx='6'
+      ></rect>
+      <text class='fill-dg-green-ink' x='648' y='58' font-size='9' text-anchor='middle'
+        >table region</text
+      >
+      <text class='fill-dg-green-ink' x='648' y='70' font-size='9' text-anchor='middle'
+        >swaps in place</text
+      >
+      <text class='fill-dg-gray' x='360' y='106' font-size='9' text-anchor='middle'
+        >the chrome, sidebar, filters bar, and scroll position all persist;</text
+      >
+      <text class='fill-dg-gray' x='360' y='119' font-size='9' text-anchor='middle'
+        >only the table subtree re-renders, with no document reload</text
+      >
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  leaf("filter leaf writes ?status"):::cyan -->|"transition"| url("URL changes"):::blue
+  url -->|"RSC request"| srv("server re-renders and refetches"):::blue
+  srv -->|"RSC payload"| tbl("table region swaps in place"):::green
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      One filter change is one small RSC round trip, not a page load. Because the App Router runs
+      the navigation as a transition, the already-revealed Suspense boundary keeps the old rows on
+      screen rather than re-showing the skeleton (<a href='11-suspense-streaming.html#refetch'
+        >§11.5</a
+      >); only the table subtree re-renders when the payload arrives.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='filter-feedback'>Feedback while it reloads: dim, do not flash</h3>
+  <p>
+    Because the transition holds the old rows in place, the table would otherwise sit there looking
+    unchanged while the fetch runs. Give the user a signal by <strong
+      >dimming the stale rows.</strong
+    >
+    Each leaf already flips a <code>data-pending</code> attribute on itself during its transition; a single
+    <code>group-has-[[data-pending]]</code> selector on the table wrapper (in the page above) lets the
+    server-rendered table dim itself while any filter is in flight, with no shared client state and no
+    prop drilling. The rows fade to half opacity, then snap back to full when the new payload lands.
+  </p>
+  <p>
+    That <code>isPending</code>-driven dim is the right tool when the results come from the server.
+    When the filtering happens <em>on the client</em> instead (a large in-memory list, no round trip),
+    <code>useDeferredValue</code> is the analog: it keeps the last committed list on screen while an expensive
+    re-filter is prepared, and comparing the current value to the deferred one tells you the list is stale.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ResultsView.tsx - client-side filtering: useDeferredValue for the same dim</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ResultsView</span>({ rows, query }: { rows: Row[]; query: <span class="tok-kw">string</span> }) {
+  <span class="tok-com">/* Keep the last-rendered list on screen while a new one is prepared;
+     compare the two values to know the visible list is stale. */</span>
+  <span class="tok-kw">const</span> deferredQuery = <span class="tok-fn">useDeferredValue</span>(query);
+  <span class="tok-kw">const</span> isStale = query !== deferredQuery;
+  <span class="tok-kw">const</span> visible = <span class="tok-fn">useMemo</span>(
+    () =&gt; <span class="tok-fn">filterRows</span>(rows, deferredQuery),
+    [rows, deferredQuery],
+  );
+
+  <span class="tok-kw">return</span> (
+    &lt;ul <span class="tok-prop">className</span>=<span class="tok-str">"transition-opacity"</span> <span class="tok-prop">style</span>={{ <span class="tok-prop">opacity</span>: isStale ? <span class="tok-str">0.5</span> : <span class="tok-str">1</span> }}&gt;
+      {visible.map((r) =&gt; (
+        &lt;<span class="tok-fn">ResultRow</span> <span class="tok-prop">key</span>={r.id} <span class="tok-prop">row</span>={r} /&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</pre>
+    <CodeCaption>
+      Same shape as the server case, different engine: <code>deferredQuery</code> lags <code
+        >query</code
+      >
+      by one render, <code>isStale</code> is the dim flag, and the old list stays visible until the re-filter
+      commits. Rule of thumb: URL write plus <code>isPending</code> for server-fetched results, <code
+        >useDeferredValue</code
+      > when the work is client-side (<a href='11-suspense-streaming.html#refetch'>§11.5</a>).
+    </CodeCaption>
+  </Snippet>
+
+  <h2 id='cookies'>9.6 Cookies: preferences that follow the user, not the URL</h2>
+  <p>
+    Some state should survive across pages and sessions but has no business in a link: the collapsed
+    sidebar, a table-density preference, the dismissed-announcement flag, theme. Put those in <strong
+      ><a
+        href='https://nextjs.org/docs/app/api-reference/functions/cookies'
+        target='_blank'
+        rel='noopener'>cookies</a
+      ></strong
+    > (the other channel the request carries), and the server resolves them at first render, which is
+    what kills the flash-of-wrong-state that
+    <code>localStorage</code> approaches are doomed to (the server can't read
+    <code>localStorage</code>, so it always renders the default first and corrects after hydration). <Chip
+      k='next'
+    />
+    <Chip k='very' />
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/(dashboard)/layout.tsx</span><span class="tok-kw">import</span> { cookies } <span class="tok-kw">from</span> <span class="tok-str">"next/headers"</span>;
+
+<span class="tok-kw">export default async function</span> <span class="tok-fn">DashboardLayout</span>({ children }: <span class="tok-fn">LayoutProps</span>) {
+  <span class="tok-com">/* A preference that must survive across pages and sessions, and that the
+     server needs at first render to avoid a flash of the wrong layout:
+     a cookie, not useState, not localStorage. */</span>
+  <span class="tok-kw">const</span> store = <span class="tok-kw">await</span> <span class="tok-fn">cookies</span>();
+  <span class="tok-kw">const</span> collapsed = store.<span class="tok-fn">get</span>(<span class="tok-str">"sidebar-collapsed"</span>)?.value === <span class="tok-str">"true"</span>;
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">Shell</span> <span class="tok-prop">sidebarCollapsed</span>={collapsed}&gt;{children}&lt;/<span class="tok-fn">Shell</span>&gt;;
+}</pre>
+  </Snippet>
+
+  <p>
+    The same caveat as search params applies: reading cookies makes that part of the tree
+    request-time, so under PPR it belongs inside a deliberate dynamic region (<a
+      href='04-ssr.html#page-cache'>§4.4</a
+    >). The rule of thumb for choosing the channel:
+    <strong>the URL describes the view, cookies describe the viewer.</strong> A filter is the view: anyone
+    with the link should get it. A collapsed sidebar is the viewer: it would be bizarre in a shared link.
+  </p>
+
+  <h2 id='client-state'>9.7 What genuinely stays client state</h2>
+  <p>
+    The point is not that <code>useState</code> is bad; it's that it should hold
+    <strong>interaction</strong>, not <strong>identity</strong>. Ephemeral, mid-gesture,
+    this-tab-only state is exactly what it's for: the text in an input <em>before</em> it's committed
+    to the URL (the debounced draft in
+    <a href='11-suspense-streaming.html#refetch'>§11.5</a>), the open/closed flag of a dialog or
+    menu living in its leaf (<a href='05-client-server-boundaries.html#self-contained'>§5.7</a>),
+    hover and focus, an in-flight optimistic value, a drag mid-drag.
+    <Chip k='react' />
+    <Chip k='very' />
+  </p>
+  <p>
+    Two questions sort every case.
+    <strong>Would the user expect it back after a refresh, or want it in a shared link?</strong>
+    Then it's the URL (view) or a cookie (preference).
+    <strong>Does the server need it to render real content?</strong> Then it must be server-resolvable,
+    full stop. Content the server can't finish is Part B's territory, entered only deliberately. If both
+    answers are no, it's interaction state: keep it in the leaf, in memory, where it costs nothing.
+  </p>
+
+  <h2 id='nuqs'>9.8 Less plumbing: typed search params with nuqs</h2>
+  <p>
+    Everything in this chapter works with nothing but the framework:
+    <code>useSearchParams</code>, <code>URLSearchParams</code>, <code>router.replace()</code>, a
+    transition, and <code>useOptimistic</code> when the highlight must not lag. But the wiring in
+    <a href='#url-writes'>§9.4</a> is boilerplate you will rewrite once per control, and there are packages
+    that fold it into a single hook. The one worth knowing is
+    <a href='https://nuqs.dev' target='_blank' rel='noopener'>nuqs</a>: type-safe search-param state
+    for the App Router (among others), with a <code>useState</code>-shaped API.
+    <Chip k='next' />
+    <Chip k='imp' /> Setup is one provider (wrap the root layout in its <code>NuqsAdapter</code>);
+    after that, a query param reads like local state:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">SearchInput.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useQueryState, parseAsString } <span class="tok-kw">from</span> <span class="tok-str">"nuqs"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">SearchInput</span>() {
+  <span class="tok-com">/* Reads and writes ?q= like useState. shallow: false is the mechanic of
+     §9.4: the URL write notifies the server, which re-renders the page
+     with the new searchParams. */</span>
+  <span class="tok-kw">const</span> [query, setQuery] = <span class="tok-fn">useQueryState</span>(
+    <span class="tok-str">"q"</span>,
+    parseAsString.<span class="tok-fn">withDefault</span>(<span class="tok-str">""</span>).<span class="tok-fn">withOptions</span>({ <span class="tok-prop">shallow</span>: <span class="tok-kw">false</span> }),
+  );
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">SearchField</span> <span class="tok-prop">value</span>={query} <span class="tok-prop">onChange</span>={(v) =&gt; <span class="tok-fn">setQuery</span>(v)} /&gt;;
+}</pre>
+    <CodeCaption>
+      One hook replaces the manual read-parse-write pipeline: the typed parser owns defaults and
+      serialization, and setting the state writes the URL. Everything stays inspectable in the
+      address bar; nothing moved into component memory.
+    </CodeCaption>
+  </Snippet>
+
+  <p>
+    The defaults deserve attention: nuqs updates the URL <em>shallowly</em> (client-only) unless you pass
+    <code>shallow: false</code>, so opting into the server re-render stays a deliberate choice,
+    exactly as this chapter frames it. Beyond that it covers the refinements of
+    <a href='#url-writes'>§9.4</a> for free: a <code>startTransition</code> option surfaces
+    <code>isPending</code> while the server render is in flight, a <code>history</code> option chooses
+    replace-vs-push per control (<a href='#url-state'>§9.2</a>), and built-in throttling and
+    debouncing tame high-frequency writers like search inputs. On the server, companion helpers (<code
+      >createSearchParamsCache</code
+    >, <code>createLoader</code>) parse the same param definitions inside server components, so
+    client and server share one typed schema instead of two hand-rolled parsers. None of this
+    changes the doctrine: the URL is still the state manager; a library like nuqs just makes the
+    right pattern the ergonomic one.
+  </p>
+
+  <h2 id='rules'>The rules</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Scope</th>
+        <th>Importance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          State the first render depends on <strong>must be server-resolvable</strong>: the URL,
+          route params, search params, or cookies; never component memory.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Filters, search, sort, pagination, tabs, view modes, date ranges:
+          <strong>the view lives in the URL</strong>.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Tabs are routes</strong>: segments first, a search param second,
+          <code>useState</code> only for cosmetic switches, deliberately.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          Cross-page, cross-session preferences go in
+          <strong>cookies, read on the server</strong>: the URL describes the view; cookies describe
+          the viewer.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          <code>useState</code> holds <strong>interaction, not identity</strong>: drafts mid-edit,
+          open leaf widgets, hover/focus, in-flight optimism.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <GoDeeper>
+    <p>
+      React 19 docs:
+      <a href='https://react.dev/learn/choosing-the-state-structure' target='_blank' rel='noopener'
+        >Choosing the State Structure</a
+      >
+      ·
+      <a
+        href='https://react.dev/learn/sharing-state-between-components'
+        target='_blank'
+        rel='noopener'>Sharing State Between Components</a
+      >
+      (lifting state, and why the URL is the ultimate lift). Next.js docs:
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/page'
+        target='_blank'
+        rel='noopener'>page.js: <code>params</code> and <code>searchParams</code></a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/api-reference/functions/use-search-params'
+        target='_blank'
+        rel='noopener'>useSearchParams</a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/api-reference/functions/cookies'
+        target='_blank'
+        rel='noopener'>cookies</a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/getting-started/linking-and-navigating'
+        target='_blank'
+        rel='noopener'>Linking and Navigating</a
+      >. Full list in <a href='24-references.html'>§24</a>.
+    </p>
+  </GoDeeper>
+</GuidePage>

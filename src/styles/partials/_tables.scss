@@ -1,0 +1,30 @@
+table.tbl {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  margin: 18px 0;
+
+  th {
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-muted);
+    font-weight: 600;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+
+  /* Cells always wrap; long rule text may never widen the table past the page. */
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+    overflow-wrap: break-word;
+
+    .chip {
+      white-space: nowrap;
+    }
+  }
+}

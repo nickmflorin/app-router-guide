@@ -1,0 +1,7 @@
+node_modules/
+build/output/
+.astro/
+PROJECT.md
+pnpm-lock.yaml
+__pycache__
+public/assets/search-index.js

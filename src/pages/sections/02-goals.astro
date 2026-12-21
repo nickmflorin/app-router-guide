@@ -1,0 +1,395 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+import Chip from '../../components/Chip.astro';
+import Callout from '../../components/Callout.astro';
+import GoDeeper from '../../components/GoDeeper.astro';
+import Diagram from '../../components/Diagram.astro';
+import Compare from '../../components/Compare.astro';
+import CompareCol from '../../components/CompareCol.astro';
+---
+
+<GuidePage title='The Goals - App Router Guide' root='..'>
+  <div class='kicker'>Chapter 2</div>
+  <h1>The Goals</h1>
+  <p class='lede'>
+    What you are optimizing, on every page, every time. Patterns come later; this chapter is only
+    about ends, so that when techniques conflict you know which one wins.
+  </p>
+
+  <h2 id='thesis'>The thesis</h2>
+  <p>
+    Every page you build divides into two kinds of content: what can be
+    <strong>known</strong> the moment the first render happens, and what cannot. Your job (the actual
+    job, underneath every framework feature and pattern in this guide) is to:
+  </p>
+  <ol>
+    <li>
+      <strong>Separate</strong> the known from the unknown, deliberately, on every page.
+    </li>
+    <li>
+      <strong>Maximize the known</strong>: make the first render carry as much finished content as
+      possible.
+    </li>
+    <li>
+      <strong>Contain the unknown</strong>: the parts you must wait for may not disturb anything
+      around them.
+    </li>
+    <li>
+      <strong>Decouple the parts</strong>, so each region's requirements can change without rewiring
+      its neighbors. Decoupling buys more than safe change: a component that asks for its own data
+      instead of receiving it through props is <em>portable</em>, so it can be dropped onto any page
+      without a chain of wiring following it (<a href='15-minimize-the-wires.html'>§15</a>), and it
+      lets the interactive parts that need hydration be pushed down into small leaves instead of
+      dragging whole regions across the client boundary (<a href='05-client-server-boundaries.html'
+        >§5</a
+      >).
+    </li>
+  </ol>
+  <p>
+    Server-side rendering is what makes this framing powerful: in a browser-only app, almost
+    <strong>nothing is knowable at first render</strong>: the client starts blank and earns every
+    pixel through requests. On the server, the page's structure, its static content, and any data
+    the server can fetch are all knowable
+    <em>before the first byte reaches the browser</em>. The App Router
+    <strong>exists to make that surface as large as possible</strong>. Treat it like an SPA and you
+    shrink the known back down to a spinner.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 397'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <!-- browser frame -->
+      <rect class='fill-dg-white stroke-dg-line-strong' x='8' y='2' width='704' height='360' rx='10'
+      ></rect>
+      <circle class='fill-dg-border' cx='28' cy='20' r='4'></circle>
+      <circle class='fill-dg-border' cx='42' cy='20' r='4'></circle>
+      <circle class='fill-dg-border' cx='56' cy='20' r='4'></circle>
+      <rect class='fill-dg-fill stroke-dg-line' x='72' y='12' width='240' height='16' rx='8'></rect>
+      <text class='fill-dg-gray' x='84' y='24' font-size='10'> app.example.com/programs/42 </text>
+
+      <!-- top nav: known -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='24'
+        y='40'
+        width='672'
+        height='34'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-blue-ink' x='36' y='61' font-size='11'>Top navigation: layout.tsx</text>
+      <circle class='stroke-dg-teal' cx='676' cy='57' r='6' fill='none' stroke-width='1.5'></circle>
+
+      <!-- sidebar: known -->
+      <!-- data-lint-ignore: sidebar scene: nav items intentionally sit at the top -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        data-lint-ignore='scene'
+        x='24'
+        y='82'
+        width='130'
+        height='264'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-blue-ink' x='36' y='102' font-size='11'>Sidebar</text>
+      <text class='fill-dg-blue-ink-soft' x='36' y='117' font-size='10'>layout.tsx</text>
+      <rect class='fill-dg-blue-fill' x='36' y='130' width='106' height='8' rx='4'></rect>
+      <rect class='fill-dg-blue-fill' x='36' y='146' width='106' height='8' rx='4'></rect>
+      <rect class='fill-dg-blue-fill' x='36' y='162' width='106' height='8' rx='4'></rect>
+
+      <!-- page header container: known, with unknown inside -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='166'
+        y='82'
+        width='530'
+        height='70'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-blue-ink' x='178' y='100' font-size='11'>
+        Page header container: reserves its space
+      </text>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='178'
+        y='108'
+        width='300'
+        height='34'
+        rx='5'
+        stroke-width='1.5'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-amber-ink' x='190' y='129' font-size='11'>
+        await program → title, status
+      </text>
+      <circle class='stroke-dg-teal' cx='668' cy='117' r='6' fill='none' stroke-width='1.5'
+      ></circle>
+      <text class='fill-dg-teal' x='600' y='121' font-size='10'>actions</text>
+
+      <!-- table container: known, with unknown inside -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='166'
+        y='164'
+        width='530'
+        height='182'
+        rx='6'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-blue-ink' x='178' y='182' font-size='11'>
+        Table container: toolbar, columns, reserved height
+      </text>
+      <rect class='fill-dg-blue-fill' x='178' y='192' width='180' height='22' rx='5'></rect>
+      <text class='fill-dg-blue-ink-soft' x='188' y='207' font-size='10'>search</text>
+      <circle class='stroke-dg-teal' cx='348' cy='203' r='6' fill='none' stroke-width='1.5'
+      ></circle>
+      <!-- data-lint-ignore: reserved-height region: emptiness below the bars is the point -->
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        data-lint-ignore='scene'
+        x='178'
+        y='224'
+        width='506'
+        height='110'
+        rx='5'
+        stroke-width='1.5'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-amber-ink' x='190' y='245' font-size='11'>
+        await rows → &lt;TableBody /&gt;
+      </text>
+      <rect class='fill-dg-amber-border' x='190' y='256' width='482' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='190' y='270' width='482' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='190' y='284' width='482' height='7' rx='3'></rect>
+
+      <!-- legend -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='24'
+        y='380'
+        width='14'
+        height='14'
+        rx='3'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-ink' x='46' y='392' font-size='12'>
+        Known: streamed as HTML on first response
+      </text>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='344'
+        y='380'
+        width='14'
+        height='14'
+        rx='3'
+        stroke-width='1.5'
+        stroke-dasharray='4 3'></rect>
+      <text class='fill-dg-ink' x='366' y='392' font-size='12'>
+        Unknown: suspended, streams in
+      </text>
+      <circle class='stroke-dg-teal' cx='590' cy='387' r='6' fill='none' stroke-width='1.5'
+      ></circle>
+      <text class='fill-dg-ink' x='604' y='392' font-size='12'>Interactive leaf</text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  NAV("Top navigation: layout.tsx"):::blue
+  SB("Sidebar: layout.tsx"):::blue
+  subgraph HDR["Header container (known)"]
+    direction TB
+    H1("await program → title, status"):::amberdash
+    H2("actions ✦ interactive leaf"):::cyan
+  end
+  subgraph TBL["Table container (known)"]
+    direction TB
+    T1("search ✦ interactive leaf"):::cyan
+    T2("await rows → TableBody"):::amberdash
+  end
+  style HDR fill:#eaf3fe,stroke:#0070f3,color:#0757ba,rx:8px,ry:8px
+  style TBL fill:#eaf3fe,stroke:#0070f3,color:#0757ba,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+
+    <Fragment slot='caption'>
+      The anatomy of a page under this model: the structure and containers are known and render
+      immediately; data-dependent regions are unknown and stream into space reserved for them;
+      interactivity is confined to small leaves.
+    </Fragment>
+  </Diagram>
+
+  <p>
+    The three meta-goals below organize the rest of this document. Each sub-goal is an
+    <em>end</em>, tagged by scope; the chapters of Parts A–C cover the techniques (the means) for
+    achieving them.
+  </p>
+
+  <div class='goal-card goal-a'>
+    <div class='goal-head'>
+      <span class='goal-letter'>A</span>
+      <h3 id='goal-a'>Maximize the Known</h3>
+    </div>
+    <p class='goal-tag'>
+      Make the first render carry as much finished content as possible. Elaborated in
+      <a href='04-ssr.html'>§4</a>–<a href='09-server-resolvable-state.html'>§9</a>.
+    </p>
+    <ul class='goal-list'>
+      <li>
+        <span class='g-text'
+          >Maximize above-the-fold content delivered as real HTML on the first response, not shells
+          that earn their content later.</span
+        ><span class='g-chips'><Chip k='next' /></span><span class='g-ref'
+          ><a href='04-ssr.html'>§4</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Push interactivity down as far as humanly possible: client boundaries at the leaves (a
+          button, a filter, an input), never at pages or layouts.</span
+        ><span class='g-chips'><Chip k='next' /></span><span class='g-ref'
+          ><a href='05-client-server-boundaries.html'>§5</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Minimize the JavaScript required for first render: anything not needed at first paint
+          loads behind a dynamic boundary.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='07-first-render-js.html'>§7</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Prefer state the server can resolve (the URL, route params, search params, <a
+            href='https://nextjs.org/docs/app/api-reference/functions/cookies'
+            target='_blank'
+            rel='noopener'>cookies</a
+          >) over client state the server can't see.</span
+        ><span class='g-chips'><Chip k='next' /></span><span class='g-ref'
+          ><a href='09-server-resolvable-state.html'>§9</a></span
+        >
+      </li>
+    </ul>
+  </div>
+
+  <div class='goal-card goal-b'>
+    <div class='goal-head'>
+      <span class='goal-letter'>B</span>
+      <h3 id='goal-b'>Contain the Unknown</h3>
+    </div>
+    <p class='goal-tag'>
+      The parts you must wait for may not disturb anything around them. Elaborated in
+      <a href='10-containers-content-shifting.html'>§10</a>–<a href='14-blocking-requests.html'
+        >§14</a
+      >.
+    </p>
+    <ul class='goal-list'>
+      <li>
+        <span class='g-text'
+          >Minimize content shifting. Containers are known: they render immediately and reserve
+          accurate space for both the fallback and the real content.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='10-containers-content-shifting.html'>§10</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Loading and error states belong to boundaries, not components: a component never shows
+          its own spinner.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='11-suspense-streaming.html'>§11</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Minimize what sits behind any single blocking request, on the server and the client
+          alike.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='14-blocking-requests.html'>§14</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Isolate data dependencies, so a change in what a region needs affects only the region it
+          determines, never the surrounding content.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='11-suspense-streaming.html'>§11</a>–<a href='14-blocking-requests.html'>§14</a
+          ></span
+        >
+      </li>
+    </ul>
+  </div>
+
+  <div class='goal-card goal-c'>
+    <div class='goal-head'>
+      <span class='goal-letter'>C</span>
+      <h3 id='goal-c'>Decouple the Parts</h3>
+    </div>
+    <p class='goal-tag'>
+      Minimize the wires that connect parts of the UI together. Elaborated in
+      <a href='15-minimize-the-wires.html'>§15</a>–<a href='17-component-breakdown.html'>§17</a>.
+    </p>
+    <ul class='goal-list'>
+      <li>
+        <span class='g-text'
+          >Minimize data exchange between components and modules: never pass a child anything the
+          parent doesn't itself need.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='15-minimize-the-wires.html'>§15</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Prefer repetition backed by dedupe over shared plumbing: it is better for two components
+          to ask the same question than to be wired together; deduped fetches and cached functions
+          make the repetition free.</span
+        ><span class='g-chips'><Chip k='next' /></span><span class='g-ref'
+          ><a href='16-dedupe-caching.html'>§16</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Communicate through the URL and the cache, not through callbacks up to parents.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='15-minimize-the-wires.html'>§15</a>,
+          <a href='09-server-resolvable-state.html'>§9</a></span
+        >
+      </li>
+      <li>
+        <span class='g-text'
+          >Break components down by UI <em>and</em> responsibility - small, portable, one component per
+          file.</span
+        ><span class='g-chips'><Chip k='react' /></span><span class='g-ref'
+          ><a href='17-component-breakdown.html'>§17</a></span
+        >
+      </li>
+    </ul>
+  </div>
+
+  <h2 id='tension'>When goals collide</h2>
+  <p>
+    These goals occasionally pull against each other, and it's worth knowing the tiebreakers in
+    advance. Containing the unknown (B) can tempt you to over-fragment a page into a dozen <a
+      href='https://react.dev/reference/react/Suspense'
+      target='_blank'
+      rel='noopener'>suspense boundaries</a
+    >, but decoupling (C) is about real <em>dependencies</em>; a boundary should trace a real data
+    dependency, not a visual whim. Maximizing the known (A) can tempt you to block the whole page on
+    a fetch so everything arrives "known", but that violates B: knowledge that arrives late and
+    all-at-once is worse than structure that arrives instantly with the slow parts contained. When
+    in doubt:
+    <strong>structure first, then contain, then optimize what's inside</strong>.
+  </p>
+
+  <Callout kind='info' title='Why no importance chips in this chapter'>
+    <p>
+      Goals are ends, not rules: there's nothing here to have an exception to. The importance chips
+      (<Chip k='critical' />
+      <Chip k='very' />
+      <Chip k='imp' />) appear from
+      <a href='05-client-server-boundaries.html'>§5</a> onward, where concrete practices start.
+    </p>
+  </Callout>
+</GuidePage>

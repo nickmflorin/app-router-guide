@@ -1,0 +1,2220 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+import Chip from '../../components/Chip.astro';
+import Callout from '../../components/Callout.astro';
+import GoDeeper from '../../components/GoDeeper.astro';
+import Diagram from '../../components/Diagram.astro';
+import Compare from '../../components/Compare.astro';
+import CompareCol from '../../components/CompareCol.astro';
+import CodeCaption from '../../components/CodeCaption.astro';
+import Snippet from '../../components/Snippet.astro';
+---
+
+<GuidePage title='Blocking Requests - App Router Guide' root='..'>
+  <div class='kicker'>Chapter 14 · Part B: Contain the Unknown</div>
+  <h1>Blocking Requests</h1>
+  <p class='lede'>
+    Every await is a gate, and everything rendered behind it waits. The goal: make the region behind
+    any single blocking request as small as possible, and make independent requests run at the same
+    time, on the server and on the client alike.
+  </p>
+
+  <h2 id='scope'>14.1 What sits behind a request</h2>
+  <p>
+    When a component awaits, everything it renders waits with it. That's the
+    <strong>blocking scope</strong> of the request, and it's determined entirely by
+    <em>where in the tree the await happens</em>. An await at the top of the page puts the whole
+    page behind one gate: header, navigation, static text, all of it held hostage by the slowest
+    fetch. The same await, pushed down into the component that actually uses the data, holds only
+    that region: the rest of the page renders and streams immediately (<a
+      href='11-suspense-streaming.html#streaming'>§11.2</a
+    >).
+  </p>
+  <p>
+    So the rule is positional:
+    <strong>await where the data is used, not where it's convenient to write.</strong>
+    <Chip k='react' />
+    <Chip k='critical' /> This is the same force behind
+    <a href='15-minimize-the-wires.html'>§15</a>'s independence argument: self-fetching children
+    don't just decouple the code, they shrink each request's blast radius to the component that
+    needed it.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 280'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text
+        class='fill-dg-red'
+        x='178'
+        y='14'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Await at the top: one gate, whole page
+      </text>
+      <text
+        class='fill-dg-green-ink'
+        x='542'
+        y='14'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Awaits pushed down: three small gates
+      </text>
+      <line class='stroke-dg-line' x1='360' y1='2' x2='360' y2='278'></line>
+
+      <!-- LEFT: page-level await -->
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='58'
+        y='30'
+        width='240'
+        height='220'
+        rx='8'
+        stroke-width='1.5'
+        stroke-dasharray='6 4'></rect>
+      <text class='fill-dg-amber-ink' x='178' y='52' font-size='10.5' text-anchor='middle'>
+        ⏳ everything waits for the slowest fetch
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='74' y='66' width='208' height='26' rx='5'
+      ></rect>
+      <text class='fill-dg-faint' x='178' y='83' font-size='10' text-anchor='middle'>
+        header: static, but waiting
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='74' y='102' width='208' height='26' rx='5'
+      ></rect>
+      <text class='fill-dg-faint' x='178' y='119' font-size='10' text-anchor='middle'>
+        nav: static, but waiting
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='74' y='138' width='208' height='46' rx='5'
+      ></rect>
+      <text class='fill-dg-faint' x='178' y='158' font-size='10' text-anchor='middle'>
+        stats: needs fetch A (fast)
+      </text>
+      <text class='fill-dg-red' x='178' y='172' font-size='9' text-anchor='middle'>
+        ready long ago; held by fetch B
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='74' y='194' width='208' height='46' rx='5'
+      ></rect>
+      <text class='fill-dg-faint' x='178' y='214' font-size='10' text-anchor='middle'>
+        table: needs fetch B (slow)
+      </text>
+      <text class='fill-dg-red' x='178' y='228' font-size='9' text-anchor='middle'>
+        the one honest wait
+      </text>
+      <text class='fill-dg-red' x='178' y='272' font-size='10.5' text-anchor='middle'>
+        first paint: after fetch B, for everything
+      </text>
+
+      <!-- RIGHT: pushed-down awaits -->
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='422'
+        y='30'
+        width='240'
+        height='220'
+        rx='8'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-blue-ink' x='542' y='52' font-size='10.5' text-anchor='middle'>
+        shell paints immediately
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='438' y='66' width='208' height='26' rx='5'
+      ></rect>
+      <text class='fill-dg-green-ink' x='542' y='83' font-size='10' text-anchor='middle'>
+        header: painted at t₀
+      </text>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='438'
+        y='102'
+        width='208'
+        height='26'
+        rx='5'></rect>
+      <text class='fill-dg-green-ink' x='542' y='119' font-size='10' text-anchor='middle'>
+        nav: painted at t₀
+      </text>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='438'
+        y='138'
+        width='208'
+        height='46'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-amber-ink' x='542' y='158' font-size='10' text-anchor='middle'>
+        ⏳ stats: waits for fetch A only
+      </text>
+      <text class='fill-dg-green' x='542' y='172' font-size='9' text-anchor='middle'>
+        streams in when A resolves
+      </text>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='438'
+        y='194'
+        width='208'
+        height='46'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-amber-ink' x='542' y='214' font-size='10' text-anchor='middle'>
+        ⏳ table: waits for fetch B only
+      </text>
+      <text class='fill-dg-green' x='542' y='228' font-size='9' text-anchor='middle'>
+        streams in when B resolves
+      </text>
+      <text class='fill-dg-green' x='542' y='272' font-size='10.5' text-anchor='middle'>
+        first paint: at t₀; each region pays only its own fetch
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph TG["Await at the top: one gate"]
+    direction TB
+    T1("header: static, but waiting"):::amber
+    T2("nav: static, but waiting"):::amber
+    T3("stats: needs fetch A (fast)<br/>ready long ago; held by fetch B"):::amber
+    T4("table: needs fetch B (slow)<br/>the one honest wait"):::amberdash
+  end
+  TG --> TP("first paint: after fetch B,<br/>for everything"):::red
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style TG fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+%%split%%
+flowchart LR
+  subgraph PD["Awaits pushed down: three small gates"]
+    direction TB
+    D1("header: painted at t₀"):::green
+    D2("nav: painted at t₀"):::green
+    D3("⏳ stats: waits for fetch A only<br/>streams in when A resolves"):::amberdash
+    D4("⏳ table: waits for fetch B only<br/>streams in when B resolves"):::amberdash
+  end
+  PD --> DP("first paint at t₀<br/>each region pays only its own fetch"):::green
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style PD fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+</pre>
+
+    <Fragment slot='caption'>
+      The same page, same two fetches. Blocking scope is positional: an await at the page level
+      gates everything behind the slowest request; awaits pushed into the regions that use the data
+      gate only themselves.
+    </Fragment>
+  </Diagram>
+
+  <h2 id='parallel'>14.2 Parallel by default</h2>
+  <p>
+    The second half of the discipline: independent requests must not wait for
+    <em>each other</em>. Sequential awaits in one component are the classic server-side waterfall -
+    each fetch starts only after the previous one finishes, and the region's wait is the <em>sum</em
+    > of its requests instead of the <em>max</em>:
+    <Chip k='react' />
+    <Chip k='critical' />
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ Serialized: wait is the sum'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">page.tsx</span><span class="tok-kw">export default async function</span> <span class="tok-fn">Page</span>({ params }) {
+  <span class="tok-kw">const</span> { id } = <span class="tok-kw">await</span> params;
+
+  <span class="tok-com">/* Each await gates the next. Three
+     independent questions, asked one
+     at a time: 300 + 400 + 500 ms. */</span>
+  <span class="tok-kw">const</span> program = <span class="tok-kw">await</span> <span class="tok-fn">getProgram</span>(id);
+  <span class="tok-kw">const</span> stats = <span class="tok-kw">await</span> <span class="tok-fn">getStats</span>(id);
+  <span class="tok-kw">const</span> rows = <span class="tok-kw">await</span> <span class="tok-fn">getRows</span>(id);
+  <span class="tok-com">// …render everything from here</span>
+}</pre>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Parallel: wait is the max'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">page.tsx: siblings parallelize naturally</span><span class="tok-kw">export default async function</span> <span class="tok-fn">Page</span>({ params }) {
+  <span class="tok-kw">const</span> { id } = <span class="tok-kw">await</span> params;
+
+  <span class="tok-com">/* Three self-fetching server components
+     (§15). The server renders siblings
+     concurrently: all fetches start at t₀. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">ProgramHeader</span> <span class="tok-prop">programId</span>={id} /&gt;
+      &lt;<span class="tok-fn">ProgramStats</span> <span class="tok-prop">programId</span>={id} /&gt;
+      &lt;<span class="tok-fn">ReportRows</span> <span class="tok-prop">programId</span>={id} /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+      </Snippet>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">when one component needs several answers</span><span class="tok-kw">const</span> [program, stats] = <span class="tok-kw">await</span> <span class="tok-fn">Promise.all</span>([
+  <span class="tok-fn">getProgram</span>(id),
+  <span class="tok-fn">getStats</span>(id),
+]);</pre>
+        <CodeCaption>
+          Inside a single component: start all the requests first, then await them together.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <p>
+    Two mechanics worth knowing precisely.
+    <strong>Sibling async server components render concurrently</strong> - composing self-fetching components
+    (<a href='15-minimize-the-wires.html'>§15</a>) gives you parallelism for free, which is another
+    reason independence beats drilling.
+    <Chip k='react' />
+    <Chip k='critical' /> And
+    <strong>a call into the deduped data layer starts the request</strong> whether or not you await it
+    - so when a fetch is genuinely slow and needed below, you can kick it off early (<code
+      >const p = getRows(id)</code
+    > with no await) and let the component that needs it await the same deduped promise later. Start early,
+    await late, and only where needed.
+  </p>
+  <p>
+    Genuinely <em>dependent</em> requests - B needs A's answer - are the one honest waterfall. The discipline
+    there:
+    <strong>confine the chain to the smallest region that needs its result.</strong>
+    <Chip k='react' />
+    <Chip k='very' />
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ProgramManagerCard.tsx - the chain waits here, not at the page</span><span class="tok-kw">export async function</span> <span class="tok-fn">ProgramManagerCard</span>({ programId }) {
+  <span class="tok-com">/* getUser genuinely depends on the program's answer. Because the chain
+     lives in this leaf, only this card pays for two round trips - the page,
+     the stats, and the table never knew. Both calls are deduped (§16). */</span>
+  <span class="tok-kw">const</span> program = <span class="tok-kw">await</span> <span class="tok-fn">getProgram</span>(programId);
+  <span class="tok-kw">const</span> manager = <span class="tok-kw">await</span> <span class="tok-fn">getUser</span>(program.managerId);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">ContactCard</span> <span class="tok-prop">person</span>={manager} /&gt;;
+}</pre>
+  </Snippet>
+
+  <h2 id='parallel-routes'>14.3 Parallel routes: independence with a file address</h2>
+  <p>
+    <a href='10-containers-content-shifting.html#layouts'>§10.4</a> put the containers in the layout;
+    <a href='15-minimize-the-wires.html'>§15</a> made the regions self-fetching;
+    <a href='11-suspense-streaming.html'>§11</a> gave each one a boundary.
+    <strong
+      ><a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes'
+        target='_blank'
+        rel='noopener'>Parallel routes</a
+      ></strong
+    > are the framework formalizing that whole pattern as filesystem structure: a layout declares named
+    <em>slots</em> (<code>@header</code>,
+    <code>@summary</code>, <code>@table</code>), each slot is its own mini-page, and the framework
+    fills them
+    <strong
+      >independently - each with its own <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/loading'
+        target='_blank'
+        rel='noopener'><code>loading.tsx</code></a
+      >, its own
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/error'
+        target='_blank'
+        rel='noopener'><code>error.tsx</code></a
+      >, its own streaming lifecycle.</strong
+    >
+    <Chip k='next' />
+    <Chip k='very' />
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 352'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aQ'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- file tree -->
+      <!-- data-lint-ignore: tree indentation makes the pill inset asymmetric by design -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='14'
+        y='2'
+        width='240'
+        height='204'
+        rx='8'></rect>
+      <text
+        class='fill-dg-ink'
+        x='30'
+        y='22'
+        font-size='11'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        app/programs/[id]/
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='30'
+        y='44'
+        font-size='11'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        └── layout.tsx
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='30'
+        y='66'
+        font-size='11'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        └── @header/
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='44'
+        y='94'
+        font-size='11'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        └──
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='74' y='78' width='156' height='24' rx='5'
+      ></rect>
+      <circle class='fill-dg-white stroke-dg-blue' cx='88' cy='90' r='8'></circle>
+      <text
+        class='fill-dg-blue-ink'
+        x='88'
+        y='90'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        H
+      </text>
+      <text
+        class='fill-dg-blue-ink'
+        x='102'
+        y='94'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        page.tsx
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='30'
+        y='122'
+        font-size='11'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        └── @summary/
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='44'
+        y='150'
+        font-size='11'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        └──
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='74' y='134' width='156' height='24' rx='5'
+      ></rect>
+      <circle class='fill-dg-white stroke-dg-amber' cx='88' cy='146' r='8'></circle>
+      <text
+        class='fill-dg-amber-ink'
+        x='88'
+        y='146'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        S
+      </text>
+      <text
+        class='fill-dg-amber-ink'
+        x='102'
+        y='150'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        page.tsx
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='30'
+        y='186'
+        font-size='11'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        └──
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='60' y='170' width='182' height='24' rx='5'
+      ></rect>
+      <circle class='fill-dg-white stroke-dg-green' cx='74' cy='182' r='8'></circle>
+      <text
+        class='fill-dg-green-ink'
+        x='74'
+        y='182'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        C
+      </text>
+      <text
+        class='fill-dg-green-ink'
+        x='88'
+        y='186'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        page.tsx - children
+      </text>
+
+      <line
+        class='stroke-dg-gray'
+        x1='258'
+        y1='114'
+        x2='282'
+        y2='114'
+        stroke-width='1.5'
+        marker-end='url(#aQ)'></line>
+
+      <!-- browser mockup -->
+      <!-- data-lint-ignore: browser scene - chrome bar sits above the content grid -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='286'
+        y='2'
+        width='420'
+        height='224'
+        rx='8'></rect>
+      <circle class='fill-dg-border' cx='304' cy='16' r='4'></circle>
+      <circle class='fill-dg-border' cx='318' cy='16' r='4'></circle>
+      <circle class='fill-dg-border' cx='332' cy='16' r='4'></circle>
+      <rect class='fill-dg-fill stroke-dg-line' x='346' y='8' width='200' height='16' rx='8'></rect>
+      <text class='fill-dg-gray' x='356' y='20' font-size='9'>app.example.com/programs/42</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='302' y='34' width='388' height='36' rx='5'
+      ></rect>
+      <circle class='fill-dg-white stroke-dg-blue' cx='318' cy='52' r='8'></circle>
+      <text
+        class='fill-dg-blue-ink'
+        x='318'
+        y='52'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        H
+      </text>
+      <text class='fill-dg-blue-ink' x='332' y='52' font-size='10' dominant-baseline='central'>
+        &#123;header&#125;
+      </text>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='302'
+        y='80'
+        width='250'
+        height='130'
+        rx='5'></rect>
+      <circle class='fill-dg-white stroke-dg-green' cx='318' cy='96' r='8'></circle>
+      <text
+        class='fill-dg-green-ink'
+        x='318'
+        y='96'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        C
+      </text>
+      <text class='fill-dg-green-ink' x='332' y='96' font-size='10' dominant-baseline='central'>
+        &#123;children&#125;
+      </text>
+      <rect class='fill-dg-green-skel' x='318' y='114' width='218' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='318' y='130' width='218' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='318' y='146' width='160' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='318' y='162' width='218' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='318' y='178' width='218' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='318' y='194' width='160' height='8' rx='3'></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='562'
+        y='80'
+        width='128'
+        height='130'
+        rx='5'></rect>
+      <circle class='fill-dg-white stroke-dg-amber' cx='578' cy='96' r='8'></circle>
+      <text
+        class='fill-dg-amber-ink'
+        x='578'
+        y='96'
+        font-size='8'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        S
+      </text>
+      <text class='fill-dg-amber-ink' x='592' y='96' font-size='10' dominant-baseline='central'>
+        &#123;summary&#125;
+      </text>
+      <rect class='fill-dg-amber-border' x='578' y='114' width='96' height='8' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='578' y='130' width='96' height='8' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='578' y='146' width='70' height='8' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='578' y='162' width='96' height='8' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='578' y='178' width='96' height='8' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='578' y='194' width='70' height='8' rx='3'></rect>
+
+      <!-- layout code -->
+      <!-- data-lint-ignore: code mock - inline slot pills sit mid-line -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='14'
+        y='242'
+        width='692'
+        height='108'
+        rx='8'></rect>
+      <text
+        class='fill-dg-muted'
+        x='30'
+        y='260'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        layout.tsx
+      </text>
+      <line class='stroke-dg-line' x1='15' y1='272' x2='705' y2='272'></line>
+      <text
+        class='fill-dg-ink'
+        x='30'
+        y='290'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        export default function ProgramLayout(&#123; children, header, summary &#125;) &#123;
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='104' y='297' width='55' height='17' rx='4'
+      ></rect>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='161' y='297' width='67' height='17' rx='4'
+      ></rect>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='230' y='297' width='61' height='17' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-ink'
+        x='43'
+        y='309'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        return &lt;&gt;
+      </text>
+      <text
+        class='fill-dg-blue-ink'
+        x='108'
+        y='309'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#123;header&#125;
+      </text>
+      <text
+        class='fill-dg-green-ink'
+        x='165'
+        y='309'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#123;children&#125;
+      </text>
+      <text
+        class='fill-dg-amber-ink'
+        x='234'
+        y='309'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#123;summary&#125;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='295'
+        y='309'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;/&gt;;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='30'
+        y='328'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#125;
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph FS["app/programs/[id]/"]
+    direction TB
+    N1("layout.tsx"):::blue
+    N2("@header/page.tsx · H"):::blue
+    N3("@summary/page.tsx · S"):::amber
+    N4("page.tsx · C, the children"):::green
+  end
+  FS -->|"slots arrive as layout props"| LO("ProgramLayout receives<br/>children, header, summary<br/>and places each in the page"):::blue
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style FS fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      Slots are filesystem convention becoming layout props (redrawn from the Next.js
+      parallel-routes docs). Each <code>@folder</code> is a mini-page; the layout receives it as a prop
+      and places it - H, S, and C mark the same slot in the tree, the rendered page, and the code.
+    </Fragment>
+  </Diagram>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[id]/layout.tsx - slots arrive as props</span><span class="tok-kw">export default function</span> <span class="tok-fn">ProgramLayout</span>({ children, header, summary }) {
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"flex h-full flex-col"</span>&gt;
+      {header}
+      &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"grid grid-cols-[1fr_320px] gap-6 min-h-0 grow"</span>&gt;
+        &lt;main <span class="tok-prop">className</span>=<span class="tok-str">"overflow-y-auto"</span>&gt;{children}&lt;/main&gt;
+        &lt;aside&gt;{summary}&lt;/aside&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <p>
+    When to reach for a slot instead of a plain component: when the region deserves
+    <strong>route-level independence</strong> - its own <code>loading.tsx</code>/<code
+      >error.tsx</code
+    >
+    files, participation in navigation, or different content per sub-route. A canonical example: a page
+    header. If the header is <em>static</em>, it's just layout markup - no slot needed. If the
+    header <em>depends on server data</em> (program name, status badge, owner), a <code
+      >@header</code
+    > slot gives it an error and loading lifecycle that can't take the table down with it, and vice versa.
+    One convention matters in practice:
+    <strong><code>default.tsx</code></strong> is what a slot renders when the current URL doesn't match
+    anything inside it (typically: re-render nothing-specific, or return
+    <code>null</code>) - omit it and navigation into unmatched states 404s the whole route. Define
+    it for every slot. <Chip k='next' />
+    <Chip k='critical' />
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 242'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text
+        class='fill-dg-ink'
+        x='179'
+        y='10'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        @summary still loading - everything else shipped
+      </text>
+      <text
+        class='fill-dg-red'
+        x='541'
+        y='10'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        @summary throws - the error is contained
+      </text>
+
+      <!-- LEFT: independent loading -->
+      <rect class='fill-dg-white stroke-dg-border' x='14' y='18' width='330' height='222' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='30' y='34' width='298' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='44' y='46' font-size='10' dominant-baseline='central'>
+        &#123;header&#125; - rendered
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='30' y='66' width='190' height='158' rx='5'
+      ></rect>
+      <text class='fill-dg-green-ink' x='44' y='84' font-size='10'
+        >&#123;children&#125; - rendered</text
+      >
+      <rect class='fill-dg-green-skel' x='44' y='98' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='44' y='114' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='44' y='130' width='118' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='44' y='146' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='44' y='162' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='44' y='178' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='44' y='194' width='118' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='44' y='210' width='162' height='8' rx='3'></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='228'
+        y='66'
+        width='100'
+        height='158'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='278'
+        y='132'
+        font-size='10'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        Loading…
+      </text>
+      <rect class='fill-dg-amber-border' x='240' y='146' width='76' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='240' y='160' width='55' height='7' rx='3'></rect>
+
+      <!-- RIGHT: independent error -->
+      <rect class='fill-dg-white stroke-dg-border' x='376' y='18' width='330' height='222' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='392' y='34' width='298' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='406' y='46' font-size='10' dominant-baseline='central'>
+        &#123;header&#125; - rendered
+      </text>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='392'
+        y='66'
+        width='190'
+        height='158'
+        rx='5'></rect>
+      <text class='fill-dg-green-ink' x='406' y='84' font-size='10'
+        >&#123;children&#125; - rendered</text
+      >
+      <rect class='fill-dg-green-skel' x='406' y='98' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='406' y='114' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='406' y='130' width='118' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='406' y='146' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='406' y='162' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='406' y='178' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='406' y='194' width='118' height='8' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='406' y='210' width='162' height='8' rx='3'></rect>
+      <rect class='fill-dg-red-soft stroke-dg-red' x='590' y='66' width='100' height='158' rx='5'
+      ></rect>
+      <text
+        class='fill-dg-red'
+        x='640'
+        y='128'
+        font-size='10'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        Error…
+      </text>
+      <text class='fill-dg-red' x='640' y='146' font-size='8.5' text-anchor='middle'>
+        its error.tsx -
+      </text>
+      <text class='fill-dg-red' x='640' y='158' font-size='8.5' text-anchor='middle'>
+        scoped to the slot
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph LD["@summary still loading"]
+    direction TB
+    L1("header slot: rendered"):::green
+    L2("children: rendered"):::green
+    L3("⏳ summary: behind its own loading.tsx"):::amberdash
+  end
+  style LD fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+%%split%%
+flowchart LR
+  subgraph ER["@summary throws"]
+    direction TB
+    M1("header slot: rendered"):::green
+    M2("children: rendered"):::green
+    M3("summary: its own error.tsx<br/>scoped to the slot"):::red
+  end
+  style ER fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+</pre>
+
+    <Fragment slot='caption'>
+      Route-level independence in practice. Left: the summary slot streams behind its own
+      <code>loading.tsx</code> while the header and children shipped at first paint. Right: the same slot
+      throwing renders its own <code>error.tsx</code> - the rest of the page never finds out.
+    </Fragment>
+  </Diagram>
+
+  <p>
+    One more capability rounds out the picture: <strong>conditional slots</strong>. Because slots
+    arrive as props, the layout can <em>choose</em> which one to render - which means one URL can serve
+    fully separated experiences. The canonical case is role-based UI:
+    <code>@admin</code> and <code>@user</code> are two complete page trees with their own data, loading,
+    and error lifecycles, and the layout picks per request. No client-side role branching, and - because
+    the choice happens on the server -
+    <strong>the admin code never ships to non-admin users</strong>.
+    <Chip k='next' />
+    <Chip k='very' />
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 252'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aR'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- layout code -->
+      <!-- data-lint-ignore: code mock - inline role pills sit mid-line -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='170'
+        y='2'
+        width='380'
+        height='82'
+        rx='8'></rect>
+      <text
+        class='fill-dg-muted'
+        x='186'
+        y='20'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        layout.tsx
+      </text>
+      <line class='stroke-dg-line' x1='171' y1='28' x2='549' y2='28'></line>
+      <text
+        class='fill-dg-ink'
+        x='186'
+        y='48'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        const role = await checkUserRole();
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='348' y='60' width='40' height='17' rx='4'
+      ></rect>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='408' y='60' width='34' height='17' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-ink'
+        x='186'
+        y='72'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        return role === 'admin' ?
+      </text>
+      <text
+        class='fill-dg-blue-ink'
+        x='352'
+        y='72'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        admin
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='394'
+        y='72'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        :
+      </text>
+      <text
+        class='fill-dg-amber-ink'
+        x='412'
+        y='72'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        user
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='446'
+        y='72'
+        font-size='10.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        ;
+      </text>
+
+      <!-- elbow arrows to the two experiences -->
+      <path
+        class='stroke-dg-gray'
+        d='M 310 84 L 310 116 L 200 116 L 200 140'
+        fill='none'
+        stroke-width='1.5'
+        marker-end='url(#aR)'></path>
+      <path
+        class='stroke-dg-gray'
+        d='M 410 84 L 410 116 L 520 116 L 520 140'
+        fill='none'
+        stroke-width='1.5'
+        marker-end='url(#aR)'></path>
+
+      <!-- @admin experience -->
+      <!-- data-lint-ignore: page scene -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='60'
+        y='146'
+        width='280'
+        height='104'
+        rx='8'></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='76'
+        y='164'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        @admin/page.tsx
+      </text>
+      <line class='stroke-dg-line' x1='61' y1='172' x2='339' y2='172'></line>
+      <rect class='fill-dg-line' x='76' y='184' width='110' height='8' rx='3'></rect>
+      <rect class='fill-dg-line' x='76' y='200' width='110' height='8' rx='3'></rect>
+      <rect class='fill-dg-line' x='76' y='216' width='80' height='8' rx='3'></rect>
+      <rect class='fill-dg-blue-fill' x='210' y='212' width='16' height='26' rx='2'></rect>
+      <rect class='fill-dg-blue-fill' x='232' y='202' width='16' height='36' rx='2'></rect>
+      <rect class='fill-dg-blue-fill' x='254' y='192' width='16' height='46' rx='2'></rect>
+      <!-- @user experience -->
+      <!-- data-lint-ignore: page scene -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='380'
+        y='146'
+        width='280'
+        height='104'
+        rx='8'></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='396'
+        y='164'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        @user/page.tsx
+      </text>
+      <line class='stroke-dg-line' x1='381' y1='172' x2='659' y2='172'></line>
+      <rect class='fill-dg-line' x='396' y='184' width='200' height='8' rx='3'></rect>
+      <rect class='fill-dg-line' x='396' y='200' width='240' height='8' rx='3'></rect>
+      <rect class='fill-dg-line' x='396' y='216' width='160' height='8' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='396' y='230' width='80' height='10' rx='4'></rect>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  LO("layout.tsx<br/>const role = await checkUserRole()"):::blue
+  LO --> Q{"role === 'admin' ?"}:::neutral
+  Q -->|admin| AA("@admin/page.tsx"):::green
+  Q -->|user| UU("@user/page.tsx"):::cyan
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+
+    <Fragment slot='caption'>
+      Conditional slots (redrawn from the Next.js parallel-routes docs): the layout picks a slot per
+      request, so one URL serves two fully separated code trees - and the unchosen one never reaches
+      the browser.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='slot-subroutes'>Nested routes inside a slot</h3>
+  <p>
+    Slots don't stop at one page. A slot folder can contain a <strong>full nested route tree</strong
+    >
+    of its own: give <code>@summary</code> an <code>archived/page.tsx</code> and the summary region now
+    has two views, recent and archived, each with a file address.
+    <Chip k='next' />
+    <Chip k='very' /> Because slots are not URL segments, the sub-route grafts onto the <em
+      >page's</em
+    >
+    URL: navigating to <code>/programs/42/archived</code> means "render the slot subtree that matches
+    <code>archived</code>", and the slot that matches is <code>@summary/archived</code>.
+  </p>
+  <p>
+    The interesting part is what happens to everybody else. On a <strong>soft navigation</strong> (a
+    <code>&lt;Link&gt;</code> click), Next.js performs a partial render: the slot whose subtree matches
+    the new URL re-renders, and
+    <strong>every other slot keeps its previously active state</strong>, even though the new URL no
+    longer says anything about them. The header and the main content don't re-render, don't refetch,
+    and don't flicker; one pane changes view. On a <strong>hard navigation</strong> (a reload, or a shared
+    deep link), the router has only the URL to go on and cannot reconstruct what the unmatched slots were
+    showing, so each of them renders its <code>default.tsx</code> instead (the implicit <code
+      >children</code
+    > slot included). This is exactly why the rule below insists every slot defines one: a missing <code
+      >default.tsx</code
+    > turns a reload of a perfectly valid URL into a 404.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 259'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aSlotNav'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Sub-navigation inside one slot: the URL changes, the other slots hold
+      </text>
+
+      <!-- LEFT: /programs/42 -->
+      <!-- data-lint-ignore: browser scene - chrome bar sits above the content grid -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='20'
+        y='26'
+        width='330'
+        height='190'
+        rx='8'></rect>
+      <circle class='fill-dg-border' cx='38' cy='40' r='4'></circle>
+      <circle class='fill-dg-border' cx='52' cy='40' r='4'></circle>
+      <rect class='fill-dg-fill stroke-dg-line' x='64' y='32' width='170' height='16' rx='8'></rect>
+      <text class='fill-dg-gray' x='74' y='44' font-size='9'>…/programs/42</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='36' y='56' width='298' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='48' y='67' font-size='9' dominant-baseline='central'>
+        &#123;header&#125;
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='36' y='86' width='180' height='113' rx='5'
+      ></rect>
+      <text class='fill-dg-green-ink' x='48' y='100' font-size='9' dominant-baseline='central'>
+        &#123;children&#125;
+      </text>
+      <rect class='fill-dg-green-skel' x='48' y='112' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='48' y='126' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='48' y='140' width='116' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='48' y='154' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='48' y='168' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='48' y='182' width='116' height='7' rx='3'></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='224'
+        y='86'
+        width='110'
+        height='113'
+        rx='5'></rect>
+      <text class='fill-dg-amber-ink' x='234' y='100' font-size='9' dominant-baseline='central'>
+        &#123;summary&#125;
+      </text>
+      <text
+        class='fill-dg-amber-ink-soft'
+        x='234'
+        y='114'
+        font-size='8.5'
+        dominant-baseline='central'
+      >
+        recent
+      </text>
+      <rect class='fill-dg-amber-border' x='234' y='126' width='90' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='234' y='140' width='90' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='234' y='154' width='66' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='234' y='168' width='90' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='234' y='182' width='66' height='7' rx='3'></rect>
+      <text class='fill-dg-gray' x='185' y='230' font-size='9.5' text-anchor='middle'>
+        @summary matches page.tsx
+      </text>
+
+      <!-- navigate arrow -->
+      <line
+        class='stroke-dg-gray'
+        x1='352'
+        y1='132'
+        x2='366'
+        y2='132'
+        stroke-width='1.5'
+        marker-end='url(#aSlotNav)'></line>
+
+      <!-- RIGHT: /programs/42/archived -->
+      <!-- data-lint-ignore: browser scene - chrome bar sits above the content grid -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='370'
+        y='26'
+        width='330'
+        height='190'
+        rx='8'></rect>
+      <circle class='fill-dg-border' cx='388' cy='40' r='4'></circle>
+      <circle class='fill-dg-border' cx='402' cy='40' r='4'></circle>
+      <rect class='fill-dg-fill stroke-dg-line' x='414' y='32' width='170' height='16' rx='8'
+      ></rect>
+      <text class='fill-dg-gray' x='424' y='44' font-size='9'>…/programs/42/archived</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='386' y='56' width='298' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='398' y='67' font-size='9' dominant-baseline='central'>
+        &#123;header&#125; · state kept
+      </text>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='386'
+        y='86'
+        width='180'
+        height='113'
+        rx='5'></rect>
+      <text class='fill-dg-green-ink' x='398' y='100' font-size='9' dominant-baseline='central'>
+        &#123;children&#125; · state kept
+      </text>
+      <rect class='fill-dg-green-skel' x='398' y='112' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='398' y='126' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='398' y='140' width='116' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='398' y='154' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='398' y='168' width='156' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='398' y='182' width='116' height='7' rx='3'></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='574'
+        y='86'
+        width='110'
+        height='113'
+        rx='5'
+        stroke-width='1.5'></rect>
+      <text class='fill-dg-amber-ink' x='584' y='100' font-size='9' dominant-baseline='central'>
+        &#123;summary&#125;
+      </text>
+      <text
+        class='fill-dg-amber-ink-soft'
+        x='584'
+        y='114'
+        font-size='8.5'
+        dominant-baseline='central'
+      >
+        archived
+      </text>
+      <rect class='fill-dg-amber-border' x='584' y='126' width='90' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='584' y='140' width='66' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='584' y='154' width='90' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='584' y='168' width='66' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='584' y='182' width='90' height='7' rx='3'></rect>
+      <text class='fill-dg-green-ink' x='535' y='230' font-size='9.5' text-anchor='middle'>
+        soft nav: only @summary re-renders, now matching archived/page.tsx
+      </text>
+
+      <text class='fill-dg-amber-ink' x='360' y='254' font-size='9.5' text-anchor='middle'>
+        hard reload of /programs/42/archived: unmatched slots render default.tsx (missing default =
+        404)
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph U1["/programs/42"]
+    direction TB
+    a1("@summary · page.tsx, recent"):::amber
+    a2("header + children rendered"):::green
+  end
+  subgraph U2["/programs/42/archived"]
+    direction TB
+    b1("@summary · archived/page.tsx"):::amber
+    b2("header + children: state kept,<br/>not re-rendered"):::green
+  end
+  U1 -->|"Link: soft navigation"| U2
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style U1 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  style U2 fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      A nested route inside the <code>@summary</code> slot gives one pane its own sub-navigation. Following
+      the link is a soft navigation: the summary pane re-renders against its <code>archived</code> subtree
+      while the header and main content keep their state untouched. Reloading that same URL is a hard
+      navigation: the router can't know what the unmatched slots were showing, so each one falls back
+      to its <code>default.tsx</code>, which is why every slot must define one. The sub-view lives
+      in the URL, so it is shareable and back-button-friendly (<a
+        href='09-server-resolvable-state.html'>§9</a
+      >).
+    </Fragment>
+  </Diagram>
+
+  <h2 id='client'>14.4 The client has waterfalls too</h2>
+  <p>
+    Everything above has a client-side mirror, and it's the expensive one - each client-side gate is
+    a full network round trip <em>plus</em> a render cycle. The patterns to hunt:
+    <strong>dependent query chains</strong> (<code>useQuery</code>/<code>useSWR</code> hooks gated on
+    each other's results - profile → organization id → dashboard data, each hop serialized after hydration),
+    and <strong>fetch-after-mount cascades</strong>, where a component fetches, renders children,
+    and the children then begin <em>their</em> fetches. It is common to find dozens of <code
+      >enabled:</code
+    >-gated dependent queries in one app (<a href='22-anatomy-client-first-app.html#pattern-6'
+      >§22</a
+    >): dozens of serialized round trips that a server component tree would have resolved in one
+    pass.
+    <Chip k='react' />
+    <Chip k='critical' />
+  </p>
+  <p>
+    The fixes, in order: <strong>move the chain to the server</strong>, where the dependency is an
+    in-datacenter hop inside one request (<a href='#parallel'>§14.2</a>'s dependent-chain pattern) -
+    this is the structural fix and it's usually available;
+    <strong>collapse the chain's key</strong>, so the client asks one question ("dashboard for
+    current user") and the server resolves the intermediate steps; and where client fetching is
+    legitimate (<a href='16-dedupe-caching.html#client'>§16.3</a>),
+    <strong>make sibling queries independent</strong> - two hooks with no
+    <code>enabled:</code> coupling fire in parallel.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 284'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='a11t'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        The same three reads, four shapes
+      </text>
+
+      <!-- ROW 1: client waterfall. Rows sit on a strict grid: bars are 22px
+     (or 3x16 stacked), rows separated by 20px; every label and annotation is
+     centered on its row's bar-group center via dominant-baseline. -->
+      <text
+        class='fill-dg-amber-ink'
+        x='12'
+        y='47'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        Client waterfall
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='175' y='36' width='105' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='227'
+        y='47'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>profile</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='284' y='36' width='105' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='336'
+        y='47'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>org id</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='393' y='36' width='105' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='445'
+        y='47'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>dashboard</text
+      >
+      <text
+        class='fill-dg-amber'
+        x='514'
+        y='47'
+        font-size='9.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        3 serial round trips
+      </text>
+
+      <!-- ROW 2: server, dependent chain inside one request -->
+      <text
+        class='fill-dg-blue-ink'
+        x='12'
+        y='89'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        On the server
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='175' y='78' width='105' height='22' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='227'
+        y='89'
+        font-size='9.5'
+        text-anchor='middle'
+        dominant-baseline='central'>all three</text
+      >
+      <text
+        class='fill-dg-green-ink'
+        x='296'
+        y='89'
+        font-size='9.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        one round trip
+      </text>
+
+      <!-- ROW 3: parallel on the server, one Suspense per region. Short bars:
+     the queries run next to the data. Bar-group center y=148. -->
+      <text
+        class='fill-dg-blue-ink'
+        x='12'
+        y='142'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        Parallel server
+      </text>
+      <text class='fill-dg-blue-ink-soft' x='12' y='155' font-size='9' dominant-baseline='central'>
+        (one Suspense per region)
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='175' y='120' width='80' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='215'
+        y='128'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>query A</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='175' y='140' width='80' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='215'
+        y='148'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>query B</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='175' y='160' width='80' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='215'
+        y='168'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>query C</text
+      >
+      <text
+        class='fill-dg-green-ink'
+        x='271'
+        y='142'
+        font-size='9.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        start at the request; queries run next to the data
+      </text>
+      <text
+        class='fill-dg-green-ink-soft'
+        x='271'
+        y='155'
+        font-size='9'
+        dominant-baseline='central'
+      >
+        each region streams into reserved space the moment it resolves
+      </text>
+
+      <!-- ROW 4: parallel client. Pays for the bundle before any query can
+     start, then each read is a full browser round trip. Center y=224. -->
+      <text
+        class='fill-dg-teal-ink'
+        x='12'
+        y='218'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        Parallel client
+      </text>
+      <text class='fill-dg-teal-ink' x='12' y='231' font-size='9' dominant-baseline='central'>
+        (when unavoidable)
+      </text>
+      <rect class='fill-dg-fill stroke-dg-border' x='175' y='196' width='90' height='56' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-muted'
+        x='220'
+        y='224'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>JS + hydrate</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='269' y='196' width='135' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-teal-ink'
+        x='336'
+        y='204'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>query A</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='269' y='216' width='135' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-teal-ink'
+        x='336'
+        y='224'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>query B</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='269' y='236' width='135' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-teal-ink'
+        x='336'
+        y='244'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>query C</text
+      >
+      <text
+        class='fill-dg-teal-ink'
+        x='420'
+        y='218'
+        font-size='9.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        can't start until the bundle arrives and hydrates
+      </text>
+      <text class='fill-dg-teal-ink' x='420' y='231' font-size='9' dominant-baseline='central'>
+        then every read is a full browser-to-server round trip
+      </text>
+
+      <!-- time axis -->
+      <line
+        class='stroke-dg-gray'
+        x1='175'
+        y1='266'
+        x2='672'
+        y2='266'
+        stroke-width='1.2'
+        marker-end='url(#a11t)'></line>
+      <text class='fill-dg-gray' x='175' y='280' font-size='9'>start</text>
+      <text class='fill-dg-gray' x='640' y='280' font-size='9'>time</text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph CW["Client waterfall: 3 serial round trips"]
+    direction LR
+    p1("profile"):::amber --> p2("org id"):::amber --> p3("dashboard"):::amber
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style CW fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+%%split%%
+flowchart LR
+  subgraph SV["On the server: 1 round trip"]
+    q1("all three: dependencies become<br/>in-datacenter hops in one request"):::blue
+  end
+  style SV fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+%%split%%
+flowchart LR
+  subgraph PV["Parallel server: 1 round trip"]
+    r1("query A · own Suspense · next to the data"):::blue
+    r2("query B · own Suspense · next to the data"):::blue
+    r3("query C · own Suspense · next to the data"):::blue
+  end
+  style PV fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+%%split%%
+flowchart LR
+  subgraph PC["Parallel client (when unavoidable)"]
+    s0("JS + hydrate first"):::neutral
+    s0 --> s1("query A · browser round trip"):::cyan
+    s0 --> s2("query B · browser round trip"):::cyan
+    s0 --> s3("query C · browser round trip"):::cyan
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style PC fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
+  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+
+    <Fragment slot='caption'>
+      The same three reads, four ways. Chained on the client, each one waits for the last, so
+      latency stacks. Moved to the server, the dependency chain becomes in-datacenter hops inside a
+      single round trip. Independent reads on the server go one better: they start the moment the
+      request arrives, they run next to the data (short bars), and each region streams into its
+      reserved space as it resolves (<a href='11-suspense-streaming.html'>§11</a>). The parallel
+      <em>client</em> version is not the same thing wearing a different color: nothing can start until
+      the bundle downloads and hydrates (the gray segment), and every read is then a full browser-to-server
+      round trip (long bars). Decoupling the queries is still worth it there (the user waits for the slowest,
+      not the sum), but the whole lane starts late and travels farther.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='csr-depth'>When CSR runs deep: the tree serializes the network</h3>
+  <p>
+    The waterfall diagrams above show the network cost. There is a structural cost that appears the
+    moment client-side rendering owns <em>layers</em> of content, and it's worse: the top layer cannot
+    finish rendering until its API response lands, and a few layers beneath it sit components with data
+    dependencies of their own, fetched with their own hooks, whose requests
+    <strong>have not even started</strong>, because a component that isn't mounted can't fetch.
+    Depth in the tree becomes serialization on the network, automatically, with nobody ever choosing
+    it. Each layer resolves, renders, and thereby <em>begins</em> the next layer's wait: the user watches
+    one spinner resolve only to reveal the next.
+    <Chip k='react' />
+    <Chip k='critical' />
+  </p>
+  <p>
+    TypeScript makes the trap explicit. When a child's props are typed non-optional (<code
+      >stats: Stats</code
+    >, not <code>Stats | undefined</code>), the child <em>literally cannot render</em> until the data
+    exists, so the parent has exactly two options, and both are bad. <strong>Gate at the top</strong
+    >: one <code>if (!data) return &lt;Skeleton /&gt;</code> and everything beneath waits, including children
+    whose own fetches now serialize behind the gate. Or <strong
+      >thread
+      <code>undefined</code> down</strong
+    > and let each element decide: now "can this render yet?" is smeared across every leaf in the region,
+    ten scattered checks with ten fallbacks to size and maintain, instead of one. That entire decision
+    space (gate or smear, and where, and with what fallback) exists <em
+      >only because the data might not be there yet</em
+    >. It is the concrete form of <a href='04-ssr.html#simplicity'>§4.2</a>'s argument: on the
+    server the question is unaskable, because by the time anything renders, the data is a value.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">ProgramSection.tsx - a gate at every depth</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramSection</span>({ programId }: { programId: <span class="tok-kw">string</span> }) {
+  <span class="tok-kw">const</span> { data: program } = <span class="tok-fn">useProgram</span>(programId);
+
+  <span class="tok-com">/* Nothing below exists until this resolves. The children's own
+     fetches haven't started, because the children don't exist yet. */</span>
+  <span class="tok-kw">if</span> (!program) <span class="tok-kw">return</span> &lt;<span class="tok-fn">SectionSkeleton</span> /&gt;;
+
+  <span class="tok-kw">return</span> (
+    &lt;section&gt;
+      &lt;<span class="tok-fn">ProgramHeader</span> <span class="tok-prop">program</span>={program} /&gt;
+      <span class="tok-com">{/* Mounts only now; only now does its useProgramStats begin. */}</span>
+      &lt;<span class="tok-fn">ProgramStats</span> <span class="tok-prop">programId</span>={program.id} /&gt;
+    &lt;/section&gt;
+  );
+}</pre>
+    <CodeCaption>
+      Every layer that repeats this shape adds a full round trip <em>plus</em> a render cycle to the path.
+      Three such layers and the region's time-to-content is the sum of three sequential requests, none
+      of which needed the others' data. The typed props made the gate feel mandatory; the gate made the
+      waterfall.
+    </CodeCaption>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ProgramSection.tsx - when CSR is required: both questions asked at mount</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramSection</span>({ programId }: { programId: <span class="tok-kw">string</span> }) {
+  <span class="tok-com">/* Sibling hooks, no coupling: both requests start immediately,
+     keyed by the id the component already has. */</span>
+  <span class="tok-kw">const</span> { data: program } = <span class="tok-fn">useProgram</span>(programId);
+  <span class="tok-kw">const</span> { data: stats } = <span class="tok-fn">useProgramStats</span>(programId);
+
+  <span class="tok-kw">return</span> (
+    &lt;section&gt;
+      {program ? &lt;<span class="tok-fn">ProgramHeader</span> <span class="tok-prop">program</span>={program} /&gt; : &lt;<span class="tok-fn">HeaderSkeleton</span> /&gt;}
+      {stats ? &lt;<span class="tok-fn">StatRow</span> <span class="tok-prop">stats</span>={stats} /&gt; : &lt;<span class="tok-fn">StatsSkeleton</span> /&gt;}
+    &lt;/section&gt;
+  );
+}</pre>
+    <CodeCaption>
+      One change de-serialized it: the stats hook is keyed by <code>programId</code> (already known) instead
+      of <code>program.id</code> (born from the first response). And note what even the fixed version
+      still pays: two render-or-fallback decisions instead of zero. That residual tax is permanent wherever
+      CSR owns layered content, which is the deeper argument for putting the chain on the server in the
+      first place.
+    </CodeCaption>
+  </Snippet>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 208'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        The same three reads at depth: structure decides the clock
+      </text>
+
+      <!-- LANE 1: serial by structure -->
+      <text
+        class='fill-dg-red'
+        x='12'
+        y='58'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        Serial by structure
+      </text>
+      <text class='fill-dg-red' x='12' y='71' font-size='9' dominant-baseline='central'>
+        (each layer gates the next)
+      </text>
+      <rect class='fill-dg-fill stroke-dg-border' x='175' y='36' width='90' height='18' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-muted'
+        x='220'
+        y='45'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>JS + hydrate</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='269' y='36' width='110' height='18' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='324'
+        y='45'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>page fetch</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='383' y='62' width='110' height='18' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='438'
+        y='71'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>section fetch</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='497' y='88' width='110' height='18' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='552'
+        y='97'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>widget fetch</text
+      >
+      <text class='fill-dg-red' x='615' y='93' font-size='9.5' font-weight='500'> 3 spinner </text>
+      <text class='fill-dg-red' x='615' y='105' font-size='9.5' font-weight='500'>
+        generations
+      </text>
+
+      <!-- LANE 2: parallel by design -->
+      <text
+        class='fill-dg-teal-ink'
+        x='12'
+        y='168'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        Parallel by design
+      </text>
+      <text class='fill-dg-teal-ink' x='12' y='181' font-size='9' dominant-baseline='central'>
+        (keys known up front)
+      </text>
+      <rect class='fill-dg-fill stroke-dg-border' x='175' y='146' width='90' height='58' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-muted'
+        x='220'
+        y='175'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>JS + hydrate</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='269' y='146' width='110' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-teal-ink'
+        x='324'
+        y='154'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>page fetch</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='269' y='166' width='110' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-teal-ink'
+        x='324'
+        y='174'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>section fetch</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='269' y='186' width='110' height='16' rx='3'
+      ></rect>
+      <text
+        class='fill-dg-teal-ink'
+        x='324'
+        y='194'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>widget fetch</text
+      >
+      <text
+        class='fill-dg-green-ink'
+        x='395'
+        y='168'
+        font-size='9.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        one spinner generation; the slowest request sets the clock
+      </text>
+      <text
+        class='fill-dg-green-ink-soft'
+        x='395'
+        y='181'
+        font-size='9'
+        dominant-baseline='central'
+      >
+        still worse than the server tree, which starts pre-bundle
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph SD["Serial by structure"]
+    direction LR
+    d0("JS + hydrate"):::neutral
+    d0 --> d1("page fetch"):::amber
+    d1 --> d2("section fetch · starts when page renders"):::amber
+    d2 --> d3("widget fetch · third spinner generation"):::amber
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style SD fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+%%split%%
+flowchart LR
+  subgraph PD2["Parallel by design"]
+    direction LR
+    e0("JS + hydrate"):::neutral
+    e0 --> e1("page fetch · key known up front"):::cyan
+    e0 --> e2("section fetch · key known up front"):::cyan
+    e0 --> e3("widget fetch · key known up front"):::cyan
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style PD2 fill:#ffffff,stroke:#e0e0e0,color:#0e7490,rx:8px,ry:8px
+  classDef neutral fill:#f5f5f5,stroke:#c9c9c9,color:#525252
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+
+    <Fragment slot='caption'>
+      The same three reads, decided by component structure. In the serial lane nobody wrote "wait
+      for the previous request"; the nesting wrote it, because each layer's hook can't run until the
+      layer above renders it. In the parallel lane the keys were known up front, so every request
+      starts the moment hydration finishes, and the region resolves on the slowest request instead
+      of the sum.
+    </Fragment>
+  </Diagram>
+
+  <p>
+    So the standing rule for the cases where client fetching is genuinely required (<a
+      href='16-dedupe-caching.html#when-client'>§16.7</a
+    >): <strong>the client data flow must never be serial.</strong> If you find a request that can't start
+    until another finishes, that is not a fact of life to be styled around with spinners; it is a signal
+    that something upstream is shaped wrong. Either the earlier request should
+    <strong>fetch more</strong> (return what the children need, so one response feeds the region), or
+    the requests should be <strong>re-keyed to what is already known</strong> so they run in parallel,
+    or the chain never belonged on the client at all and moves to the server. Serial client data flow
+    is a design bug, not a constraint.
+  </p>
+
+  <h2 id='no-bystanders'>14.5 Nothing waits that could already be on screen</h2>
+  <p>
+    Everything so far in this chapter is about requests waiting on requests. This section is about
+    requests making <em>content</em> wait: the bystander cost of a misplaced await.
+    <Chip k='react' />
+    <Chip k='critical' /> An await is a positional gate (<a href='#scope'>§14.1</a>), and its blast
+    radius is positional too: it holds up everything rendered after it, not just the content that
+    renders <em>from</em> the data. <strong>Blocking is never neutral, even on the server.</strong>
+    Server-side blocking feels free because nobody sees a spinner, but the stream (<a
+      href='11-suspense-streaming.html#streaming'>§11.2</a
+    >) makes the cost concrete: every byte of HTML positioned after the gate ships later, including
+    markup that is purely static. A heading, a toolbar, or a form frame waiting behind someone
+    else's fetch is not "loading"; it is finished work being withheld.
+  </p>
+  <p>
+    The rule has no soft edges. <strong
+      >A fetch may gate only the content that renders from it</strong
+    >, and <strong>a server suspension must never gate static content</strong>: the known parts of
+    the page belong to the shell, ship in the first chunk, and are on screen before any data
+    resolves. If something could be on screen earlier, put it on screen earlier; hold it back only
+    as a deliberate design decision (a reveal you chose on purpose), never as a side effect of where
+    an await happens to sit. The fallback-shaped version of this failure is drawn out in full in <a
+      href='11-suspense-streaming.html#skeletons-example'>§11.4's worked example</a
+    >: one panel-wide boundary and one <code>Promise.all</code> fused a closed dialog's lookup to the
+    rows' data and buried the panel's own chrome beneath both, three bystanders behind one gate.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 660 238'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <!-- ===== top lane: misplaced await ===== -->
+      <text
+        class='fill-dg-red'
+        x='330'
+        y='10'
+        font-size='10.5'
+        font-weight='500'
+        text-anchor='middle'>One await above everything: one paint, late</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='100' y='18' width='450' height='88' rx='6'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='325' y='57' font-size='9.5' text-anchor='middle'
+        >everything blocked behind await getRows(): 500 ms</text
+      >
+      <text class='fill-dg-ink' x='92' y='33' font-size='10' text-anchor='end'>Header</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='550' y='22' width='90' height='14' rx='3'
+      ></rect>
+      <text class='fill-dg-ink' x='92' y='55' font-size='10' text-anchor='end'>Toolbar</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='550' y='44' width='90' height='14' rx='3'
+      ></rect>
+      <text class='fill-dg-ink' x='92' y='77' font-size='10' text-anchor='end'>Rows (data)</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='550' y='66' width='90' height='14' rx='3'
+      ></rect>
+      <text class='fill-dg-ink' x='92' y='99' font-size='10' text-anchor='end'>Footer</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='550' y='88' width='90' height='14' rx='3'
+      ></rect>
+      <line class='stroke-dg-line' x1='100' y1='106' x2='100' y2='110' stroke-width='1'></line>
+      <line class='stroke-dg-line' x1='550' y1='106' x2='550' y2='110' stroke-width='1'></line>
+      <text class='fill-dg-muted' x='100' y='119' font-size='9' text-anchor='middle'>0</text>
+      <text class='fill-dg-muted' x='550' y='119' font-size='9' text-anchor='middle'>500 ms</text>
+
+      <line class='stroke-dg-line' x1='10' y1='126' x2='650' y2='126' stroke-width='1'></line>
+
+      <!-- ===== bottom lane: gate where the data lands ===== -->
+      <text
+        class='fill-dg-green-ink'
+        x='330'
+        y='138'
+        font-size='10.5'
+        font-weight='500'
+        text-anchor='middle'>The gate where the data lands: shell on screen at 0 ms</text
+      >
+      <text class='fill-dg-ink' x='92' y='157' font-size='10' text-anchor='end'>Header</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='100' y='146' width='540' height='14' rx='3'
+      ></rect>
+      <text class='fill-dg-ink' x='92' y='179' font-size='10' text-anchor='end'>Toolbar</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='100' y='168' width='540' height='14' rx='3'
+      ></rect>
+      <text class='fill-dg-ink' x='92' y='201' font-size='10' text-anchor='end'>Rows (data)</text>
+      <rect
+        class='fill-dg-skel stroke-dg-amber'
+        x='100'
+        y='190'
+        width='450'
+        height='14'
+        rx='3'
+        stroke-dasharray='4 3'></rect>
+      <text class='fill-dg-muted' x='325' y='200.5' font-size='9' text-anchor='middle'
+        >skeleton, in a reserved container</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='550' y='190' width='90' height='14' rx='3'
+      ></rect>
+      <text class='fill-dg-ink' x='92' y='223' font-size='10' text-anchor='end'>Footer</text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='100' y='212' width='540' height='14' rx='3'
+      ></rect>
+      <text class='fill-dg-muted' x='100' y='236' font-size='9' text-anchor='middle'>0</text>
+      <text class='fill-dg-muted' x='550' y='236' font-size='9' text-anchor='middle'>500 ms</text>
+    </svg>
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  g("await getRows(): 500 ms"):::amber --> p("Header, Toolbar, Rows, Footer: one paint, at 500 ms"):::blue
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  linkStyle default stroke:#737373,stroke-width:1.5px
+%%split%%
+flowchart LR
+  s("Header, Toolbar, Footer: painted at 0 ms"):::blue
+  k("Rows: skeleton in a reserved container"):::skel --> r("Rows: painted at 500 ms"):::blue
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
+  linkStyle default stroke:#737373,stroke-width:1.5px
+</pre>
+    <Fragment slot='caption'>
+      The bystander cost, drawn as paint times. Both lanes run the same 500 ms fetch; the only thing
+      that moves is the gate. Top: the await sits above everything, so header, toolbar, and footer,
+      none of which render from the data, paint at 500 ms alongside the rows: three bystanders and
+      one legitimate dependent, all late. Bottom: the static shell streams at 0 ms (<a
+        href='11-suspense-streaming.html#streaming'>§11.2</a
+      >), the rows suspend alone in a reserved container, and the fetch gates exactly one region.
+      The data was never the problem; the position of the await was.
+    </Fragment>
+  </Diagram>
+  <p>
+    The way out is worth restating conceptually, because it generalizes past that example.
+    <strong>Starting a fetch costs nothing; awaiting it is what blocks.</strong> Kick the request off
+    high, where its inputs are known; pass the <em>promise</em> down unawaited (<a
+      href='11-suspense-streaming.html#pass-promises'>§11.2</a
+    >); and let the one component that renders from the data resolve it, inside its own boundary.
+    The gate then sits exactly where the data lands, at exactly the moment it is needed, and nothing
+    else in the tree ever learns the fetch happened. One caveat, also from the example: an unawaited
+    promise still starts the work. When the data may never be needed at all (a dialog that may never
+    open), deferral beats de-blocking: fetch on the interaction itself (<a
+      href='16-dedupe-caching.html#client'>§16.3</a
+    >). The encapsulation pattern that packages all of this into self-contained components is <a
+      href='15-minimize-the-wires.html#dialogs'>§15.6</a
+    >.
+  </p>
+
+  <h2 id='rules'>The rules</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Scope</th>
+        <th>Importance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>Await where the data is used</strong> - the blocking scope of a request is exactly the
+          subtree behind the await.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Independent requests run <strong>in parallel</strong> - sibling self-fetching components, or
+          <code>Promise.all</code> within one component. Never serialized awaits for unrelated data.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Dependent chains are <strong>confined to the smallest region</strong> that needs their result.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          Regions deserving route-level independence become
+          <strong>parallel-route slots</strong> - own loading, own error, own stream.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          Parallel routes: every slot defines <strong><code>default.tsx</code></strong> - a hard navigation
+          to a URL the slot doesn't match must not 404 the route.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          No client-side dependent query chains -
+          <strong>resolve dependencies on the server</strong>, or collapse them into one key.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>A fetch gates only the content that renders from it.</strong> An await above bystander
+          content is misplaced, even on the server: it delays the stream.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Server suspension never gates static content.</strong> The known parts ship in the shell,
+          on screen before any data resolves; if it could be on screen earlier, it must be.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <GoDeeper>
+    <p>
+      React 19 docs:
+      <a href='https://react.dev/reference/rsc/server-components' target='_blank' rel='noopener'
+        >Server Components</a
+      >
+      (async components and composition) ·
+      <a href='https://react.dev/reference/react/Suspense' target='_blank' rel='noopener'
+        >&lt;Suspense&gt;</a
+      >. Next.js docs:
+      <a
+        href='https://nextjs.org/docs/app/getting-started/fetching-data'
+        target='_blank'
+        rel='noopener'>Fetching Data</a
+      >
+      (sequential vs parallel, preloading) ·
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes'
+        target='_blank'
+        rel='noopener'>Parallel Routes</a
+      >. Full list in <a href='24-references.html'>§24</a>.
+    </p>
+  </GoDeeper>
+</GuidePage>

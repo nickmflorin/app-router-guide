@@ -1,0 +1,3691 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Client/Server Boundaries - App Router Guide</title>
+    <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar">
+        <a class="brand" href="../index.html" title="Back to the table of contents">
+          <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+              <img class="mark" src="../assets/logomark.svg" alt="The App Router Guide" />
+              <div class="brand-title">App Router Guide</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0px; padding-left: 34px">
+              <div class="brand-sub">NextJS 16 App Router &middot; React 19</div>
+            </div>
+          </div>
+          <svg class="brand-go" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="2.5" cy="3.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="3.5"
+              x2="14"
+              y2="3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="8" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="8"
+              x2="14"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="12.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="12.5"
+              x2="14"
+              y2="12.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+          </svg>
+        </a>
+        <div class="side-search">
+          <input
+            id="side-search-input"
+            type="search"
+            placeholder="Search the guide…  /"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search the guide"
+          />
+          <button
+            id="side-search-clear"
+            class="side-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+              <path
+                d="M 2.5 2.5 L 11.5 11.5 M 11.5 2.5 L 2.5 11.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                fill="none"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div id="side-scroll" class="side-scroll">
+          <div id="side-search-results" hidden></div>
+          <div id="side-toc">
+            <div class="part-label">Foundation</div>
+            <a class="toc-item" href="01-introduction.html">
+              <span class="n">1</span>
+              Introduction </a
+            ><a class="toc-item" href="02-goals.html">
+              <span class="n">2</span>
+              The Goals </a
+            ><a class="toc-item" href="03-mental-model.html">
+              <span class="n">3</span>
+              The Mental Model
+            </a>
+            <div class="part-label">Part A: Maximize the Known</div>
+            <a class="toc-item" href="04-ssr.html">
+              <span class="n">4</span>
+              Server-Side Rendering </a
+            ><a class="toc-item current" href="05-client-server-boundaries.html">
+              <span class="n">5</span>
+              Client/Server Boundaries </a
+            ><a class="toc-item" href="06-bootstrapping-first-paint.html">
+              <span class="n">6</span>
+              Bootstrapping the First Paint </a
+            ><a class="toc-item" href="07-first-render-js.html">
+              <span class="n">7</span>
+              First-Render JavaScript </a
+            ><a class="toc-item" href="08-bundle-size-code-splitting.html">
+              <span class="n">8</span>
+              Bundle Size &amp; Code Splitting </a
+            ><a class="toc-item" href="09-server-resolvable-state.html">
+              <span class="n">9</span>
+              Server-Resolvable State
+            </a>
+            <div class="part-label">Part B: Contain the Unknown</div>
+            <a class="toc-item" href="10-containers-content-shifting.html">
+              <span class="n">10</span>
+              Containers &amp; Content Shifting </a
+            ><a class="toc-item" href="11-suspense-streaming.html">
+              <span class="n">11</span>
+              Suspense &amp; Streaming </a
+            ><a class="toc-item" href="12-error-boundaries.html">
+              <span class="n">12</span>
+              Error Boundaries </a
+            ><a class="toc-item" href="13-designing-for-the-unknown.html">
+              <span class="n">13</span>
+              Designing for the Unknown </a
+            ><a class="toc-item" href="14-blocking-requests.html">
+              <span class="n">14</span>
+              Blocking Requests
+            </a>
+            <div class="part-label">Part C: Decouple the Parts</div>
+            <a class="toc-item" href="15-minimize-the-wires.html">
+              <span class="n">15</span>
+              Minimize the Wires </a
+            ><a class="toc-item" href="16-dedupe-caching.html">
+              <span class="n">16</span>
+              Dedupe &amp; Caching </a
+            ><a class="toc-item" href="17-component-breakdown.html">
+              <span class="n">17</span>
+              Component Breakdown
+            </a>
+            <div class="part-label">Part D: Own the Data</div>
+            <a class="toc-item" href="18-state-management.html">
+              <span class="n">18</span>
+              State Management </a
+            ><a class="toc-item" href="19-network-boundary.html">
+              <span class="n">19</span>
+              The Network Boundary </a
+            ><a class="toc-item" href="20-component-library-design.html">
+              <span class="n">20</span>
+              Component Library Design
+            </a>
+            <div class="part-label">Part E: Applied</div>
+            <a class="toc-item" href="21-signs-doing-it-wrong.html">
+              <span class="n">21</span>
+              Signs You&#39;re Doing It Wrong </a
+            ><a class="toc-item" href="22-anatomy-client-first-app.html">
+              <span class="n">22</span>
+              Anatomy of a Client-First App
+            </a>
+            <div class="part-label">Appendix</div>
+            <a class="toc-item" href="23-new-primitives.html">
+              <span class="n">23</span>
+              New Primitives </a
+            ><a class="toc-item" href="24-references.html">
+              <span class="n">24</span>
+              References
+            </a>
+          </div>
+        </div>
+      </nav>
+      <main class="content">
+        <div class="content-inner">
+          <div class="kicker">Chapter 5 · Part A: Maximize the Known</div>
+          <h1 data-content-id="05-client-server-boundaries::h1::1">Client/Server Boundaries</h1>
+          <p class="lede" data-content-id="05-client-server-boundaries::p::1">
+            The question is never "does this component need <code>"use client"</code>?" It's "how
+            far down can I push the boundary?" This chapter is about what the directive actually
+            does, what genuinely requires the client, and the patterns for isolating interactivity
+            into the smallest possible leaves.
+          </p>
+
+          <h2 id="what-it-means" data-content-id="05-client-server-boundaries::h2::1">
+            5.1 What <code>"use client"</code> actually means
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::2">
+            <a href="https://react.dev/reference/rsc/use-client" target="_blank" rel="noopener"
+              ><code>"use client"</code></a
+            >
+            is not a per-component setting, and it isn't "this component is interactive." It is a
+            <strong>module-graph marker</strong>: it declares the point where the server hands the
+            tree to the browser. The directive goes at the top of a file, and from that file onward,
+            <em>every module it imports, and everything those import</em>, becomes client code:
+            bundled, shipped, parsed, and hydrated. <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::3">
+            That's why one misplaced directive is never one component's problem. A
+            <code>"use client"</code> at the top of a page doesn't make a page interactive: it drags
+            the page's entire import graph across the boundary. Components that render pure markup,
+            utilities that format dates, the icon set, the table internals: all of it ships and
+            hydrates, whether or not it ever does anything a server component couldn't have done for
+            free.
+          </p>
+
+          <figure class="diagram" data-content-id="05-client-server-boundaries::diagram::1">
+            <svg
+              viewBox="0 0 720 218"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="mA"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+                <marker
+                  id="mAa"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-amber"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <!-- server zone -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="14"
+                y="19.92"
+                width="330"
+                height="196"
+                rx="10"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="179"
+                y="41.92"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Server modules: 0 KB shipped
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                x="34"
+                y="57.92"
+                width="130"
+                height="34"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="99" y="78.92" font-size="10.5" text-anchor="middle">
+                page.tsx
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                x="34"
+                y="111.92"
+                width="130"
+                height="34"
+                rx="6"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="99"
+                y="132.92"
+                font-size="10.5"
+                text-anchor="middle"
+              >
+                ProgramHeader.tsx
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                x="34"
+                y="165.92"
+                width="130"
+                height="34"
+                rx="6"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="99"
+                y="186.92"
+                font-size="10.5"
+                text-anchor="middle"
+              >
+                data/programs.ts
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                x="196"
+                y="111.92"
+                width="130"
+                height="34"
+                rx="6"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="261"
+                y="132.92"
+                font-size="10.5"
+                text-anchor="middle"
+              >
+                format.ts · icons
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="99"
+                y1="91.92"
+                x2="99"
+                y2="107.92"
+                stroke-width="1.2"
+                marker-end="url(#mA)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="99"
+                y1="145.92"
+                x2="99"
+                y2="161.92"
+                stroke-width="1.2"
+                marker-end="url(#mA)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="164"
+                y1="128.92"
+                x2="192"
+                y2="128.92"
+                stroke-width="1.2"
+                marker-end="url(#mA)"
+              ></line>
+
+              <!-- boundary -->
+              <line
+                class="stroke-dg-amber"
+                x1="360"
+                y1="19.92"
+                x2="360"
+                y2="215.92"
+                stroke-width="2"
+                stroke-dasharray="7 5"
+              ></line>
+              <text
+                class="fill-dg-amber-ink"
+                x="360"
+                y="9.92"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                the boundary: "use client"
+              </text>
+
+              <!-- client zone -->
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="376"
+                y="19.92"
+                width="330"
+                height="196"
+                rx="10"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="541"
+                y="41.92"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Client modules: bundled, hydrated
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-teal"
+                x="431"
+                y="57.92"
+                width="220"
+                height="34"
+                rx="6"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="541"
+                y="72.92"
+                font-size="10.5"
+                text-anchor="middle"
+              >
+                SearchInput.tsx
+              </text>
+              <text class="fill-dg-teal-ink" x="541" y="85.92" font-size="8.5" text-anchor="middle">
+                "use client": entry point
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-teal"
+                x="431"
+                y="111.92"
+                width="220"
+                height="34"
+                rx="6"
+                stroke-dasharray="5 3"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="541"
+                y="126.92"
+                font-size="10.5"
+                text-anchor="middle"
+              >
+                useDebounce.ts
+              </text>
+              <text
+                class="fill-dg-teal-ink"
+                x="541"
+                y="139.92"
+                font-size="8.5"
+                text-anchor="middle"
+              >
+                no directive, dragged across anyway
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-teal"
+                x="431"
+                y="165.92"
+                width="220"
+                height="34"
+                rx="6"
+                stroke-dasharray="5 3"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="541"
+                y="180.92"
+                font-size="10.5"
+                text-anchor="middle"
+              >
+                Input.tsx · Spinner.tsx
+              </text>
+              <text
+                class="fill-dg-teal-ink"
+                x="541"
+                y="193.92"
+                font-size="8.5"
+                text-anchor="middle"
+              >
+                imported by an entry point = client
+              </text>
+              <line
+                class="stroke-dg-gray"
+                x1="541"
+                y1="91.92"
+                x2="541"
+                y2="107.92"
+                stroke-width="1.2"
+                marker-end="url(#mA)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="541"
+                y1="145.92"
+                x2="541"
+                y2="161.92"
+                stroke-width="1.2"
+                marker-end="url(#mA)"
+              ></line>
+              <line
+                class="stroke-dg-amber"
+                x1="166"
+                y1="74.92"
+                x2="427"
+                y2="74.92"
+                stroke-width="1.5"
+                marker-end="url(#mAa)"
+              ></line>
+              <text class="fill-dg-amber-ink" x="254" y="91.92" font-size="10" text-anchor="middle">
+                server renders it,
+              </text>
+              <text
+                class="fill-dg-amber-ink"
+                x="254"
+                y="104.92"
+                font-size="10"
+                text-anchor="middle"
+              >
+                props must serialize
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  subgraph SM["Server modules: 0 KB shipped"]
+    direction TB
+    S1("page.tsx"):::blue
+    S1 --> S2("ProgramHeader.tsx"):::blue
+    S1 --> S3("data/programs.ts"):::blue
+    S2 --> S4("format.ts · icons"):::bluesub
+  end
+  subgraph CM["Client modules: bundled + hydrated"]
+    direction TB
+    C1("SearchInput.tsx<br/>'use client': entry point"):::cyan
+    C1 --> C2("useDebounce.ts<br/>no directive, dragged across anyway"):::amber
+    C1 --> C3("Input.tsx · Spinner.tsx<br/>imported by an entry point = client"):::amber
+  end
+  S1 -->|"the boundary: 'use client'<br/>server renders it, props must serialize"| C1
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style SM fill:#ffffff,stroke:#e0e0e0,color:#0757ba,rx:8px,ry:8px
+  style CM fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef bluesub fill:#d8e8fc,stroke:#d8e8fc,color:#0757ba
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+</pre>
+            </template>
+            <figcaption>
+              "use client" defines where the server hands off, not which component is interactive.
+              The directive marks an entry point into the client module graph: everything reachable
+              from it ships to the browser, directive or not. That downstream import graph is the
+              cost of a boundary, which is why placement is an architectural decision.
+            </figcaption>
+          </figure>
+
+          <p data-content-id="05-client-server-boundaries::p::4">
+            Three mechanical facts complete the picture: <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+          <ul data-content-id="05-client-server-boundaries::ul::1">
+            <li>
+              <strong>Client components still render on the server once.</strong> "Client" doesn't
+              mean "skips SSR": their initial HTML is server-rendered, then hydrated in the browser.
+              What you lose at the boundary isn't the first paint; it's <code>async</code>/<code
+                >await</code
+              >
+              data access, zero-bundle rendering, and everything else in Part A. Two consequences
+              follow. The directive alone never makes a route dynamic: client components are
+              prerendered into the static shell like everything else, and only request-time APIs
+              (<code>cookies()</code>,
+              <code>headers()</code>, <code>searchParams</code>) and uncached data push work to
+              request time (<a href="04-ssr.html#page-cache">§4.4</a>). And the render work is paid
+              twice: hydration runs every client component again in the browser before its handlers
+              attach, while server components are never sent to the browser at all, so a tree that
+              is client from the top repeats all of its rendering on the main thread before the page
+              can respond to input (<a href="11-suspense-streaming.html#streaming-vitals">§11.2</a
+              >).
+            </li>
+            <li>
+              <strong>Props crossing the boundary must be serializable.</strong> The server sends
+              them over the wire: plain objects, arrays, strings, numbers: yes; functions, class
+              instances, DB handles: no. (<a
+                href="https://react.dev/reference/rsc/use-server"
+                target="_blank"
+                rel="noopener"
+                >Server Actions</a
+              >
+              and JSX are the special, allowed exceptions.) If you're fighting serialization errors,
+              the boundary is probably in the wrong place. They also cross in full: props are
+              serialized into the RSC payload (<a href="04-ssr.html#routing">§4.5</a>), which is
+              inlined in the page's HTML on first load, so a client component handed a whole
+              50-field record ships all 50 fields, rendered or not. That is a security matter as
+              well as a size one, because every field is readable in the page source. Pass a client
+              component only the fields it renders; a server component sends only its output.
+            </li>
+            <li>
+              <strong>The dependency arrow points one way.</strong> A client module can't import a
+              server component; importing it would just drag it across and make it client code.
+              Server content gets <em>into</em> client subtrees only by being passed through,
+              already rendered (<a href="#children-pattern">§5.4</a>).
+            </li>
+          </ul>
+
+          <h2 id="what-requires" data-content-id="05-client-server-boundaries::h2::2">
+            5.2 What genuinely requires the client, and what doesn't
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::5">
+            The honest list of things that <em>cannot</em> run on the server is short:
+          </p>
+          <table class="tbl" data-content-id="05-client-server-boundaries::table::1">
+            <thead>
+              <tr>
+                <th>Needs the client</th>
+                <th>Does not need the client</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong>State that changes from user input:</strong>
+                  <code>useState</code>,
+                  <code>useReducer</code>
+                </td>
+                <td>
+                  <strong>Fetching and awaiting data:</strong> that's what server components are
+                  <em>for</em>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Event handlers:</strong>
+                  <code>onClick</code>, <code>onChange</code>,
+                  <code>onSubmit</code>
+                </td>
+                <td>
+                  <strong>Rendering data:</strong> lists, tables, conditionals, formatting, markup
+                  of any complexity
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Effects and lifecycle:</strong>
+                  <a
+                    href="https://react.dev/learn/you-might-not-need-an-effect"
+                    target="_blank"
+                    rel="noopener"
+                    ><code>useEffect</code></a
+                  >
+                  (and it had better not be fetching; <a href="11-suspense-streaming.html">§11</a>)
+                </td>
+                <td>
+                  <strong>Reading route input:</strong>
+                  <code>params</code> and
+                  <a
+                    href="https://nextjs.org/docs/app/api-reference/file-conventions/page"
+                    target="_blank"
+                    rel="noopener"
+                    ><code>searchParams</code></a
+                  >
+                  arrive as page props (<a href="09-server-resolvable-state.html">§9</a>)
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Browser APIs:</strong>
+                  <code>localStorage</code>, observers, media queries,
+                  <code>window</code>
+                </td>
+                <td>
+                  <strong>Composition:</strong> laying out children, choosing variants, mapping data
+                  to components
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>Interactivity hooks:</strong>
+                  <a
+                    href="https://nextjs.org/docs/app/api-reference/functions/use-router"
+                    target="_blank"
+                    rel="noopener"
+                    ><code>useRouter</code></a
+                  >,
+                  <a
+                    href="https://react.dev/reference/react/useOptimistic"
+                    target="_blank"
+                    rel="noopener"
+                    ><code>useOptimistic</code></a
+                  >,
+                  <a
+                    href="https://react.dev/reference/react/useTransition"
+                    target="_blank"
+                    rel="noopener"
+                    ><code>useTransition</code></a
+                  >
+                </td>
+                <td>
+                  <strong>Authorization decisions:</strong> cookie/session reads belong on the
+                  server, with
+                  <code>redirect()</code>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Third-party components</strong> built on any of the above</td>
+                <td>Anything whose <strong>output is the same HTML for the same inputs</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          <p data-content-id="05-client-server-boundaries::p::6">
+            Read the right column again: it's most of every page. That's the empirical reason "use
+            client everywhere" is backwards: the default assumption should be that a component is
+            server-renderable, with the burden of proof on the exception. When a component needs
+            <em>one</em> item from the left column, the answer is not to convert the component; it's
+            to <strong>evict that one item into a leaf</strong> and keep everything else on the
+            server.
+          </p>
+
+          <h2 id="push-down" data-content-id="05-client-server-boundaries::h2::3">
+            5.3 Pushing the boundary down
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::7">
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> The method, applied every time
+            something needs interactivity:
+          </p>
+          <ol data-content-id="05-client-server-boundaries::ol::1">
+            <li>
+              <strong>Name the interaction atoms.</strong> What does the user actually
+              <em>do</em> here? Type in a search box. Click an export button. Open a row menu. Those
+              atoms, not the sections containing them, are your client components.
+            </li>
+            <li>
+              <strong>Extract each atom into its own leaf file.</strong> A <code>SearchInput</code>,
+              an <code>ExportButton</code>, a <code>RowActionsMenu</code>: each with
+              <code>"use client"</code> at the top, each owning exactly its interaction and nothing
+              else.
+            </li>
+            <li>
+              <strong>Keep the structure server-side.</strong> The section, the card, the toolbar
+              row, the table markup: all of it stays server; it renders data, it doesn't handle
+              input.
+            </li>
+            <li>
+              <strong
+                >Where interactivity must <em>wrap</em> content, pass the content through.</strong
+              >
+              A collapsible panel, a dialog, a hover card: the shell is client, but its children
+              arrive server-rendered (<a href="#children-pattern">§5.4</a>).
+            </li>
+          </ol>
+
+          <figure class="diagram" data-content-id="05-client-server-boundaries::diagram::2">
+            <svg
+              viewBox="0 0 720 348"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <text
+                class="fill-dg-red"
+                x="178"
+                y="14"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Boundary at the top: "just add use client"
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="540"
+                y="14"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Boundary at the leaves
+              </text>
+              <line class="stroke-dg-line" x1="360" y1="2" x2="360" y2="346"></line>
+
+              <!-- LEFT: everything client. Right panel is this grid shifted +362. -->
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="58"
+                y="30"
+                width="240"
+                height="272"
+                rx="8"
+                stroke-width="1.5"
+              ></rect>
+              <text class="fill-dg-teal-ink" x="178" y="50" font-size="10.5" text-anchor="middle">
+                page.tsx: "use client"
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-teal"
+                x="74"
+                y="62"
+                width="208"
+                height="40"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-teal-ink" x="178" y="86" font-size="10.5" text-anchor="middle">
+                ReportSection
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-teal"
+                x="74"
+                y="114"
+                width="208"
+                height="58"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-teal-ink" x="178" y="134" font-size="10.5" text-anchor="middle">
+                Toolbar
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="86"
+                y="146"
+                width="86"
+                height="16"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="129"
+                y="154"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                SearchInput
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="184"
+                y="146"
+                width="86"
+                height="16"
+                rx="4"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="227"
+                y="154"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                ExportButton
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-teal"
+                x="74"
+                y="182"
+                width="208"
+                height="106"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-teal-ink" x="178" y="202" font-size="10.5" text-anchor="middle">
+                Table: header, rows, cells,
+              </text>
+              <text class="fill-dg-teal-ink" x="178" y="216" font-size="10.5" text-anchor="middle">
+                formatters, icons, badges…
+              </text>
+              <rect class="fill-dg-teal-soft" x="90" y="232" width="176" height="8" rx="3"></rect>
+              <rect class="fill-dg-teal-soft" x="90" y="248" width="176" height="8" rx="3"></rect>
+              <rect class="fill-dg-teal-soft" x="90" y="264" width="176" height="8" rx="3"></rect>
+              <text class="fill-dg-red" x="178" y="324" font-size="10.5" text-anchor="middle">
+                everything ships &amp; hydrates; the whole tree
+              </text>
+              <text class="fill-dg-red" x="178" y="340" font-size="10.5" text-anchor="middle">
+                gave up async data access for two inputs
+              </text>
+
+              <!-- RIGHT: leaves client; every coordinate = left + 362 -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="420"
+                y="30"
+                width="240"
+                height="272"
+                rx="8"
+                stroke-width="1.5"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="540" y="50" font-size="10.5" text-anchor="middle">
+                page.tsx: server
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                x="436"
+                y="62"
+                width="208"
+                height="40"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="540" y="86" font-size="10.5" text-anchor="middle">
+                ReportSection: async, awaits data
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                x="436"
+                y="114"
+                width="208"
+                height="58"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="540" y="134" font-size="10.5" text-anchor="middle">
+                Toolbar: server markup
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="448"
+                y="146"
+                width="86"
+                height="16"
+                rx="4"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="491"
+                y="154"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                SearchInput ✦
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="546"
+                y="146"
+                width="86"
+                height="16"
+                rx="4"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="589"
+                y="154"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                ExportButton ✦
+              </text>
+              <rect
+                class="fill-dg-white stroke-dg-blue"
+                x="436"
+                y="182"
+                width="208"
+                height="106"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="540" y="202" font-size="10.5" text-anchor="middle">
+                Table: server-rendered rows
+              </text>
+              <rect class="fill-dg-blue-fill" x="452" y="218" width="176" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="452" y="234" width="176" height="8" rx="3"></rect>
+              <rect class="fill-dg-blue-fill" x="452" y="250" width="176" height="8" rx="3"></rect>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="546"
+                y="264"
+                width="86"
+                height="16"
+                rx="4"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal-ink"
+                x="589"
+                y="272"
+                font-size="8.5"
+                text-anchor="middle"
+                dominant-baseline="central"
+              >
+                RowActions ✦
+              </text>
+              <text class="fill-dg-green" x="540" y="324" font-size="10.5" text-anchor="middle">
+                ✦ = the only JS shipped: three small leaves
+              </text>
+              <text class="fill-dg-green" x="540" y="340" font-size="10.5" text-anchor="middle">
+                structure &amp; data render server-side, streamed
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart TB
+  subgraph TP["Boundary at the top"]
+    direction TB
+    G1("page.tsx: 'use client'"):::red
+    G1 --> G2("ReportSection"):::amber
+    G2 --> G3("Toolbar"):::amber
+    G3 --> G4("SearchInput"):::amber
+    G3 --> G5("ExportButton"):::amber
+    G2 --> G6("Table: header, rows, cells,<br/>formatters, icons, badges…"):::amber
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style TP fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+%%split%%
+flowchart TB
+  subgraph LV["Boundary at the leaves"]
+    direction TB
+    L1("page.tsx: server"):::blue
+    L1 --> L2("ReportSection: async, awaits data"):::blue
+    L2 --> L3("Toolbar: server markup"):::blue
+    L3 --> L4("SearchInput ✦"):::cyan
+    L3 --> L5("ExportButton ✦"):::cyan
+    L2 --> L6("Table: server-rendered rows"):::blue
+    L6 --> L7("RowActions ✦"):::cyan
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style LV fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+            </template>
+            <figcaption>
+              Interactivity isolated into leaves. Same page, same interactions; the boundary's
+              position decides how much of the tree pays the client tax: one version ships the whole
+              tree, the other ships three buttons' worth of JavaScript.
+            </figcaption>
+          </figure>
+
+          <p data-content-id="05-client-server-boundaries::p::8">
+            This is also why <strong>no <code>"use client"</code> in the app directory</strong> is
+            the house recommendation.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-very">Very important</span> The app directory is the scaffold:
+            pages, layouts, structure, core content (<a href="03-mental-model.html">§3</a>). If a
+            file in <code>app/</code> carries the directive, the scaffold itself has crossed the
+            boundary, and everything slotted into it goes along. Client code lives in leaf
+            components, imported <em>into</em> the scaffold. Legitimate exceptions exist (<a
+              href="https://nextjs.org/docs/app/api-reference/file-conventions/error"
+              target="_blank"
+              rel="noopener"
+              ><code>error.tsx</code></a
+            >
+            is required to be a client component; a page that is genuinely one interactive surface,
+            like a canvas editor), but each one should be an explicit decision, not a reflex to make
+            a hook error go away.
+          </p>
+
+          <h2 id="children-pattern" data-content-id="05-client-server-boundaries::h2::4">
+            5.4 Getting server content inside client shells
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::9">
+            The pattern that makes leaf boundaries workable:
+            <strong
+              >a client component can't <em>import</em> server components, but it can
+              <em>receive</em> them.</strong
+            >
+            <code>children</code> (and any JSX-valued prop) is rendered on the server first; the
+            client shell receives the finished output and slots it in. The interactive wrapper ships
+            to the browser; its contents don't. <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+
+          <div class="compare" data-content-id="05-client-server-boundaries::compare::1">
+            <div class="bad">
+              <div class="col-label">✕ Wrapper converts its contents</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::19">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">CollapsibleSection.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-com">/* Importing it drags it across the boundary:
+   ActivityFeed is client code now, fetch and all. */</span>
+<span class="tok-kw">import</span> { ActivityFeed } <span class="tok-kw">from</span> <span class="tok-str">"./ActivityFeed"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">CollapsibleSection</span>() {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">true</span>);
+  <span class="tok-kw">return</span> (
+    &lt;section&gt;
+      &lt;button <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(!open)} /&gt;
+      {open &amp;&amp; &lt;<span class="tok-fn">ActivityFeed</span> /&gt;}
+    &lt;/section&gt;
+  );
+}</pre>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Wrapper receives server-rendered children</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::20">
+                <pre
+                  class="code v-good"
+                ><span class="filename">CollapsibleSection.tsx: client shell, knows nothing</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">CollapsibleSection</span>({ children }) {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">true</span>);
+  <span class="tok-kw">return</span> (
+    &lt;section&gt;
+      &lt;button <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(!open)} /&gt;
+      {open &amp;&amp; children}
+    &lt;/section&gt;
+  );
+}</pre>
+              </div>
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::21">
+                <pre
+                  class="code v-good"
+                ><span class="filename">page.tsx: server composes through the shell</span>&lt;<span class="tok-fn">CollapsibleSection</span>&gt;
+  <span class="tok-com">{/* ActivityFeed stays a server component; it
+      fetches, renders, and ships 0 KB of JS; it
+      passes through the shell as HTML. */}</span>
+  &lt;<span class="tok-fn">ActivityFeed</span> <span class="tok-prop">programId</span>={id} /&gt;
+&lt;/<span class="tok-fn">CollapsibleSection</span>&gt;</pre>
+              </div>
+            </div>
+          </div>
+          <p data-content-id="05-client-server-boundaries::p::10">
+            One behavior of this composition is worth being explicit about:
+            <strong
+              ><code>ActivityFeed</code> fetches its data when the page loads, whether or not the
+              section is open.</strong
+            >
+            The server renders every child passed through the shell during the page's render;
+            <code>&#123;open &amp;&amp; children&#125;</code> only controls whether the
+            already-rendered HTML is <em>displayed</em>. Collapsed by default changes nothing: the
+            fetch already happened on the server. Usually that is exactly what you want (opening the
+            section is instant, no spinner), and the cost is one possibly-unused query. But if the
+            requirement is that the fetch must <em>not run until the user opens the section</em>,
+            because the query is expensive or rarely wanted, then by definition the data is being
+            requested in response to an interaction, and interaction-driven fetching is client-side
+            fetching: a client component that queries on open (SWR,
+            <a href="16-dedupe-caching.html#swr-depth">§16.6</a>) behind the same shell. That is a
+            legitimate trade, but make it deliberately: you are exchanging an instant open for a
+            loading state the container now has to absorb.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::11">
+            This slot pattern is the workhorse for every interactive shell: dialogs, sheets, tabs,
+            accordions, tooltips, hover cards. The shell owns open/closed and nothing else; what's
+            <em>inside</em> keeps all its server privileges. It's also the answer to context
+            providers: a <code>ThemeProvider</code> or <code>QueryClientProvider</code> is a client
+            component, but rendered as a thin wrapper around <code>&#123;children&#125;</code> near
+            the root, it converts nothing below it: the children pass through, still server
+            components.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::12">
+            The slot also narrows re-renders. React re-renders a component whenever its parent
+            re-renders, so state held at the top of a client component that imports its subtree
+            re-renders that whole subtree on every change. When the wrapper receives its contents as
+            <code>children</code>
+            instead, React knows they don't need to re-render when the wrapper's own state updates:
+            toggling the section above re-renders the shell and nothing inside it.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span>
+          </p>
+
+          <h2 id="third-party" data-content-id="05-client-server-boundaries::h2::5">
+            5.5 Third-party components and boundary hygiene
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::13">
+            The rest of the category, the housekeeping that keeps boundaries where you put them:
+          </p>
+          <ul data-content-id="05-client-server-boundaries::ul::2">
+            <li>
+              <strong
+                >Wrap third-party interactive components in your own
+                <code>"use client"</code> file.</strong
+              >
+              <span class="chip chip-next">Next.js</span>
+              <span class="chip chip-critical">Critical</span> External UI libraries use state and
+              events throughout, but many don't declare <code>"use client"</code> (it's a bundler
+              convention, not a JS standard; older packages predate it). Importing them from a
+              server component fails or silently misbehaves. One-line wrapper file:
+              <code>"use client"; export &#123; Carousel &#125; from "acme-carousel";</code>. Now it
+              has a declared boundary, and your import graph documents exactly where the client zone
+              starts. Bonus: the wrapper is your seam for swapping the library later (<a
+                href="17-component-breakdown.html"
+                >§17</a
+              >). Worked through with examples in
+              <a href="#internalize-third-party">the subsection below</a>.
+            </li>
+            <li>
+              <strong>Poison-pill your server-only modules.</strong>
+              <span class="chip chip-react">React</span>
+              <span class="chip chip-very">Very important</span>
+              <code>import "server-only"</code> at the top of the data layer (<a
+                href="16-dedupe-caching.html"
+                >§16</a
+              >) turns "someone imported <code>data/programs.ts</code> from a client component" into
+              a build error instead of a leaked API key. <code>client-only</code> exists for the
+              reverse.
+            </li>
+            <li>
+              <strong>Mind the environment variables.</strong> Only <code>NEXT_PUBLIC_*</code> vars
+              exist in client bundles, and all of them are shipped to every visitor. If a boundary
+              move suddenly requires making a variable public, that's the boundary telling you it's
+              in the wrong place. <span class="chip chip-next">Next.js</span>
+              <span class="chip chip-critical">Critical</span>
+            </li>
+            <li>
+              <strong>Don't reach for client hooks to read route input.</strong>
+              <code>params</code> and <code>searchParams</code> arrive as server page props;
+              <code>useParams</code>/<code>useSearchParams</code> in a client page is usually the
+              <em>reason</em> the page went client in the first place (<a
+                href="09-server-resolvable-state.html"
+                >§9</a
+              >). Same for
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/cookies"
+                target="_blank"
+                rel="noopener"
+                >cookies</a
+              >
+              and headers: <code>next/headers</code>, on the server.
+            </li>
+            <li>
+              <strong>Authorization is a server decision.</strong> A guard component that fetches
+              "am I allowed?" after hydration paints the page first and asks permission later. The
+              cookie is on the server; check it in the layout or page and
+              <code>redirect()</code>/<code>notFound()</code> before anything renders.
+              <span class="chip chip-next">Next.js</span>
+              <span class="chip chip-critical">Critical</span>
+            </li>
+          </ul>
+
+          <h3 id="library-leaves" data-content-id="05-client-server-boundaries::h3::1">
+            Design-system components: ship the structure and the leaves separately
+          </h3>
+          <p data-content-id="05-client-server-boundaries::p::14">
+            Everything this chapter says about applications applies with extra force to the
+            <strong>monorepo UI library</strong>, because a library component's boundary decision is
+            made once and inherited by every consumer. The rule:
+            <strong
+              >a library component with interactive parts exposes its non-interactive structure and
+              its interactive leaves as separate components</strong
+            >, so the consuming application gets to place the boundary, not the library.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::15">
+            The canonical mistake is the all-or-nothing component configured through data. A sidebar
+            that takes <code>items=&#123;[&#123; icon, label, onClick &#125;]&#125;</code> is one
+            fused component: it must carry <code>"use client"</code> (it wires handlers), and
+            because <strong>functions cannot cross the server-client boundary as props</strong>, the
+            page that renders it is forced client too, just to be able to define those
+            <code>onClick</code>s. One prop signature has converted two trees.
+          </p>
+
+          <div class="compare" data-content-id="05-client-server-boundaries::compare::2">
+            <div class="bad">
+              <div class="col-label">✕ Fused: configured with data + functions</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::22">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">app layout (forced client)</span><span class="tok-dir">"use client"</span>;
+&lt;<span class="tok-fn">Sidebar</span>
+  <span class="tok-prop">items</span>={[
+    {
+      <span class="tok-prop">icon</span>: &lt;<span class="tok-fn">HomeIcon</span> /&gt;,
+      <span class="tok-prop">label</span>: <span class="tok-str">"Home"</span>,
+      <span class="tok-prop">onClick</span>: () =&gt; router.<span class="tok-fn">push</span>(<span class="tok-str">"/home"</span>),
+    },
+  ]}
+/&gt;</pre>
+                <div class="code-caption">
+                  Here <code>onClick</code> is a function, and functions cannot cross the
+                  server-client boundary, so this layout must be a client component just to describe
+                  its sidebar. The library made the boundary decision for every consumer.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Composed: structure + leaf items</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::23">
+                <pre
+                  class="code v-good"
+                ><span class="filename">app layout (stays server)</span>&lt;<span class="tok-fn">Sidebar</span>&gt;
+  &lt;<span class="tok-fn">SidebarLinkItem</span> <span class="tok-prop">href</span>=<span class="tok-str">"/home"</span> <span class="tok-prop">icon</span>={&lt;<span class="tok-fn">HomeIcon</span> /&gt;}&gt;
+    Home
+  &lt;/<span class="tok-fn">SidebarLinkItem</span>&gt;
+  &lt;<span class="tok-fn">SidebarLinkItem</span> <span class="tok-prop">href</span>=<span class="tok-str">"/reports"</span> <span class="tok-prop">icon</span>={&lt;<span class="tok-fn">BarIcon</span> /&gt;}&gt;
+    Reports
+  &lt;/<span class="tok-fn">SidebarLinkItem</span>&gt;
+
+  <span class="tok-com">{/* The one interactive item is an app-level
+      client leaf that owns its handler (§5.7). */}</span>
+  &lt;<span class="tok-fn">SignOutItem</span> /&gt;
+&lt;/<span class="tok-fn">Sidebar</span>&gt;</pre>
+                <div class="code-caption">
+                  No directive anywhere in this file: the container and link items are server-safe
+                  because navigation is an href, not a click handler. Only the sign-out leaf ships
+                  JavaScript, and it owns its own click.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::16">
+            Inside the library, that means three small files instead of one big one. Note which of
+            them carries the directive, and which do not need it at all:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::1">
+            <pre
+              class="code v-good"
+            ><span class="filename">packages/ui/sidebar/Sidebar.tsx: structure, no directive</span><span class="tok-kw">export function</span> <span class="tok-fn">Sidebar</span>({ children }: { children: React.ReactNode }) {
+  <span class="tok-kw">return</span> &lt;nav <span class="tok-prop">className</span>=<span class="tok-str">"sidebar"</span>&gt;{children}&lt;/nav&gt;;
+}</pre>
+            <div class="code-caption">
+              Pure structure: renders anywhere, server included, and ships nothing.
+            </div>
+          </div>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::2">
+            <pre
+              class="code v-good"
+            ><span class="filename">packages/ui/sidebar/SidebarLinkItem.tsx: navigation, no directive</span><span class="tok-kw">export function</span> <span class="tok-fn">SidebarLinkItem</span>({ href, icon, children }: <span class="tok-fn">SidebarLinkItemProps</span>) {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Link</span> <span class="tok-prop">href</span>={href} <span class="tok-prop">className</span>=<span class="tok-str">"sidebar-item"</span>&gt;
+      {icon}
+      {children}
+    &lt;/<span class="tok-fn">Link</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              Navigation is a link. An href is serializable, so this needs no directive either, and
+              prefetching comes free with the Link (<a href="04-ssr.html#prefetching">§4.5</a>).
+            </div>
+          </div>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::3">
+            <pre
+              class="code v-good"
+            ><span class="filename">packages/ui/sidebar/SidebarButtonItem.tsx: the interactive leaf, own file</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">SidebarButtonItem</span>({ icon, onClick, children }: <span class="tok-fn">SidebarButtonItemProps</span>) {
+  <span class="tok-kw">return</span> (
+    &lt;button <span class="tok-prop">className</span>=<span class="tok-str">"sidebar-item"</span> <span class="tok-prop">onClick</span>={onClick}&gt;
+      {icon}
+      {children}
+    &lt;/button&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              The one part that genuinely needs an event handler, isolated in its own file so that
+              importing the container never drags it across the boundary.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::17">
+            One nuance closes the loop: a server layout still cannot pass <code>onClick</code> to
+            <code>SidebarButtonItem</code> (functions don't cross the boundary), and that is by
+            design. Button-style items get consumed by small app-level client leaves, like the
+            <code>SignOutItem</code> above, that render <code>SidebarButtonItem</code> and own the
+            handler themselves, exactly the self-contained-leaf pattern of
+            <a href="#self-contained">§5.7</a>. The library provides the pieces; the application
+            decides where the client zone starts.
+          </p>
+
+          <h3 id="internalize-third-party" data-content-id="05-client-server-boundaries::h3::2">
+            Internalize third-party components: one wrapper file, one leaf
+          </h3>
+          <p data-content-id="05-client-server-boundaries::p::18">
+            The first bullet above deserves its worked example, because the failure mode is subtle:
+            it is not just that an undeclared third-party component breaks under a server import. It
+            is that importing it <em>directly</em> from your own components makes
+            <strong>every composite that touches it</strong> a client component, layout, labels,
+            help text and all, and every component composing <em>those</em> composites after it.
+          </p>
+
+          <div class="compare" data-content-id="05-client-server-boundaries::compare::3">
+            <div class="bad">
+              <div class="col-label">✕ Imported directly: the composite goes client</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::24">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">ProgramPicker.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> Select <span class="tok-kw">from</span> <span class="tok-str">"react-select"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramPicker</span>({ programs }) {
+  <span class="tok-kw">return</span> (
+    &lt;div&gt;
+      &lt;<span class="tok-fn">Label</span>&gt;Program&lt;/<span class="tok-fn">Label</span>&gt;
+      &lt;<span class="tok-fn">Select</span> <span class="tok-prop">options</span>={<span class="tok-fn">toOptions</span>(programs)} /&gt;
+      &lt;<span class="tok-fn">HelpText</span>&gt;Pick one to continue.&lt;/<span class="tok-fn">HelpText</span>&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  Because <code>react-select</code> is interactive, this entire composite goes
+                  client: the layout, the label, the help text. Every component that embeds
+                  <code>ProgramPicker</code> inherits the same fate.
+                </div>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ Internalized: the third-party part is the leaf</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::25">
+                <pre
+                  class="code v-good"
+                ><span class="filename">ui/Select.tsx, then ProgramPicker.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export</span> { <span class="tok-kw">default as</span> Select } <span class="tok-kw">from</span> <span class="tok-str">"react-select"</span>;</pre>
+                <div class="code-caption">
+                  The third-party component is internalized once, behind one internal client file:
+                  this wrapper is the leaf, and nothing else needs the directive.
+                </div>
+              </div>
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::26">
+                <pre
+                  class="code v-good"
+                ><span class="filename">ProgramPicker.tsx: no directive</span><span class="tok-kw">import</span> { Select } <span class="tok-kw">from</span> <span class="tok-str">"@/ui/Select"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramPicker</span>({ programs }) {
+  <span class="tok-kw">return</span> (
+    &lt;div&gt;
+      &lt;<span class="tok-fn">Label</span>&gt;Program&lt;/<span class="tok-fn">Label</span>&gt;
+      &lt;<span class="tok-fn">Select</span> <span class="tok-prop">options</span>={<span class="tok-fn">toOptions</span>(programs)} /&gt;
+      &lt;<span class="tok-fn">HelpText</span>&gt;Pick one to continue.&lt;/<span class="tok-fn">HelpText</span>&gt;
+    &lt;/div&gt;
+  );
+}</pre>
+                <div class="code-caption">
+                  The composite stays a server component; only the internalized Select ships
+                  JavaScript. The wrapper is also the single seam for theming or replacing the
+                  library later.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h2 id="searchparams-boundary" data-content-id="05-client-server-boundaries::h2::6">
+            5.6 Client components that read the URL get their own Suspense boundary
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::19">
+            One boundary case is mechanical enough to deserve its own pattern: it sits exactly at
+            the intersection of this chapter and
+            <a href="09-server-resolvable-state.html">§9</a> (the URL as state). A client component
+            that calls
+            <a
+              href="https://nextjs.org/docs/app/api-reference/functions/use-search-params"
+              target="_blank"
+              rel="noopener"
+              ><code>useSearchParams()</code></a
+            >
+            <strong>must render inside a <code>&lt;Suspense&gt;</code> boundary.</strong>
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::20">
+            Why: search params are <em>per-request data</em>. While Next.js prerenders the static
+            shell of a page, there is no request, so the value genuinely does not exist yet, and a
+            client component that insists on reading it from the browser has to be able to suspend
+            until it does. What the boundary buys, concretely:
+          </p>
+          <ul data-content-id="05-client-server-boundaries::ul::3">
+            <li>
+              <strong>The shell stays static.</strong> The rest of the page prerenders and streams
+              normally; only the reader of the search params waits for request time.
+            </li>
+            <li>
+              <strong>The bailout is scoped.</strong> Without a local boundary, the
+              client-side-rendering bailout climbs to the nearest ancestor boundary, often deopting
+              the <em>entire page</em> to client rendering to accommodate one filter input. With
+              one, the "dynamic hole" is exactly the size of the leaf.
+            </li>
+            <li>
+              <strong>The build passes under PPR.</strong> With
+              <a
+                href="https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents"
+                target="_blank"
+                rel="noopener"
+                ><code>cacheComponents</code></a
+              >, a request-time read outside a Suspense boundary isn't a deopt; it's an error. The
+              boundary is how you declare "this part is dynamic, on purpose."
+            </li>
+          </ul>
+          <p data-content-id="05-client-server-boundaries::p::21">
+            Because forgetting the wrapper is easy and the failure is confusing, make the boundary
+            part of the component itself; consumers should never need to remember it:
+          </p>
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::4">
+            <pre
+              class="code v-good"
+            ><span class="filename">SearchInput.tsx: the boundary is part of the component's public shape</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">SearchInput</span>(props: <span class="tok-fn">SearchInputProps</span>) {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">SearchInputSkeleton</span> /&gt;}&gt;
+      &lt;<span class="tok-fn">SearchInputInner</span> {...props} /&gt;
+    &lt;/<span class="tok-fn">Suspense</span>&gt;
+  );
+}
+
+<span class="tok-com">// Only the inner component reads the URL, so only it ever suspends.</span>
+<span class="tok-kw">function</span> <span class="tok-fn">SearchInputInner</span>(props: <span class="tok-fn">SearchInputProps</span>) {
+  <span class="tok-kw">const</span> params = <span class="tok-fn">useSearchParams</span>();
+  <span class="tok-com">// …</span>
+}</pre>
+            <div class="code-caption">
+              The exported component bakes its own <code>Suspense</code> boundary in, so no call
+              site can forget it. The fallback mirrors the input's geometry (same reserved space,
+              <a href="10-containers-content-shifting.html">§10</a>), so nothing shifts when it
+              resolves.
+            </div>
+          </div>
+          <p data-content-id="05-client-server-boundaries::p::22">
+            Two clarifications to keep the pattern honest. First, this applies to the
+            <em>client</em> read: a server page reading <code>searchParams</code> from its props
+            doesn't need this; the page is simply dynamic at that point, which is
+            <a href="09-server-resolvable-state.html">§9</a>'s territory. Reach for the client read
+            only in leaves that <em>write</em> the URL and need the live value interactively (filter
+            inputs, sort toggles). Second, <code>useParams</code> and <code>usePathname</code> don't
+            require this: route params and pathname are knowable from the route structure; it's
+            specifically the query string that is per-request. See it in action in
+            <a href="11-suspense-streaming.html#refetch">§11.5</a>'s worked example, where the
+            boundary also carries an explanatory comment.
+          </p>
+
+          <h2 id="self-contained" data-content-id="05-client-server-boundaries::h2::7">
+            5.7 Encapsulation in practice: the self-contained button
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::23">
+            Everything this chapter has argued comes to a point in one concrete pattern. The purest
+            expression of "push the boundary down" is an interactive leaf that
+            <strong>owns its entire interaction</strong>: the click, the pending state, the call to
+            the server, and any UI the interaction spawns.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span> Nothing above it participates, which is
+            precisely what lets everything above it stay a server component.
+          </p>
+
+          <div class="compare" data-content-id="05-client-server-boundaries::compare::4">
+            <div class="bad">
+              <div class="col-label">✕ The page owns the interaction</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::27">
+                <pre
+                  class="code v-bad"
+                ><span class="filename">app/programs/[id]/page.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-com">/* One button's mechanics hoisted the whole
+   page into the client. */</span>
+<span class="tok-kw">export default function</span> <span class="tok-fn">ProgramPage</span>() {
+  <span class="tok-kw">const</span> [isPublishing, setPublishing] =
+    <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">ProgramHeader</span>&gt;
+      &lt;<span class="tok-fn">Button</span>
+        <span class="tok-prop">loading</span>={isPublishing}
+        <span class="tok-prop">onClick</span>={<span class="tok-kw">async</span> () =&gt; {
+          <span class="tok-fn">setPublishing</span>(<span class="tok-kw">true</span>);
+          <span class="tok-kw">await</span> api.<span class="tok-fn">publish</span>(programId);
+          <span class="tok-fn">setPublishing</span>(<span class="tok-kw">false</span>);
+          <span class="tok-fn">refetchProgram</span>();
+        }}
+      &gt;
+        Publish
+      &lt;/<span class="tok-fn">Button</span>&gt;
+    &lt;/<span class="tok-fn">ProgramHeader</span>&gt;
+  );
+}</pre>
+              </div>
+            </div>
+            <div class="good">
+              <div class="col-label">✓ The leaf owns the interaction</div>
+
+              <div class="snippet" data-content-id="05-client-server-boundaries::snippet::28">
+                <pre
+                  class="code v-good"
+                ><span class="filename">app/programs/[id]/page.tsx</span><span class="tok-com">/* Server component: no "use client",
+   no handlers, no loading flags. */</span>
+<span class="tok-kw">export default async function</span> <span class="tok-fn">ProgramPage</span>(
+  { params }
+) {
+  <span class="tok-kw">const</span> { id } = <span class="tok-kw">await</span> params;
+  <span class="tok-kw">const</span> program = <span class="tok-kw">await</span> <span class="tok-fn">getProgram</span>(id);
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">ProgramHeader</span> <span class="tok-prop">program</span>={program}&gt;
+      &lt;<span class="tok-fn">PublishButton</span> <span class="tok-prop">programId</span>={id} /&gt;
+    &lt;/<span class="tok-fn">ProgramHeader</span>&gt;
+  );
+}</pre>
+              </div>
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::24">
+            The button itself is small, boring, and completely portable. It calls a server action,
+            and <code>useTransition</code> gives it a pending flag for the duration: its loading
+            state, owned locally, exactly as the loading doctrine demands (<a
+              href="11-suspense-streaming.html#no-own-loading"
+              >§11.3</a
+            >; a <em>pending interaction</em> indicator on the control is the legitimate kind of
+            local loading state; it reserves no content space and replaces nothing):
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::5">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/program/PublishButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useTransition } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-com">/* Yes, a client component can import a server action. The "use server"
+   module doesn't pull server code into the bundle: the client receives a
+   typed reference, and calling it becomes a network request the framework
+   manages. This is the one import that crosses the boundary by design. */</span>
+<span class="tok-kw">import</span> { publishProgram } <span class="tok-kw">from</span> <span class="tok-str">"@/actions/programs"</span>;
+
+<span class="tok-com">/* The entire interaction lives here: the click, the pending state, and the
+   call to the server. Nothing above this component knows any of it exists. */</span>
+<span class="tok-kw">export function</span> <span class="tok-fn">PublishButton</span>({ programId }: { programId: <span class="tok-kw">string</span> }) {
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Button</span>
+      <span class="tok-prop">loading</span>={isPending}
+      <span class="tok-prop">onClick</span>={() =&gt;
+        <span class="tok-fn">startTransition</span>(<span class="tok-kw">async</span> () =&gt; {
+          <span class="tok-com">/* Actions return results rather than throwing across the network:
+             respond to the failure right where the interaction lives. */</span>
+          <span class="tok-kw">const</span> { error } = <span class="tok-kw">await</span> <span class="tok-fn">publishProgram</span>(programId);
+          <span class="tok-kw">if</span> (error) toast.<span class="tok-fn">error</span>(error);
+        })
+      }
+    &gt;
+      Publish
+    &lt;/<span class="tok-fn">Button</span>&gt;
+  );
+}</pre>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::25">
+            Pause on that import, because it's the part people don't believe: a
+            <em>client</em> component imported a <em>server</em> function and called it in a click
+            handler. That is exactly what server actions are for. The
+            <code>"use server"</code> directive turns the module's exports into references the
+            client can hold; importing one adds no server code to the bundle, and invoking it makes
+            a typed, framework-managed request to the server (the imports that are
+            <em>forbidden</em> across the boundary are server components and
+            <code>server-only</code> modules, per <a href="#what-it-means">§5.1</a>). So the
+            boundary can sit at the button and the mutation still runs where it belongs: no API
+            route, no fetch wrapper, no client-side secret handling.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::26">
+            The same rule covers everything an interaction spawns.
+            <strong
+              >A dialog opened by a button lives inside the button component that opens it</strong
+            >, as do popovers, dropdown menus, drawers, and every other floating element.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span> The open/closed state is interaction
+            state; it belongs to the leaf. The moment the dialog's state lives in the page, the page
+            is client, and every sibling of that dialog pays for one confirmation prompt.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::27">
+            Encapsulating the dialog also hands you a bundle win for free: since the dialog is
+            invisible until its button is clicked, its JavaScript has no business in the
+            first-render bundle. Load it with
+            <a href="https://nextjs.org/docs/app/guides/lazy-loading" target="_blank" rel="noopener"
+              ><code>next/dynamic</code></a
+            >
+            and render it conditionally: the chunk downloads on first open, and until then the page
+            carries only the button (<a href="07-first-render-js.html">§7</a>'s subject, met here in
+            its most common form):
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::6">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/program/DeleteProgramButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> dynamic <span class="tok-kw">from</span> <span class="tok-str">"next/dynamic"</span>;
+
+<span class="tok-com">/* The dialog's JavaScript isn't needed until the button is clicked, so it
+   doesn't belong in the first-render bundle (§7). next/dynamic splits it
+   into its own chunk, fetched on demand. */</span>
+<span class="tok-kw">const</span> ConfirmDialog = <span class="tok-fn">dynamic</span>(() =&gt;
+  <span class="tok-kw">import</span>(<span class="tok-str">"@/components/dialogs/ConfirmDialog"</span>).<span class="tok-fn">then</span>((m) =&gt; m.ConfirmDialog)
+);
+
+<span class="tok-com">/* The dialog is an implementation detail of the button that opens it. It
+   mounts here; the page never knows a dialog exists. */</span>
+<span class="tok-kw">export function</span> <span class="tok-fn">DeleteProgramButton</span>({ programId }: { programId: <span class="tok-kw">string</span> }) {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">Button</span> <span class="tok-prop">variant</span>=<span class="tok-str">"danger"</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">true</span>)}&gt;Delete&lt;/<span class="tok-fn">Button</span>&gt;
+
+      <span class="tok-com">{/* Mounted only once opened, so the chunk loads on first click. */}</span>
+      {open &amp;&amp; (
+        &lt;<span class="tok-fn">ConfirmDialog</span>
+          <span class="tok-prop">open</span>
+          <span class="tok-prop">onOpenChange</span>={setOpen}
+          <span class="tok-prop">title</span>=<span class="tok-str">"Delete this program?"</span>
+          <span class="tok-prop">onConfirm</span>={() =&gt; <span class="tok-fn">deleteProgram</span>(programId)}
+        /&gt;
+      )}
+    &lt;/&gt;
+  );
+}</pre>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::28">
+            Look at the wire count. The parent hands each of these components an <code>id</code>:
+            identity, the one prop that's always legitimate (<a href="15-minimize-the-wires.html"
+              >§15</a
+            >). That is the entire contract. No <code>onPublish</code>, no
+            <code>isPublishing</code>, no <code>dialogOpen</code>, no refetch callback. Which raises
+            the obvious question: when the action finishes and the page's data is stale,
+            <em>who tells the parent?</em>
+          </p>
+
+          <h2 id="refresh" data-content-id="05-client-server-boundaries::h2::8">
+            5.8 Refreshing the parent without wiring it to the child
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::29">
+            Two honest answers exist, and the difference between them is most of this guide's thesis
+            in miniature.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::30">
+            <strong>Approach 1: a refetch context.</strong> Wrap the region in a provider that owns
+            the query and exposes its re-execute function; the button calls
+            <code>useRefetch()</code> and stays ignorant of who actually refires:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::7">
+            <pre
+              class="code v-warn"
+            ><span class="filename">The context approach: workable, but note what it costs</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">const</span> { refetch } = <span class="tok-fn">useRefetch</span>();
+
+<span class="tok-kw">return</span> (
+  &lt;<span class="tok-fn">Button</span>
+    <span class="tok-prop">loading</span>={isPending}
+    <span class="tok-prop">onClick</span>={() =&gt;
+      <span class="tok-fn">startTransition</span>(<span class="tok-kw">async</span> () =&gt; {
+        <span class="tok-kw">await</span> <span class="tok-fn">publishProgram</span>(programId);
+        <span class="tok-fn">refetch</span>();
+      })
+    }
+  &gt;
+    Publish
+  &lt;/<span class="tok-fn">Button</span>&gt;
+);</pre>
+            <div class="code-caption">
+              Inside the button: no prop threading, and no knowledge of who the parent is.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::31">
+            This is genuinely better than drilling an <code>onSuccess</code> callback through three
+            layers: the intermediate components stay clean. But look at what it presumes:
+            <em>someone above is fetching in client land</em>, or there would be no refetch to
+            offer. The provider and the query pull the boundary back up the tree, client-rendering a
+            region to solve a problem the platform already solves. Acceptable inside a genuinely
+            client island (see the SWR variant below); the wrong default for a page.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::32">
+            <strong>Approach 2: the server is the source of truth.</strong>
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span> The mutation already runs on the
+            server; let the server decide what's stale. The action invalidates the data it changed,
+            Next.js re-renders the server components that read that data, and a fresh RSC payload
+            (<a href="04-ssr.html#routing">§4.5</a>) streams back and merges in place. Nobody calls
+            anybody:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::8">
+            <pre
+              class="code v-good"
+            ><span class="filename">actions/programs.ts</span><span class="tok-dir">"use server"</span>;
+<span class="tok-kw">import</span> { updateTag } <span class="tok-kw">from</span> <span class="tok-str">"next/cache"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">publishProgram</span>(id: <span class="tok-kw">string</span>) {
+  <span class="tok-kw">try</span> {
+    <span class="tok-kw">await</span> db.program.<span class="tok-fn">update</span>({ <span class="tok-prop">where</span>: { id }, <span class="tok-prop">data</span>: { <span class="tok-prop">status</span>: <span class="tok-str">"published"</span> } });
+  } <span class="tok-kw">catch</span> (e) {
+    <span class="tok-com">/* Returned, not thrown: the client handler decides how to surface it
+       (the toast in §5.7). */</span>
+    <span class="tok-kw">return</span> { <span class="tok-prop">error</span>: <span class="tok-str">"Could not publish the program. Please try again."</span> };
+  }
+
+  <span class="tok-com">/* The server is the source of truth. Invalidating the tag re-renders every
+     server component whose data carried it; the parent page updates without
+     ever being told to. revalidatePath() is the coarser equivalent, and
+     router.refresh() covers mutations that didn't go through an action. */</span>
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${id}`</span>);
+  <span class="tok-kw">return</span> {};
+}</pre>
+          </div>
+
+          <figure class="diagram" data-content-id="05-client-server-boundaries::diagram::3">
+            <svg
+              viewBox="0 0 720 194"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="mB"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <text class="fill-dg-muted" x="360" y="10" font-size="9.5" text-anchor="middle">
+                renders the leaf
+              </text>
+              <text class="fill-dg-muted" x="360" y="23" font-size="9.5" text-anchor="middle">
+                one serializable prop
+              </text>
+
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="14"
+                y="4"
+                width="260"
+                height="64"
+                rx="8"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="144"
+                y="30"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Server component parent
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="144"
+                y="48"
+                font-size="9.5"
+                text-anchor="middle"
+              >
+                getProgram(id), tagged 'program-42'
+              </text>
+
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="446"
+                y="4"
+                width="260"
+                height="64"
+                rx="8"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal"
+                x="576"
+                y="30"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Client leaf: PublishButton
+              </text>
+              <text class="fill-dg-teal" x="576" y="48" font-size="9.5" text-anchor="middle">
+                owns the click and its pending state
+              </text>
+
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="446"
+                y="124"
+                width="260"
+                height="64"
+                rx="8"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="576"
+                y="150"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Server action
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="576"
+                y="168"
+                font-size="9.5"
+                text-anchor="middle"
+              >
+                mutates, then updateTag('program-42')
+              </text>
+
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="14"
+                y="124"
+                width="260"
+                height="64"
+                rx="8"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-green-ink"
+                x="144"
+                y="150"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Fresh RSC payload
+              </text>
+              <text class="fill-dg-green" x="144" y="168" font-size="9.5" text-anchor="middle">
+                streamed back over the same request
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="278"
+                y1="36"
+                x2="442"
+                y2="36"
+                stroke-width="1.5"
+                marker-end="url(#mB)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="576"
+                y1="72"
+                x2="576"
+                y2="120"
+                stroke-width="1.5"
+                marker-end="url(#mB)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="442"
+                y1="156"
+                x2="278"
+                y2="156"
+                stroke-width="1.5"
+                marker-end="url(#mB)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="144"
+                y1="120"
+                x2="144"
+                y2="72"
+                stroke-width="1.5"
+                marker-end="url(#mB)"
+              ></line>
+
+              <text class="fill-dg-muted" x="564" y="90" font-size="9.5" text-anchor="end">
+                onClick:
+              </text>
+              <text class="fill-dg-muted" x="564" y="103" font-size="9.5" text-anchor="end">
+                publishProgram(id)
+              </text>
+              <text class="fill-dg-muted" x="156" y="90" font-size="9.5">parent re-renders</text>
+              <text class="fill-dg-muted" x="156" y="103" font-size="9.5">
+                fresh data, no reload
+              </text>
+              <text class="fill-dg-muted" x="360" y="176" font-size="9.5" text-anchor="middle">
+                updateTag
+              </text>
+              <text class="fill-dg-muted" x="360" y="189" font-size="9.5" text-anchor="middle">
+                re-renders every reader
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  P("Server component parent<br/>getProgram(id), tagged 'program-42'"):::blue
+  B("PublishButton: client leaf<br/>owns the click and its pending state"):::cyan
+  A("Server action<br/>mutates, then updateTag('program-42')"):::green
+  P -->|"renders the leaf · one serializable prop"| B
+  B -->|"onClick: publishProgram(id)"| A
+  A -->|"fresh RSC payload, streamed back<br/>every reader of the tag re-renders"| P
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+            </template>
+            <figcaption>
+              The mutation cycle with zero wires. The parent renders the button with one prop; the
+              button calls the action; the action invalidates the tag; every server component that
+              read the tagged data re-renders and streams back as a fresh RSC payload. The button
+              never learns what re-rendered, and the parent never learns a mutation happened: the
+              data is simply current again.
+            </figcaption>
+          </figure>
+
+          <p data-content-id="05-client-server-boundaries::p::33">
+            <strong>Reads follow the exact same principle</strong>: the URL plays the role the cache
+            tag played. A search input doesn't call an <code>onSearch</code> prop; it writes its
+            query param and lets the route re-render:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::9">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/table/SearchInput.tsx (inner; see §5.6 for the baked-in boundary)</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">function</span> <span class="tok-fn">SearchInputInner</span>() {
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">const</span> searchParams = <span class="tok-fn">useSearchParams</span>();
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">SearchField</span>
+      <span class="tok-prop">onChange</span>={(value: <span class="tok-kw">string</span>) =&gt; {
+        <span class="tok-kw">const</span> params = <span class="tok-kw">new</span> <span class="tok-fn">URLSearchParams</span>(searchParams);
+        <span class="tok-kw">if</span> (value) params.<span class="tok-fn">set</span>(<span class="tok-str">"q"</span>, value);
+        <span class="tok-kw">else</span> params.<span class="tok-fn">delete</span>(<span class="tok-str">"q"</span>);
+
+        <span class="tok-com">/* A client-side transition to the same route: the server page
+           re-renders with the new searchParams and streams fresh rows into
+           the table. The input doesn't know a table exists; the table
+           doesn't know the input exists. The URL is the only wire. */</span>
+        router.<span class="tok-fn">replace</span>(<span class="tok-str">`?${params.toString()}`</span>);
+      }}
+    /&gt;
+  );
+}</pre>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::34">
+            This is the pattern <a href="11-suspense-streaming.html#refetch">§11.5</a>'s worked
+            example builds out in full (with the transition-based stale indicator), and
+            <a href="09-server-resolvable-state.html">§9</a> makes the general case for the URL as
+            state. Notice what the two halves share:
+            <strong
+              >the leaf writes to shared infrastructure (the cache, the URL) and the parent
+              re-renders because its <em>inputs</em> changed</strong
+            >, never because a child called it. That is also §15's core rule, seen from the boundary
+            side.
+          </p>
+
+          <h3 id="swr-refresh" data-content-id="05-client-server-boundaries::h3::3">
+            When the parent is legitimately client: the key is the contract
+          </h3>
+          <p data-content-id="05-client-server-boundaries::p::35">
+            Sometimes the parent has earned its <code>"use client"</code>, and the canonical case is
+            UI that <strong>doesn't exist until the user does something</strong>. A drawer that
+            slides open off a row click, a details popover, a preview panel: none of these are on
+            the page when the server renders it, so their content can never ride the first response.
+            When they mount, after the interaction, they fetch client-side, and
+            <code>useSWR</code> is the right tool. The encapsulation pattern survives intact; only
+            the shared infrastructure changes. SWR's cache is keyed, and
+            <strong>the key replaces the callback</strong>:
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span>
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::10">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/program/ProgramDrawer.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> useSWR <span class="tok-kw">from</span> <span class="tok-str">"swr"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramDrawer</span>({ programId, onClose }: <span class="tok-fn">ProgramDrawerProps</span>) {
+  <span class="tok-kw">const</span> { data: program, isLoading } = <span class="tok-fn">useSWR</span>(
+    [<span class="tok-str">"program"</span>, programId],
+    () =&gt; <span class="tok-fn">fetchProgram</span>(programId)
+  );
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Drawer</span> <span class="tok-prop">onClose</span>={onClose}&gt;
+      <span class="tok-com">{/* Loading ⊥ data ⊥ empty, handled per §11.6; elided here. */}</span>
+      &lt;<span class="tok-fn">ProgramDetails</span> <span class="tok-prop">program</span>={program} <span class="tok-prop">isLoading</span>={isLoading} /&gt;
+      &lt;<span class="tok-fn">PublishButton</span> <span class="tok-prop">programId</span>={programId} /&gt;
+    &lt;/<span class="tok-fn">Drawer</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              This component is legitimately client: it opens after an interaction, so the server's
+              first render never contains it, and its data is necessarily fetched after mount. It
+              fetches by key, and passes the button an id (identity, nothing else), exactly as the
+              server version did.
+            </div>
+          </div>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::11">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/program/PublishButton.tsx (SWR flavor)</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { mutate } <span class="tok-kw">from</span> <span class="tok-str">"swr"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">PublishButton</span>({ programId }: { programId: <span class="tok-kw">string</span> }) {
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Button</span>
+      <span class="tok-prop">loading</span>={isPending}
+      <span class="tok-prop">onClick</span>={() =&gt;
+        <span class="tok-fn">startTransition</span>(<span class="tok-kw">async</span> () =&gt; {
+          <span class="tok-kw">await</span> <span class="tok-fn">publishProgram</span>(programId);
+          <span class="tok-kw">await</span> <span class="tok-fn">mutate</span>([<span class="tok-str">"program"</span>, programId]);
+        })
+      }
+    &gt;
+      Publish
+    &lt;/<span class="tok-fn">Button</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              The button revalidates the key when its mutation lands. Every subscriber of that key
+              refires on its own; the button holds no reference to the parent, receives no refetch
+              callback, and works under any parent that uses the same key.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::36">
+            Server tag, URL param, SWR key: three spellings of one idea. The leaf and the parent
+            agree on a <em>name</em> for the data, and communicate by invalidating the name. The
+            refetch mechanics live in the infrastructure (<a href="16-dedupe-caching.html">§16</a>),
+            not in a callback prop, so the boundary stays at the leaf no matter which spelling the
+            page uses.
+          </p>
+
+          <h2 id="god-components" data-content-id="05-client-server-boundaries::h2::9">
+            5.9 The God component: one boundary to lose everything
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::37">
+            This is the shape client-first codebases fall into, and it inverts several of this
+            chapter's rules at once. Put a
+            <code>"use client"</code> component (or its more respectable-looking cousins, a provider
+            or a <code>useXManager()</code> hook) at the top of a tree, and have it do three jobs:
+            <strong>fetch the data, own the UI state, and dispense the callbacks</strong>, flowing
+            all of it down through props and context:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::12">
+            <pre
+              class="code v-bad"
+            ><span class="filename">The shape to fear: three jobs in one hook</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">useProgramsManager</span>() {
+  <span class="tok-kw">const</span> [programs, setPrograms] = <span class="tok-fn">useState</span>&lt;<span class="tok-fn">Program</span>[]&gt;();
+  <span class="tok-kw">const</span> [isLoading, setIsLoading] = <span class="tok-fn">useState</span>(<span class="tok-kw">true</span>);
+  <span class="tok-kw">const</span> [filters, setFilters] = <span class="tok-fn">useState</span>&lt;<span class="tok-fn">Filters</span>&gt;(DEFAULT_FILTERS);
+  <span class="tok-kw">const</span> [selectedId, setSelectedId] = <span class="tok-fn">useState</span>&lt;<span class="tok-kw">string</span> | <span class="tok-kw">null</span>&gt;(<span class="tok-kw">null</span>);
+  <span class="tok-kw">const</span> [isSaving, setIsSaving] = <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+
+  <span class="tok-fn">useEffect</span>(() =&gt; {
+    <span class="tok-com">/* Fetch #1 of the tree: nothing below renders content until this lands. */</span>
+    <span class="tok-fn">fetchPrograms</span>(filters).<span class="tok-fn">then</span>((data) =&gt; {
+      <span class="tok-fn">setPrograms</span>(data);
+      <span class="tok-fn">setIsLoading</span>(<span class="tok-kw">false</span>);
+    });
+  }, [filters]);
+
+  <span class="tok-kw">async function</span> <span class="tok-fn">saveProgram</span>(input: <span class="tok-fn">ProgramInput</span>) { <span class="tok-com">/* … */</span> }
+  <span class="tok-kw">async function</span> <span class="tok-fn">deleteProgram</span>(id: <span class="tok-kw">string</span>) { <span class="tok-com">/* … */</span> }
+
+  <span class="tok-kw">return</span> {
+    programs, isLoading,
+    filters, setFilters,
+    selectedId, setSelectedId,
+    isSaving, saveProgram, deleteProgram,
+  };
+}</pre>
+            <div class="code-caption">
+              Three jobs in one hook: it fetches, it owns everyone's UI state, and it defines
+              everyone's callbacks. Every consumer below becomes a client component wired to this
+              one object's shape.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::38">
+            That's the hook spelling. The same problem shows up as a component just as often: a page
+            or container that fetches everything in sight, holds state it never reads, and threads
+            all of it down through layers that are nothing but couriers:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::13">
+            <pre
+              class="code v-bad"
+            ><span class="filename">app/programs/page.tsx: the component spelling</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export default function</span> <span class="tok-fn">ProgramsPage</span>() {
+  <span class="tok-com">/* Fetches #1, #2, and #3, none of which the page itself renders. It is
+     collecting cargo on behalf of components two and three levels down. */</span>
+  <span class="tok-kw">const</span> { data: programs, isLoading } = <span class="tok-fn">useSWR</span>(<span class="tok-str">"/api/programs"</span>, fetcher);
+  <span class="tok-kw">const</span> { data: me } = <span class="tok-fn">useSWR</span>(<span class="tok-str">"/api/me"</span>, fetcher);
+  <span class="tok-kw">const</span> { data: orgs } = <span class="tok-fn">useSWR</span>(<span class="tok-str">"/api/organizations"</span>, fetcher);
+
+  <span class="tok-com">/* State the page holds only so it can hand it to descendants. The page
+     never filters anything and never selects anything. */</span>
+  <span class="tok-kw">const</span> [filters, setFilters] = <span class="tok-fn">useState</span>&lt;<span class="tok-fn">Filters</span>&gt;(DEFAULT_FILTERS);
+  <span class="tok-kw">const</span> [selectedId, setSelectedId] = <span class="tok-fn">useState</span>&lt;<span class="tok-kw">string</span> | <span class="tok-kw">null</span>&gt;(<span class="tok-kw">null</span>);
+
+  <span class="tok-com">/* Every layer below is a courier. SectionLayout doesn't use `user` or
+     `orgs`; the toolbar doesn't select; the table hands `selectedId` on
+     down to Row, which hands it to Cell. Boxes carrying boxes. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">SectionLayout</span> <span class="tok-prop">user</span>={me} <span class="tok-prop">orgs</span>={orgs}&gt;
+      &lt;<span class="tok-fn">ProgramsToolbar</span>
+        <span class="tok-prop">user</span>={me}
+        <span class="tok-prop">filters</span>={filters}
+        <span class="tok-prop">onFiltersChange</span>={setFilters}
+      /&gt;
+      &lt;<span class="tok-fn">ProgramsTable</span>
+        <span class="tok-prop">rows</span>={programs}
+        <span class="tok-prop">isLoading</span>={isLoading}
+        <span class="tok-prop">filters</span>={filters}
+        <span class="tok-prop">selectedId</span>={selectedId}
+        <span class="tok-prop">onSelect</span>={setSelectedId}
+        <span class="tok-prop">onDelete</span>={(id) =&gt; <span class="tok-fn">deleteProgram</span>(id)}
+      /&gt;
+    &lt;/<span class="tok-fn">SectionLayout</span>&gt;
+  );
+}</pre>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::39">
+            Read the page's own render: it uses <em>none</em> of what it gathered. Every fetch,
+            every piece of state, every callback exists on behalf of someone else: the page is a
+            warehouse, and <code>SectionLayout</code>, <code>ProgramsToolbar</code>, and
+            <code>ProgramsTable</code> are its delivery routes (the same coupling
+            <a href="15-minimize-the-wires.html#cost">§15.1</a> takes apart, surfacing here as a
+            boundary problem). And the threading doesn't stop where the snippet does:
+            <code>selectedId</code> rides through <code>ProgramsTable</code> into
+            <code>Row</code> into <code>Cell</code>, coupling four signatures to one piece of state
+            that exactly one of them reads.
+          </p>
+
+          <p data-content-id="05-client-server-boundaries::p::40">
+            Call this what it is: a <strong>God component</strong>. It is hazardous in a way
+            ordinary bad code isn't, because the damage isn't local. The
+            <code>"use client"</code> sits at the top, so the module graph (<a href="#what-it-means"
+              >§5.1</a
+            >) drags <em>the entire subtree</em> across the boundary: every section, table, row, and
+            cell below it is client-rendered now, whether it has an event handler or not. And that
+            means the App Router's server-first machinery isn't just unused down there. It is
+            <strong>literally unavailable</strong>:
+          </p>
+          <ul data-content-id="05-client-server-boundaries::ul::4">
+            <li>
+              <strong>No server components below it.</strong> An <code>async</code> component can't
+              render under a client parent (only pass <em>through</em> one, via slots,
+              <a href="#children-pattern">§5.4</a>, which this shape never uses because it imports
+              everything it renders). Under partial prerendering that also makes the static shell
+              coarse: the subtree can hold no async server component inside a Suspense boundary of
+              its own, so server data reaches it only as a promise a server component above it
+              started and passed down, read with <code>use()</code> (<a
+                href="11-suspense-streaming.html#promises-as-props"
+                >§11.2</a
+              >).
+            </li>
+            <li>
+              <strong>No first-paint content, no cached content.</strong> The data loads after
+              hydration, so the first response is a shell: nothing to stream (<a
+                href="11-suspense-streaming.html#streaming"
+                >§11.2</a
+              >), nothing but that shell for the route cache to keep (<a
+                href="04-ssr.html#page-cache"
+                >§4.4</a
+              >). Every visitor re-pays every fetch, forever.
+            </li>
+            <li>
+              <strong>The timing problems return.</strong> Content depends on request ordering
+              again: waterfalls (<a href="14-blocking-requests.html#client">§14.4</a>), nested
+              spinners (<a href="04-ssr.html#simplicity">§4.2</a>), layout shift as each answer
+              lands (<a href="10-containers-content-shifting.html">§10</a>).
+            </li>
+            <li>
+              <strong>Maximum wiring.</strong> Every consumer is coupled to the manager's return
+              shape; every new feature threads more props and callbacks through components that
+              don't use them. This half of the autopsy, the coupling half, is
+              <a href="15-minimize-the-wires.html#callbacks">§15.4</a>'s subject.
+            </li>
+            <li>
+              <strong>Refactor gravity.</strong> Children written against the manager's context
+              can't be lifted out or rendered on the server without rewriting them, so the cheapest
+              place to add feature N+1 is inside the God component, which is exactly how it grows.
+            </li>
+          </ul>
+
+          <figure class="diagram" data-content-id="05-client-server-boundaries::diagram::4">
+            <svg
+              viewBox="0 0 720 306"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="mC"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-gray"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <text
+                class="fill-dg-red"
+                x="178"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                One client boundary at the top
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="542"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Server tree, client leaf
+              </text>
+              <line class="stroke-dg-line" x1="360" y1="2" x2="360" y2="304"></line>
+
+              <!-- LEFT: god tree -->
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="58"
+                y="26"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-red"
+                x="178"
+                y="42"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                "use client": ProgramsManager
+              </text>
+              <text class="fill-dg-red" x="178" y="56" font-size="9" text-anchor="middle">
+                fetches + UI state + callbacks, all in one
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="58"
+                y="92"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal"
+                x="178"
+                y="108"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                SectionLayout
+              </text>
+              <text class="fill-dg-teal" x="178" y="122" font-size="9" text-anchor="middle">
+                client, dragged in by the import graph
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="58"
+                y="158"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal"
+                x="178"
+                y="174"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                ProgramsTable
+              </text>
+              <text class="fill-dg-teal" x="178" y="188" font-size="9" text-anchor="middle">
+                client, waits for props from the top
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="58"
+                y="224"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal"
+                x="178"
+                y="240"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                PublishButton
+              </text>
+              <text class="fill-dg-teal" x="178" y="254" font-size="9" text-anchor="middle">
+                client, handed onSave it didn't ask for
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="178"
+                y1="70"
+                x2="178"
+                y2="88"
+                stroke-width="1.5"
+                marker-end="url(#mC)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="178"
+                y1="136"
+                x2="178"
+                y2="154"
+                stroke-width="1.5"
+                marker-end="url(#mC)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="178"
+                y1="202"
+                x2="178"
+                y2="220"
+                stroke-width="1.5"
+                marker-end="url(#mC)"
+              ></line>
+              <text class="fill-dg-red" x="190" y="82" font-size="9.5">props + callbacks</text>
+              <text class="fill-dg-red" x="190" y="148" font-size="9.5">props + callbacks</text>
+              <text class="fill-dg-red" x="190" y="214" font-size="9.5">props + callbacks</text>
+
+              <text
+                class="fill-dg-red"
+                x="178"
+                y="286"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                client-rendered from the root:
+              </text>
+              <text
+                class="fill-dg-red"
+                x="178"
+                y="300"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                streaming, caching, actions: all foreclosed
+              </text>
+
+              <!-- RIGHT: server tree -->
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="422"
+                y="26"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="542"
+                y="42"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Page: server
+              </text>
+              <text class="fill-dg-blue-ink-soft" x="542" y="56" font-size="9" text-anchor="middle">
+                async: awaits tagged data, streams HTML
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="422"
+                y="92"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="542"
+                y="108"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                SectionLayout: server
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="542"
+                y="122"
+                font-size="9"
+                text-anchor="middle"
+              >
+                zero JavaScript shipped
+              </text>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="422"
+                y="158"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-blue-ink"
+                x="542"
+                y="174"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                ProgramsTable: server
+              </text>
+              <text
+                class="fill-dg-blue-ink-soft"
+                x="542"
+                y="188"
+                font-size="9"
+                text-anchor="middle"
+              >
+                rows rendered as HTML on the server
+              </text>
+              <rect
+                class="fill-dg-teal-soft stroke-dg-teal"
+                x="422"
+                y="224"
+                width="240"
+                height="40"
+                rx="7"
+                stroke-width="1.5"
+              ></rect>
+              <text
+                class="fill-dg-teal"
+                x="542"
+                y="240"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                PublishButton: client leaf
+              </text>
+              <text class="fill-dg-teal" x="542" y="254" font-size="9" text-anchor="middle">
+                owns its click, pending state, and dialog
+              </text>
+
+              <line
+                class="stroke-dg-gray"
+                x1="542"
+                y1="70"
+                x2="542"
+                y2="88"
+                stroke-width="1.5"
+                marker-end="url(#mC)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="542"
+                y1="136"
+                x2="542"
+                y2="154"
+                stroke-width="1.5"
+                marker-end="url(#mC)"
+              ></line>
+              <line
+                class="stroke-dg-gray"
+                x1="542"
+                y1="202"
+                x2="542"
+                y2="220"
+                stroke-width="1.5"
+                marker-end="url(#mC)"
+              ></line>
+              <text class="fill-dg-green" x="530" y="82" font-size="9.5" text-anchor="end">
+                children
+              </text>
+              <text class="fill-dg-green" x="530" y="148" font-size="9.5" text-anchor="end">
+                children
+              </text>
+              <text class="fill-dg-green" x="530" y="214" font-size="9.5" text-anchor="end">
+                children
+              </text>
+
+              <text
+                class="fill-dg-green"
+                x="542"
+                y="286"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                server renders everything it can;
+              </text>
+              <text
+                class="fill-dg-green"
+                x="542"
+                y="300"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                the only JavaScript is the leaf
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart TB
+  subgraph GD["One client boundary at the top"]
+    direction TB
+    D1("'use client': ProgramsManager<br/>fetches + UI state + callbacks, all in one"):::red
+    D1 -->|"props + callbacks"| D2("SectionLayout<br/>client, dragged in by the import graph"):::amber
+    D2 -->|"props + callbacks"| D3("ProgramsTable<br/>client, waits for props from the top"):::amber
+    D3 -->|"props + callbacks"| D4("PublishButton<br/>client, handed onSave it didn't ask for"):::amber
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style GD fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+%%split%%
+flowchart TB
+  subgraph LF["Server tree, client leaf"]
+    direction TB
+    K1("Page: server<br/>async: awaits tagged data, streams HTML"):::blue
+    K1 -->|children| K2("SectionLayout: server<br/>zero JavaScript shipped"):::blue
+    K2 -->|children| K3("ProgramsTable: server<br/>rows rendered as HTML on the server"):::blue
+    K3 -->|children| K4("PublishButton: client leaf ✦<br/>owns its click, pending state, and dialog"):::cyan
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style LF fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef cyan fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+</pre>
+            </template>
+            <figcaption>
+              The same four components, two architectures. Left: one <code>"use client"</code> at
+              the top converts the whole tree; every box below it is client because of where it
+              <em>sits</em>, not what it <em>does</em>, and data/state/callbacks all flow top to
+              bottom. Right: the boundary is at the one component that needs it; everything above
+              streams as HTML and communicates with the leaf through the cache and the URL (<a
+                href="#refresh"
+                >§5.8</a
+              >).
+            </figcaption>
+          </figure>
+
+          <p data-content-id="05-client-server-boundaries::p::41">
+            The fix is <em>not</em> to split the God component into three smaller gods. It's to
+            invert the direction of everything it does: data flows down as
+            <strong>rendered HTML</strong> instead of props (<a href="#push-down">§5.3</a>),
+            interactions live in <strong>self-contained leaves</strong> instead of dispensed
+            callbacks (<a href="#self-contained">§5.7</a>), and staleness flows through
+            <strong>the cache and the URL</strong> instead of refetch functions (<a href="#refresh"
+              >§5.8</a
+            >). Each child stops being a puppet of the manager and becomes a component again.
+          </p>
+
+          <h2 id="server-actions" data-content-id="05-client-server-boundaries::h2::10">
+            5.10 Server actions and the HTTP middleman
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::42">
+            <a href="#self-contained">§5.7</a>'s button called a server action and moved on. It is
+            worth stopping on what that server action actually is, because it is the single biggest
+            lever for pulling mutations back across the boundary, and the reason the dozens of
+            pass-through proxy handlers a client-first app accumulates (<a
+              href="22-anatomy-client-first-app.html#pattern-1"
+              >§22</a
+            >) are unnecessary.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::43">
+            A server action is a <strong>typed remote procedure call</strong>. When you mark an
+            async function <code>"use server"</code>, the bundler splits it out of the client graph,
+            leaves a reference in its place, and the framework generates an endpoint for it. Calling
+            it from the client serializes the arguments, sends them to that endpoint, runs the
+            function on the server, and serializes the result back. You write an ordinary function
+            call; the framework does the transport. Because the function's signature is the
+            contract, the types flow from the component to the server and back with no schema to
+            hand-maintain and no client to keep in sync. The API surface (the directive,
+            <code>useActionState</code>, <code>useFormStatus</code>, <code>&lt;Form&gt;</code>) is
+            catalogued in <a href="23-new-primitives.html#actions">§23.2</a> and the form-side flow
+            gets <a href="#forms">§5.11</a>; what matters here is the architecture.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-critical">Critical</span>
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::44">
+            The reason it matters beyond ergonomics is what you <strong>lose</strong> when you put
+            an HTTP layer you own between the UI and the data.
+          </p>
+
+          <figure class="diagram" data-content-id="05-client-server-boundaries::diagram::5">
+            <svg
+              viewBox="0 0 720 282"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <defs>
+                <marker
+                  id="a5d"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-green-ink"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+                <marker
+                  id="a5p"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    class="stroke-dg-amber"
+                    d="M 2.5 1.5 L 8 5 L 2.5 8.5"
+                    fill="none"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </marker>
+              </defs>
+              <text
+                class="fill-dg-green-ink"
+                x="180"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Server action: direct
+              </text>
+              <text
+                class="fill-dg-amber"
+                x="540"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Proxy route: HTTP middlemen
+              </text>
+              <line class="stroke-dg-line" x1="360" y1="2" x2="360" y2="278"></line>
+              <rect
+                class="fill-dg-blue-soft stroke-dg-blue"
+                x="40"
+                y="32"
+                width="280"
+                height="42"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-blue-ink" x="180" y="50" font-size="10" text-anchor="middle">
+                Client form
+              </text>
+              <text class="fill-dg-blue-ink-soft" x="180" y="64" font-size="9" text-anchor="middle">
+                action=&#123;archiveProgram&#125;
+              </text>
+              <line
+                class="stroke-dg-green-ink"
+                x1="180"
+                y1="74"
+                x2="180"
+                y2="102"
+                stroke-width="1.5"
+                marker-end="url(#a5d)"
+              ></line>
+              <text class="fill-dg-green-ink-soft" x="192" y="91" font-size="9">
+                one typed call
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green-ink"
+                x="40"
+                y="106"
+                width="280"
+                height="42"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-green-ink" x="180" y="124" font-size="10" text-anchor="middle">
+                Server Function
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="180"
+                y="138"
+                font-size="9"
+                text-anchor="middle"
+              >
+                "use server", runs in-process
+              </text>
+              <line
+                class="stroke-dg-green-ink"
+                x1="180"
+                y1="148"
+                x2="180"
+                y2="176"
+                stroke-width="1.5"
+                marker-end="url(#a5d)"
+              ></line>
+              <text class="fill-dg-green-ink-soft" x="192" y="165" font-size="9">direct call</text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green-ink"
+                x="40"
+                y="180"
+                width="280"
+                height="48"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-green-ink" x="180" y="199" font-size="10" text-anchor="middle">
+                Prisma / your service
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="180"
+                y="214"
+                font-size="9"
+                text-anchor="middle"
+              >
+                not-found, forbidden: distinct + typed
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="180"
+                y="266"
+                font-size="10"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                One boundary. End-to-end types.
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="400"
+                y="32"
+                width="280"
+                height="38"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="540" y="55" font-size="9.5" text-anchor="middle">
+                Client: fetch("/api/proxy/...")
+              </text>
+              <line
+                class="stroke-dg-amber"
+                x1="540"
+                y1="70"
+                x2="540"
+                y2="92"
+                stroke-width="1.5"
+                marker-end="url(#a5p)"
+              ></line>
+              <text class="fill-dg-amber-ink-soft" x="552" y="85" font-size="9">HTTP hop</text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="400"
+                y="96"
+                width="280"
+                height="34"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="540" y="117" font-size="9.5" text-anchor="middle">
+                Next.js API route (proxy)
+              </text>
+              <line
+                class="stroke-dg-amber"
+                x1="540"
+                y1="130"
+                x2="540"
+                y2="152"
+                stroke-width="1.5"
+                marker-end="url(#a5p)"
+              ></line>
+              <text class="fill-dg-amber-ink-soft" x="552" y="145" font-size="9">HTTP hop</text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="400"
+                y="156"
+                width="280"
+                height="34"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="540" y="177" font-size="9.5" text-anchor="middle">
+                Upstream service
+              </text>
+              <line
+                class="stroke-dg-amber"
+                x1="540"
+                y1="190"
+                x2="540"
+                y2="212"
+                stroke-width="1.5"
+                marker-end="url(#a5p)"
+              ></line>
+              <text class="fill-dg-amber-ink-soft" x="552" y="205" font-size="9">HTTP</text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="400"
+                y="216"
+                width="280"
+                height="34"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-amber-ink" x="540" y="237" font-size="9.5" text-anchor="middle">
+                Database
+              </text>
+              <text
+                class="fill-dg-amber"
+                x="540"
+                y="262"
+                font-size="10"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Types lost at every hop;
+              </text>
+              <text
+                class="fill-dg-amber"
+                x="540"
+                y="276"
+                font-size="10"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                + network errors, timeouts.
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart LR
+  subgraph DI["Server action: direct"]
+    direction LR
+    X1("Client form<br/>action = archiveProgram"):::blue
+    X1 -->|"one typed call"| X2("Server Function<br/>'use server', runs in-process"):::green
+    X2 -->|"direct call"| X3("Prisma / your service<br/>not-found, forbidden: distinct + typed"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style DI fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+%%split%%
+flowchart LR
+  subgraph PX["Proxy route: HTTP middlemen"]
+    direction LR
+    Y1("Client: fetch('/api/proxy/…')"):::amber
+    Y1 -->|"HTTP hop"| Y2("Next.js API route (proxy)"):::amber
+    Y2 -->|"HTTP hop"| Y3("Upstream service"):::amber
+    Y3 -->|HTTP| Y4("Database"):::amber
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style PX fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+</pre>
+            </template>
+            <figcaption>
+              The same mutation, two architectures. A server action is one typed boundary from the
+              client straight to your data, so distinct failures stay distinct and the types hold
+              end to end. Funnel it through proxy API routes and each HTTP hop flattens your errors
+              into status codes and adds its own failure modes: network, timeout, serialization.
+              Fewer middlemen, fewer things to handle.
+            </figcaption>
+          </figure>
+
+          <p data-content-id="05-client-server-boundaries::p::45">
+            When a server action reaches your data directly, through Prisma or a service SDK, a
+            failure is a typed value you handle precisely: the record does not exist, the user is
+            not allowed, a constraint failed, each one distinct and catchable at the call site.
+            Route that same mutation through a Next.js API route that proxies to another HTTP
+            service (the proxy pattern from
+            <a href="22-anatomy-client-first-app.html#pattern-1">§22</a>) and every one of those
+            distinct failures is flattened into a status code on the way out and reconstituted on
+            the way back. You also inherit a second set of failure modes that have nothing to do
+            with your domain: network errors, timeouts, retries, serialization mismatches. Each
+            middleman is one more place the types are lost and one more surface of errors the caller
+            has to account for.
+          </p>
+
+          <h3 id="actions-orm" data-content-id="05-client-server-boundaries::h3::4">
+            The direct version: the ORM inside the action
+          </h3>
+          <p data-content-id="05-client-server-boundaries::p::46">
+            Server actions are built for this. The ordinary Prisma pattern (and it works the same
+            with any ORM or query builder) is to use the client <em>directly inside the action</em>:
+            no API between the interaction and the data at all. That buys latency (one process, no
+            serialization hops), flexibility (select exactly the fields this action needs, nothing
+            more), and above all a <strong>private error surface</strong>: the failure cases are
+            enumerated and handled here, in context, for this one interaction, instead of being
+            designed to satisfy a hundred other callers of a shared endpoint.
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::14">
+            <pre
+              class="code v-good"
+            ><span class="filename">app/programs/actions.ts - Prisma, no API in between</span><span class="tok-dir">"use server"</span>;
+<span class="tok-kw">import</span> { prisma } <span class="tok-kw">from</span> <span class="tok-str">"@/lib/db"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">archiveProgram</span>(id: number) {
+  <span class="tok-kw">const</span> program = <span class="tok-kw">await</span> prisma.program.<span class="tok-fn">findUnique</span>({
+    <span class="tok-prop">where</span>: { id },
+    <span class="tok-com">// Just the fields THIS action needs to decide.</span>
+    <span class="tok-prop">select</span>: { id: <span class="tok-kw">true</span>, status: <span class="tok-kw">true</span> },
+  });
+
+  <span class="tok-com">/* null is a domain answer, not a status code: the row
+     does not exist. Name the failure for this interaction
+     and return it in the type. */</span>
+  <span class="tok-kw">if</span> (!program) <span class="tok-kw">return</span> { error: <span class="tok-str">"This program no longer exists."</span> };
+  <span class="tok-kw">if</span> (program.status === <span class="tok-str">"archived"</span>) <span class="tok-kw">return</span> {};
+
+  <span class="tok-kw">await</span> prisma.program.<span class="tok-fn">update</span>({
+    <span class="tok-prop">where</span>: { id },
+    <span class="tok-prop">data</span>: { status: <span class="tok-str">"archived"</span> },
+  });
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${id}`</span>);
+  <span class="tok-kw">return</span> {};
+}</pre>
+            <div class="code-caption">
+              The return type is inferred, so <code>&#123; error &#125;</code> flows to the button
+              in <a href="#self-contained">§5.7</a> with no schema to maintain. A
+              <code>null</code> from <code>findUnique</code> can mean exactly one thing, and the
+              action decides what this interaction should do about it.
+            </div>
+          </div>
+
+          <h3 id="actions-central-api" data-content-id="05-client-server-boundaries::h3::5">
+            The centralized API, called directly: still fine
+          </h3>
+          <p data-content-id="05-client-server-boundaries::p::47">
+            None of this outlaws a dedicated backend. If a centralized API layer exists (other
+            consumers, another team, another runtime), calling it <em>directly from the action</em>
+            is a perfectly good architecture; the action becomes the adapter that narrows generic
+            HTTP semantics into this interaction's domain answers. What you give up, and should give
+            up knowingly, is precision. Compare the error surface:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::15">
+            <pre
+              class="code v-good"
+            ><span class="filename">app/programs/actions.ts - centralized API, called directly</span><span class="tok-dir">"use server"</span>;
+<span class="tok-kw">export async function</span> <span class="tok-fn">archiveProgram</span>(id: number) {
+  <span class="tok-kw">const</span> res = <span class="tok-kw">await</span> <span class="tok-fn">fetch</span>(<span class="tok-str">`${API_URL}/programs/${id}/archive`</span>, {
+    <span class="tok-prop">method</span>: <span class="tok-str">"POST"</span>,
+    <span class="tok-prop">headers</span>: <span class="tok-fn">authHeaders</span>(),
+  });
+
+  <span class="tok-com">/* One status code, several possible truths. 404: the
+     program is gone? the route moved in the last deploy?
+     the resource was renamed? The action has to guess,
+     and the response body's type is whatever we assert. */</span>
+  <span class="tok-kw">if</span> (res.status === <span class="tok-str">404</span>) <span class="tok-kw">return</span> { error: <span class="tok-str">"This program no longer exists."</span> };
+  <span class="tok-kw">if</span> (!res.ok) <span class="tok-kw">return</span> { error: <span class="tok-str">"Could not archive the program."</span> };
+
+  <span class="tok-fn">updateTag</span>(<span class="tok-str">`program-${id}`</span>);
+  <span class="tok-kw">return</span> {};
+}</pre>
+            <div class="code-caption">
+              Same interaction through a shared endpoint. The endpoint's shape and error conventions
+              serve every caller it has, so they can never be tailored to this one; a
+              <code>404</code> is ambiguous in ways <code>findUnique</code> returning
+              <code>null</code> never is, and type safety ends at the HTTP boundary.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::48">
+            Be precise about what kind of step down this is: for a single application, the
+            centralized API is <strong>a step down on the platform side</strong>, not a wrong
+            architecture. The HTTP boundary erases types, so the contract has to be rebuilt by hand:
+            the platform now needs a <strong>standardized error and response protocol</strong> that
+            every endpoint follows and every caller parses, purely so the calling logic can
+            understand <em>exactly what happened</em> (not-found vs forbidden vs conflict vs
+            validation) and respond appropriately. That protocol is real, ongoing engineering, and
+            it is the thing <code>findUnique</code> returning a typed <code>null</code> gives you
+            for free.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::49">
+            And the centralized API has real merit where the organization calls for it: in polyglot
+            repos, or wherever business logic must be shared across many products and runtimes, one
+            backend serving them all is often the right call, and the protocol work is simply its
+            price. Worth remembering even then:
+            <strong>centralizing business logic does not require an HTTP wire.</strong> A shared
+            server-side package imported by every app that needs it centralizes the code while
+            keeping the types, and it's often the better first reach when all the consumers are
+            TypeScript. So the gradient reads: the ORM inside the action is the optimum for an app
+            that owns its data; the centralized API is more platform work, taken on for
+            organizational reasons that are often good ones. The kicker is the
+            <strong>proxy</strong> (your own API route forwarding to the real backend): the worst of
+            both worlds. It pays the full protocol-and-types cost of the HTTP layer
+            <em>and</em> adds a hop of latency and a second error surface, while providing nothing
+            the direct call doesn't.
+          </p>
+
+          <figure class="diagram" data-content-id="05-client-server-boundaries::diagram::6">
+            <svg
+              viewBox="0 0 720 258"
+              xmlns="http://www.w3.org/2000/svg"
+              font-family="Inter, system-ui, sans-serif"
+            >
+              <text
+                class="fill-dg-ink"
+                x="360"
+                y="12"
+                font-size="10.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                Every middleman multiplies the error surface, and hides the layer beneath it
+              </text>
+
+              <!-- LAYER 1: the ORM -->
+              <text
+                class="fill-dg-green-ink"
+                x="12"
+                y="48"
+                font-size="10.5"
+                font-weight="500"
+                dominant-baseline="central"
+              >
+                1 · the data layer
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="12"
+                y="61"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                (the ORM, direct)
+              </text>
+              <rect
+                class="fill-dg-green-soft stroke-dg-green"
+                x="190"
+                y="32"
+                width="200"
+                height="44"
+                rx="6"
+              ></rect>
+              <text
+                class="fill-dg-green-ink"
+                x="202"
+                y="47"
+                font-size="8.5"
+                dominant-baseline="central"
+              >
+                null, or the record?
+              </text>
+              <text
+                class="fill-dg-green-ink"
+                x="202"
+                y="61"
+                font-size="8.5"
+                dominant-baseline="central"
+              >
+                allowed, readonly, or invalid input?
+              </text>
+              <text
+                class="fill-dg-green-ink-soft"
+                x="402"
+                y="54"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                a handful of cases: typed, distinct, exhaustive
+              </text>
+
+              <!-- LAYER 2: + one HTTP API -->
+              <text
+                class="fill-dg-amber-ink"
+                x="12"
+                y="118"
+                font-size="10.5"
+                font-weight="500"
+                dominant-baseline="central"
+              >
+                2 · + an HTTP API
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="12"
+                y="131"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                (types end at the wire)
+              </text>
+              <rect
+                class="fill-dg-amber-soft stroke-dg-amber"
+                x="190"
+                y="94"
+                width="340"
+                height="58"
+                rx="6"
+              ></rect>
+              <text
+                class="fill-dg-amber-ink"
+                x="202"
+                y="108"
+                font-size="8.5"
+                dominant-baseline="central"
+              >
+                everything above, plus:
+              </text>
+              <text
+                class="fill-dg-amber-ink"
+                x="202"
+                y="122"
+                font-size="8.5"
+                dominant-baseline="central"
+              >
+                network error · timeout · 404: bad route, or missing record?
+              </text>
+              <text
+                class="fill-dg-amber-ink"
+                x="202"
+                y="136"
+                font-size="8.5"
+                dominant-baseline="central"
+              >
+                unparseable JSON · unexpected shape · a status with no body
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="542"
+                y="123"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                every case now arrives as
+              </text>
+              <text
+                class="fill-dg-amber-ink-soft"
+                x="542"
+                y="136"
+                font-size="9"
+                dominant-baseline="central"
+              >
+                untyped bytes to re-interpret
+              </text>
+
+              <!-- LAYER 3: + a proxy -->
+              <text
+                class="fill-dg-red"
+                x="12"
+                y="196"
+                font-size="10.5"
+                font-weight="500"
+                dominant-baseline="central"
+              >
+                3 · + a proxy
+              </text>
+              <text class="fill-dg-red" x="12" y="209" font-size="9" dominant-baseline="central">
+                (a layer that hides layers)
+              </text>
+              <rect
+                class="fill-dg-red-soft stroke-dg-red"
+                x="190"
+                y="170"
+                width="490"
+                height="58"
+                rx="6"
+              ></rect>
+              <text class="fill-dg-red" x="202" y="184" font-size="8.5" dominant-baseline="central">
+                everything above, doubled: two networks, two timeout budgets, two JSON contracts,
+                plus:
+              </text>
+              <text class="fill-dg-red" x="202" y="198" font-size="8.5" dominant-baseline="central">
+                did the proxy fail, or the upstream? whose 500 is this? whose 404?
+              </text>
+              <text class="fill-dg-red" x="202" y="212" font-size="8.5" dominant-baseline="central">
+                translate the upstream's codes through, or pass them along blind?
+              </text>
+              <text
+                class="fill-dg-red"
+                x="360"
+                y="252"
+                font-size="9.5"
+                text-anchor="middle"
+                font-weight="500"
+              >
+                each layer widens the surface and blurs the one beneath: more cases, less type
+                safety
+              </text>
+            </svg>
+
+            <template data-mermaid>
+              <pre>flowchart TB
+  E1("1 · the data layer, direct<br/>null or the record? allowed, readonly, invalid?<br/>a handful of cases: typed, distinct, exhaustive"):::green
+  E1 --> E2("2 · + an HTTP API<br/>everything above + network errors, timeouts, ambiguous 404s,<br/>unparseable JSON, unexpected shapes, statuses with no body"):::amber
+  E2 --> E3("3 · + a proxy<br/>everything above doubled + whose failure? whose 500?<br/>translate codes through, or pass them blind?"):::red
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+</pre>
+            </template>
+            <figcaption>
+              The conditional surface a caller must handle, layer by layer. Against the data layer
+              directly, the cases are few, typed, and distinct: a <code>null</code>, a permission, a
+              validation error, each individually addressable. Add one HTTP layer and every one of
+              those cases must be re-encoded into status codes and JSON and re-interpreted on the
+              other side, alongside a whole new family of failures the wire itself invents. Add a
+              proxy and the surface roughly doubles again while going opaque: the caller can no
+              longer even tell <em>which layer</em> failed without forensics. This compounding is
+              precisely the thing the App Router, and Next.js generally, set out to eliminate: run
+              the logic next to the data (<a href="#actions-orm">above</a>), and the surface stays
+              at row one.
+            </figcaption>
+          </figure>
+
+          <p data-content-id="05-client-server-boundaries::p::50">
+            Step back far enough and a deeper point comes into view. The HTTP API between a UI and
+            its data is not just a cost to be managed; it is
+            <strong>exactly the thing this architecture was built to eliminate</strong>. Server
+            components and server actions exist to bring the data layer and the business logic to
+            where they are used, directly at the UI layer: the component awaits the query, the
+            action runs the mutation, and the rendered result is the contract (<a
+              href="04-ssr.html#api-is-html"
+              >§4.2</a
+            >: the API is your HTML). <strong>The UI is your API.</strong> That reframes the
+            centralization question too: if business logic must be shared across products, one way
+            to share it is not a data API at all, but <em>microfrontends</em>: centrally owned,
+            data-connected components that other apps compose in. What crosses that boundary is
+            finished, typed UI rather than raw JSON, which makes it a dramatically more type-safe
+            API surface than a data layer. The honest trade is flexibility: the moment a consumer is
+            not React (a mobile app, a partner integration, another stack), the component stops
+            being consumable and the data API earns its place back.
+          </p>
+
+          <div
+            class="callout callout-voice"
+            data-content-id="05-client-server-boundaries::callout::1"
+          >
+            <div class="callout-title">Fewer middlemen</div>
+
+            <p>
+              The principle is blunt. Use server actions that talk to your real backend services
+              directly, rather than proxying mutations through Next.js API routes on the same app.
+              Every HTTP hop you remove is type safety you keep, latency you save, and a class of
+              errors you no longer have to handle. And once the mutation lands, the parent refreshes
+              through the cache, not a callback (<a href="#refresh">§5.8</a>,
+              <a href="16-dedupe-caching.html#server">§16.2</a>), so the write stays as decoupled as
+              the read.
+            </p>
+          </div>
+
+          <h2 id="forms" data-content-id="05-client-server-boundaries::h2::11">
+            5.11 Forms and actions, end to end
+          </h2>
+          <p data-content-id="05-client-server-boundaries::p::51">
+            If a server action is a typed remote procedure call, the natural way to invoke one is a
+            form, and React 19 and Next.js have quietly rebuilt the entire form pipeline around that
+            idea. The pieces are the <code>action</code> prop, <code>useActionState</code>,
+            <code>useFormStatus</code>, and Next's <code>&lt;Form&gt;</code> component; each one
+            deletes a piece of the form code that used to be written by hand.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::52">
+            Start with the <code>action</code> prop.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-critical">Critical</span> In React 19 a form's
+            <code>action</code> can be a <em>function</em>, and when the user submits, React calls
+            it with the form's <code>FormData</code>. That single change retires the whole
+            <code>onSubmit</code> ritual: no <code>preventDefault()</code>, no reading fields into
+            state, no hand-rolled <code>fetch</code>, no <code>isSubmitting</code> flag. And when
+            the function is a <em>server action</em>, submitting the form <em>is</em> the RPC of
+            <a href="#server-actions">§5.10</a>: fields go in as arguments, the typed result comes
+            back. Because the wiring is declarative, it also works before hydration: submit early
+            and the browser posts natively, and Next replays the submission into the action, so a
+            slow connection degrades to a normal form instead of a dead button.
+          </p>
+          <p data-content-id="05-client-server-boundaries::p::53">
+            Next question: where does the action's <em>result</em> live? That is
+            <code>useActionState</code>.
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span> It wraps the action and hands back
+            three things: the last result, a bound action to give the form, and a pending flag. The
+            action's return value (the <code>&#123; error &#125;</code> result shape of
+            <a href="#self-contained">§5.7</a>) simply <em>becomes state</em>, which is exactly
+            where a validation message wants to be:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::16">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/programs/CreateProgramForm.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useActionState } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-kw">import</span> { createProgram } <span class="tok-kw">from</span> <span class="tok-str">"@/app/programs/actions"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">CreateProgramForm</span>() {
+  <span class="tok-kw">const</span> [result, formAction, isPending] = <span class="tok-fn">useActionState</span>(createProgram, <span class="tok-kw">null</span>);
+  <span class="tok-kw">return</span> (
+    &lt;form <span class="tok-prop">action</span>={formAction}&gt;
+      &lt;input <span class="tok-prop">name</span>=<span class="tok-str">"name"</span> <span class="tok-prop">required</span> <span class="tok-prop">disabled</span>={isPending} /&gt;
+      {result?.error &amp;&amp; &lt;<span class="tok-fn">FieldError</span>&gt;{result.error}&lt;/<span class="tok-fn">FieldError</span>&gt;}
+      &lt;<span class="tok-fn">SubmitButton</span>&gt;Create program&lt;/<span class="tok-fn">SubmitButton</span>&gt;
+    &lt;/form&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              The whole submit lifecycle in one hook: the action runs on the server, its return
+              value lands in <code>result</code>, and the error renders inline on the next line.
+              Count what is absent: no <code>onSubmit</code>, no <code>fetch</code>, no submitting
+              flag, no state to reset.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::54">
+            The submit button is deliberately not written inline, because pending state is where
+            forms usually grow wires.
+            <a
+              href="https://react.dev/reference/react-dom/hooks/useFormStatus"
+              target="_blank"
+              rel="noopener"
+              ><code>useFormStatus</code></a
+            >
+            <span class="chip chip-react">React</span>
+            <span class="chip chip-very">Very important</span> lets a leaf component read the status
+            of the <em>form it happens to be inside</em>, with no props and no context of ours:
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::17">
+            <pre
+              class="code v-good"
+            ><span class="filename">ui/SubmitButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useFormStatus } <span class="tok-kw">from</span> <span class="tok-str">"react-dom"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">SubmitButton</span>({ children }: { children: <span class="tok-fn">ReactNode</span> }) {
+  <span class="tok-com">// The status of the nearest enclosing &lt;form&gt;, read like context.</span>
+  <span class="tok-kw">const</span> { pending } = <span class="tok-fn">useFormStatus</span>();
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Button</span> <span class="tok-prop">type</span>=<span class="tok-str">"submit"</span> <span class="tok-prop">disabled</span>={pending} <span class="tok-prop">loading</span>={pending}&gt;
+      {children}
+    &lt;/<span class="tok-fn">Button</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              Write this once in the ui package and every form in the app gets a correct submit
+              button by composition: it disables and spins during any submission, with zero wiring
+              from the form above it. This is <a href="15-minimize-the-wires.html">§15</a>'s
+              argument in form clothing. The one rule: it must render <em>inside</em> the form,
+              because the hook reads the nearest enclosing one.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::55">
+            Finally, Next's
+            <a
+              href="https://nextjs.org/docs/app/api-reference/components/form"
+              target="_blank"
+              rel="noopener"
+              ><code>&lt;Form&gt;</code></a
+            >
+            component (<code>next/form</code>) extends the native element for the
+            <em>other</em> kind of form: the one whose submit is a navigation, not a mutation.
+            <span class="chip chip-next">Next.js</span>
+            <span class="chip chip-very">Very important</span> Give it a <strong>string</strong>
+            <code>action</code> and the fields become query parameters of that path, navigated to
+            client-side, with the target route prefetched while the user is still typing. Give it a
+            <strong>function</strong> and it behaves like the mutation form above. The string form
+            is <a href="09-server-resolvable-state.html">§9</a> arriving by another road: the form
+            writes the URL, and the URL is the state.
+          </p>
+
+          <div class="snippet" data-content-id="05-client-server-boundaries::snippet::18">
+            <pre
+              class="code v-good"
+            ><span class="filename">components/programs/ProgramSearch.tsx - a server component; no directive needed</span><span class="tok-kw">import</span> Form <span class="tok-kw">from</span> <span class="tok-str">"next/form"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramSearch</span>() {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Form</span> <span class="tok-prop">action</span>=<span class="tok-str">"/programs"</span>&gt;
+      <span class="tok-com">{/* Submit navigates to /programs?q=… client-side; the route is prefetched. */}</span>
+      &lt;input <span class="tok-prop">name</span>=<span class="tok-str">"q"</span> <span class="tok-prop">placeholder</span>=<span class="tok-str">"Search programs"</span> /&gt;
+      &lt;<span class="tok-fn">SubmitButton</span>&gt;Search&lt;/<span class="tok-fn">SubmitButton</span>&gt;
+    &lt;/<span class="tok-fn">Form</span>&gt;
+  );
+}</pre>
+            <div class="code-caption">
+              A search form with no client code of its own: the shell is a server component, and the
+              only JavaScript on the page is the shared submit button. Before hydration it still
+              works as a plain GET form. The page it lands on reads <code>searchParams</code> on the
+              server (<a href="09-server-resolvable-state.html">§9</a>), so the result is shareable,
+              back-button-friendly, and server-rendered.
+            </div>
+          </div>
+
+          <p data-content-id="05-client-server-boundaries::p::56">
+            The decision rule that falls out:
+            <strong
+              >a submit that changes data is a function action through <code>useActionState</code>;
+              a submit that changes what you're looking at is a string action writing the
+              URL.</strong
+            >
+            Both get pending state from the same shared button, both work before hydration, and
+            neither needs an API route, an <code>onSubmit</code>, or a byte of hand-rolled fetch
+            code. The per-primitive reference entries (signatures, options, doc links) stay in
+            <a href="23-new-primitives.html">§23</a>.
+          </p>
+
+          <h2 id="rules" data-content-id="05-client-server-boundaries::h2::12">The rules</h2>
+          <table class="tbl" data-content-id="05-client-server-boundaries::table::2">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Scope</th>
+                <th>Importance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  Components are server components
+                  <strong>until an interaction atom proves otherwise</strong>: push every boundary
+                  to the smallest leaf that contains the interaction.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>No <code>"use client"</code> in the app directory</strong>: the scaffold
+                  stays server; client code is imported into it. Named exceptions:
+                  <code>error.tsx</code>, genuinely single-surface interactive pages.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Interactive shells receive server content via <code>children</code>/slots;
+                  <strong>never import what they wrap</strong>.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Third-party interactive components get
+                  <strong>a dedicated <code>"use client"</code> wrapper file</strong>.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Data layer imports <code>server-only</code>;
+                  <strong>secrets never ride a boundary move</strong> into
+                  <code>NEXT_PUBLIC_*</code>.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Providers are
+                  <strong>thin client wrappers around <code>&#123;children&#125;</code></strong
+                  >, close to the root, converting nothing.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-very">Very important</span></td>
+              </tr>
+              <tr>
+                <td>
+                  Interactive leaves are
+                  <strong
+                    >self-contained: the button owns its click, pending state, action call, and any
+                    dialog or floating element it opens</strong
+                  >. The parent passes identity, nothing else.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  After a mutation, <strong>the server is the source of truth</strong>:
+                  <code>updateTag</code>/<code>revalidatePath</code> (or a keyed SWR
+                  <code>mutate</code> in client islands), never refetch callbacks threaded to
+                  leaves.
+                </td>
+                <td><span class="chip chip-next">Next.js</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong>No God components</strong>: nothing may fetch the data, own the UI state,
+                  and dispense the callbacks from the top of a tree.
+                </td>
+                <td><span class="chip chip-react">React</span></td>
+                <td><span class="chip chip-critical">Critical</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div
+            class="callout callout-info"
+            data-content-id="05-client-server-boundaries::callout::2"
+          >
+            <div class="callout-title">Where to go deeper</div>
+
+            <p>
+              React 19 docs:
+              <a href="https://react.dev/reference/rsc/use-client" target="_blank" rel="noopener"
+                >'use client'</a
+              >
+              ·
+              <a
+                href="https://react.dev/reference/rsc/server-components"
+                target="_blank"
+                rel="noopener"
+                >Server Components</a
+              >
+              ·
+              <a
+                href="https://react.dev/reference/react-dom/client/hydrateRoot"
+                target="_blank"
+                rel="noopener"
+                >hydrateRoot</a
+              >
+              ·
+              <a href="https://react.dev/reference/react/memo" target="_blank" rel="noopener"
+                >memo</a
+              >
+              (JSX as children skips re-renders). Next.js docs:
+              <a
+                href="https://nextjs.org/docs/app/getting-started/server-and-client-components"
+                target="_blank"
+                rel="noopener"
+                >Server and Client Components</a
+              >
+              (composition patterns, third-party wrappers, context providers, props in the RSC
+              payload) ·
+              <a
+                href="https://nextjs.org/docs/app/guides/data-security"
+                target="_blank"
+                rel="noopener"
+                >Data Security</a
+              >
+              (what props expose to the client). Full list in
+              <a href="24-references.html">§24</a>.
+            </p>
+          </div>
+
+          <div
+            id="pager"
+            data-prev-href="04-ssr.html"
+            data-prev-label="4. Server-Side Rendering"
+            data-next-href="06-bootstrapping-first-paint.html"
+            data-next-label="6. Bootstrapping the First Paint"
+          ></div>
+        </div>
+      </main>
+    </div>
+
+    <script defer src="../assets/search-index.js"></script>
+    <script src="../assets/nav.js"></script>
+  </body>
+</html>

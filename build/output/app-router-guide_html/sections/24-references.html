@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>References - App Router Guide</title>
+    <link rel="icon" href="../assets/logomark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../_astro/GuidePage.DCbWU8Tr.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="sidebar" id="sidebar">
+        <a class="brand" href="../index.html" title="Back to the table of contents">
+          <div style="display: flex; flex-direction: column; align-items: flex-start">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 12px">
+              <img class="mark" src="../assets/logomark.svg" alt="The App Router Guide" />
+              <div class="brand-title">App Router Guide</div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0px; padding-left: 34px">
+              <div class="brand-sub">NextJS 16 App Router &middot; React 19</div>
+            </div>
+          </div>
+          <svg class="brand-go" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="2.5" cy="3.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="3.5"
+              x2="14"
+              y2="3.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="8" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="8"
+              x2="14"
+              y2="8"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+            <circle cx="2.5" cy="12.5" r="1.1" fill="currentColor"></circle>
+            <line
+              x1="6"
+              y1="12.5"
+              x2="14"
+              y2="12.5"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            ></line>
+          </svg>
+        </a>
+        <div class="side-search">
+          <input
+            id="side-search-input"
+            type="search"
+            placeholder="Search the guide…  /"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search the guide"
+          />
+          <button
+            id="side-search-clear"
+            class="side-search-clear"
+            type="button"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true">
+              <path
+                d="M 2.5 2.5 L 11.5 11.5 M 11.5 2.5 L 2.5 11.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                fill="none"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div id="side-scroll" class="side-scroll">
+          <div id="side-search-results" hidden></div>
+          <div id="side-toc">
+            <div class="part-label">Foundation</div>
+            <a class="toc-item" href="01-introduction.html">
+              <span class="n">1</span>
+              Introduction </a
+            ><a class="toc-item" href="02-goals.html">
+              <span class="n">2</span>
+              The Goals </a
+            ><a class="toc-item" href="03-mental-model.html">
+              <span class="n">3</span>
+              The Mental Model
+            </a>
+            <div class="part-label">Part A: Maximize the Known</div>
+            <a class="toc-item" href="04-ssr.html">
+              <span class="n">4</span>
+              Server-Side Rendering </a
+            ><a class="toc-item" href="05-client-server-boundaries.html">
+              <span class="n">5</span>
+              Client/Server Boundaries </a
+            ><a class="toc-item" href="06-bootstrapping-first-paint.html">
+              <span class="n">6</span>
+              Bootstrapping the First Paint </a
+            ><a class="toc-item" href="07-first-render-js.html">
+              <span class="n">7</span>
+              First-Render JavaScript </a
+            ><a class="toc-item" href="08-bundle-size-code-splitting.html">
+              <span class="n">8</span>
+              Bundle Size &amp; Code Splitting </a
+            ><a class="toc-item" href="09-server-resolvable-state.html">
+              <span class="n">9</span>
+              Server-Resolvable State
+            </a>
+            <div class="part-label">Part B: Contain the Unknown</div>
+            <a class="toc-item" href="10-containers-content-shifting.html">
+              <span class="n">10</span>
+              Containers &amp; Content Shifting </a
+            ><a class="toc-item" href="11-suspense-streaming.html">
+              <span class="n">11</span>
+              Suspense &amp; Streaming </a
+            ><a class="toc-item" href="12-error-boundaries.html">
+              <span class="n">12</span>
+              Error Boundaries </a
+            ><a class="toc-item" href="13-designing-for-the-unknown.html">
+              <span class="n">13</span>
+              Designing for the Unknown </a
+            ><a class="toc-item" href="14-blocking-requests.html">
+              <span class="n">14</span>
+              Blocking Requests
+            </a>
+            <div class="part-label">Part C: Decouple the Parts</div>
+            <a class="toc-item" href="15-minimize-the-wires.html">
+              <span class="n">15</span>
+              Minimize the Wires </a
+            ><a class="toc-item" href="16-dedupe-caching.html">
+              <span class="n">16</span>
+              Dedupe &amp; Caching </a
+            ><a class="toc-item" href="17-component-breakdown.html">
+              <span class="n">17</span>
+              Component Breakdown
+            </a>
+            <div class="part-label">Part D: Own the Data</div>
+            <a class="toc-item" href="18-state-management.html">
+              <span class="n">18</span>
+              State Management </a
+            ><a class="toc-item" href="19-network-boundary.html">
+              <span class="n">19</span>
+              The Network Boundary </a
+            ><a class="toc-item" href="20-component-library-design.html">
+              <span class="n">20</span>
+              Component Library Design
+            </a>
+            <div class="part-label">Part E: Applied</div>
+            <a class="toc-item" href="21-signs-doing-it-wrong.html">
+              <span class="n">21</span>
+              Signs You&#39;re Doing It Wrong </a
+            ><a class="toc-item" href="22-anatomy-client-first-app.html">
+              <span class="n">22</span>
+              Anatomy of a Client-First App
+            </a>
+            <div class="part-label">Appendix</div>
+            <a class="toc-item" href="23-new-primitives.html">
+              <span class="n">23</span>
+              New Primitives </a
+            ><a class="toc-item current" href="24-references.html">
+              <span class="n">24</span>
+              References
+            </a>
+          </div>
+        </div>
+      </nav>
+      <main class="content">
+        <div class="content-inner">
+          <div class="kicker">Chapter 24 · Appendix</div>
+          <h1 data-content-id="24-references::h1::1">References</h1>
+          <p class="lede" data-content-id="24-references::p::1">
+            Every external source used in this guide, grouped by origin, with a note on what each
+            one backs. The official docs are the territory; go read them.
+          </p>
+
+          <p data-content-id="24-references::p::2">
+            A reminder from <a href="01-introduction.html#read-the-docs">§1</a>: this guide is
+            deliberately not self-sufficient. It stitches together and elaborates on the official
+            Next.js and React documentation, and every chapter's "where to go deeper" links land
+            here.
+          </p>
+
+          <h2 id="nextjs" data-content-id="24-references::h2::1">24.1 Official docs: Next.js</h2>
+          <ul data-content-id="24-references::ul::1">
+            <li>
+              <a href="https://nextjs.org/blog/next-16" target="_blank" rel="noopener"
+                >Next.js 16 release post</a
+              >: Cache Components model, "use cache" replacing implicit caching, PPR-by-default
+              under cacheComponents, Turbopack.
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/getting-started/caching"
+                target="_blank"
+                rel="noopener"
+                >Getting Started: Caching</a
+              >: the current opt-in caching model.
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents"
+                target="_blank"
+                rel="noopener"
+                >next.config.js: cacheComponents</a
+              >: flag semantics; PPR as default behavior.
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/guides/migrating-to-cache-components"
+                target="_blank"
+                rel="noopener"
+                >Guide: Migrating to Cache Components</a
+              >: migration semantics for existing apps.
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/getting-started/server-and-client-components"
+                target="_blank"
+                rel="noopener"
+                >Getting Started: Server and Client Components</a
+              >: boundary mechanics and composition patterns (<a
+                href="05-client-server-boundaries.html"
+                >§5</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/getting-started/fetching-data"
+                target="_blank"
+                rel="noopener"
+                >Getting Started: Fetching Data</a
+              >: parallel vs sequential fetching, dedupe, streaming (<a
+                href="14-blocking-requests.html"
+                >§14</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/getting-started/linking-and-navigating"
+                target="_blank"
+                rel="noopener"
+                >Getting Started: Linking and Navigating</a
+              >: prefetch modes, client-side transitions, the RSC payload on navigation, the
+              dynamic-routes-without-loading.tsx trap, hydration delay (<a
+                href="04-ssr.html#routing"
+                >§4</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/guides/prefetching"
+                target="_blank"
+                rel="noopener"
+                >Guide: Prefetching</a
+              >: prefetch configuration, hover-only prefetching, disabling for large link lists (<a
+                href="04-ssr.html#prefetching"
+                >§4.5</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/14/app/building-your-application/rendering/server-components"
+                target="_blank"
+                rel="noopener"
+                >Rendering: Server Components (v14 guide)</a
+              >: the benefits of server rendering enumerated; static/dynamic/streaming strategies
+              (<a href="04-ssr.html">§4</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/loading"
+                target="_blank"
+                rel="noopener"
+                >File conventions: loading.js</a
+              >: instant loading states and streaming (<a href="11-suspense-streaming.html">§11</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/error"
+                target="_blank"
+                rel="noopener"
+                >File conventions: error.js</a
+              >: error boundaries per segment (<a href="11-suspense-streaming.html">§11</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes"
+                target="_blank"
+                rel="noopener"
+                >Parallel Routes</a
+              >: slots, default.js, independent loading/error per slot (<a
+                href="14-blocking-requests.html#parallel-routes"
+                >§14.3</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/intercepting-routes"
+                target="_blank"
+                rel="noopener"
+                >Intercepting Routes</a
+              >: URL-addressable overlays.
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/guides/lazy-loading"
+                target="_blank"
+                rel="noopener"
+                >Lazy Loading / dynamic imports</a
+              >: deferring client bundles (<a href="07-first-render-js.html">§7</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/getting-started/updating-data"
+                target="_blank"
+                rel="noopener"
+                >Getting Started: Updating Data</a
+              >: server actions from client components, revalidation after mutations (<a
+                href="05-client-server-boundaries.html#self-contained"
+                >§5.7</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/revalidateTag"
+                target="_blank"
+                rel="noopener"
+                >revalidateTag</a
+              >
+              ·
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/revalidatePath"
+                target="_blank"
+                rel="noopener"
+                >revalidatePath</a
+              >: cache invalidation as the post-mutation refresh channel (<a
+                href="05-client-server-boundaries.html#refresh"
+                >§5.8</a
+              >, <a href="15-minimize-the-wires.html#callbacks">§15.4</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/use-router"
+                target="_blank"
+                rel="noopener"
+                >useRouter: router.refresh()</a
+              >: refresh for mutations outside server actions; merges a fresh RSC payload and keeps
+              client-side state (<a href="05-client-server-boundaries.html#refresh">§5.8</a>,
+              <a href="16-dedupe-caching.html#client">§16.3</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/guides/data-security"
+                target="_blank"
+                rel="noopener"
+                >Guide: Data Security</a
+              >: props passed to client components reach the client in full; pass only the fields
+              rendered (<a href="05-client-server-boundaries.html#what-it-means">§5.1</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/guides/package-bundling"
+                target="_blank"
+                rel="noopener"
+                >Guide: Package Bundling</a
+              >: @next/bundle-analyzer for measuring first-render JS (<a
+                href="07-first-render-js.html"
+                >§7.4</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/page"
+                target="_blank"
+                rel="noopener"
+                >page.js file convention</a
+              >: params and searchParams as async page props (<a
+                href="09-server-resolvable-state.html#url-state"
+                >§9.2</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/use-search-params"
+                target="_blank"
+                rel="noopener"
+                >useSearchParams</a
+              >: client reads of the query string; the Suspense requirement (<a
+                href="05-client-server-boundaries.html#searchparams-boundary"
+                >§5.6</a
+              >, <a href="09-server-resolvable-state.html">§9</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/cookies"
+                target="_blank"
+                rel="noopener"
+                >cookies</a
+              >: server-side preference reads; dynamic-rendering implications (<a
+                href="09-server-resolvable-state.html#cookies"
+                >§9.6</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/components/form"
+                target="_blank"
+                rel="noopener"
+                >Form component</a
+              >: string vs function action semantics, prefetching, progressive enhancement (<a
+                href="23-new-primitives.html#form"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/use-link-status"
+                target="_blank"
+                rel="noopener"
+                >useLinkStatus</a
+              >: pending state of the enclosing Link; fixed-size-hint guidance (<a
+                href="23-new-primitives.html#use-link-status"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler"
+                target="_blank"
+                rel="noopener"
+                >next.config.js: reactCompiler</a
+              >: enabling the React Compiler in Next.js (<a href="23-new-primitives.html#compiler"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/getting-started/revalidating"
+                target="_blank"
+                rel="noopener"
+                >Getting Started: Revalidating</a
+              >: <code>cacheTag</code>, <code>cacheLife</code>, <code>updateTag</code>,
+              <code>revalidateTag(tag, "max")</code>, <code>revalidatePath</code> (<a
+                href="18-state-management.html#mutations"
+                >§18.3</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/updateTag"
+                target="_blank"
+                rel="noopener"
+                >API Reference: updateTag</a
+              >: read-your-own-writes from server actions, and how it differs from
+              <code>revalidateTag</code> (<a href="18-state-management.html">§18</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/guides/data-security"
+                target="_blank"
+                rel="noopener"
+                >Guide: Data Security</a
+              >: the data access layer, DTOs, <code>server-only</code>, and treating server actions
+              as public endpoints (<a href="19-network-boundary.html">§19</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/guides/authentication"
+                target="_blank"
+                rel="noopener"
+                >Guide: Authentication</a
+              >: session verification and authorization in the data layer rather than in layouts or
+              the proxy (<a href="19-network-boundary.html#dal">§19.4</a>).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/file-conventions/proxy"
+                target="_blank"
+                rel="noopener"
+                >File Conventions: proxy.ts</a
+              >: the Next.js 16 rename of middleware, and what belongs in it (<a
+                href="19-network-boundary.html#proxy"
+                >§19.8</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/forbidden"
+                target="_blank"
+                rel="noopener"
+                >API Reference: forbidden</a
+              >: experimental 403 handling behind <code>authInterrupts</code> (<a
+                href="12-error-boundaries.html#route-contract"
+                >§12.8</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://nextjs.org/docs/app/api-reference/functions/use-selected-layout-segment"
+                target="_blank"
+                rel="noopener"
+                >API Reference: useSelectedLayoutSegment</a
+              >: active state for link-driven tabs (<a href="20-component-library-design.html#links"
+                >§20.2</a
+              >).
+            </li>
+          </ul>
+
+          <h2 id="react" data-content-id="24-references::h2::2">24.2 Official docs: React</h2>
+          <ul data-content-id="24-references::ul::2">
+            <li>
+              <a href="https://react.dev/blog/2025/10/01/react-19-2" target="_blank" rel="noopener"
+                >React 19.2 release post</a
+              >: Activity, useEffectEvent stable, Suspense SSR batching, DevTools performance
+              tracks, the compiler 1.0 era.
+            </li>
+            <li>
+              <a href="https://react.dev/blog" target="_blank" rel="noopener">React blog index</a>:
+              the direction-of-travel narrative (<a href="01-introduction.html#direction">§1</a>).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/blog/2020/12/21/data-fetching-with-react-server-components"
+                target="_blank"
+                rel="noopener"
+                >Introducing Zero-Bundle-Size React Server Components (Dec 2020)</a
+              >: the timeline anchor for the server era (<a href="01-introduction.html#direction"
+                >§1</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/blog/2022/03/29/react-v18" target="_blank" rel="noopener"
+                >React v18 (Mar 2022)</a
+              >: concurrent rendering, streaming SSR (<a href="01-introduction.html#direction"
+                >§1</a
+              >
+              timeline).
+            </li>
+            <li>
+              <a href="https://react.dev/blog/2024/12/05/react-19" target="_blank" rel="noopener"
+                >React v19 (Dec 2024)</a
+              >: Actions, use(), stable RSC APIs (<a href="01-introduction.html#direction">§1</a>
+              timeline).
+            </li>
+            <li>
+              <a href="https://nextjs.org/blog/next-13" target="_blank" rel="noopener"
+                >Next.js 13 (Oct 2022)</a
+              >
+              ·
+              <a href="https://nextjs.org/blog/next-13-4" target="_blank" rel="noopener"
+                >Next.js 13.4 (May 2023)</a
+              >: App Router beta to stable (<a href="01-introduction.html#direction">§1</a>
+              timeline).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/rsc/server-components"
+                target="_blank"
+                rel="noopener"
+                >Server Components</a
+              >: the RSC reference (<a href="03-mental-model.html">§3</a>,
+              <a href="04-ssr.html">§4</a>).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/cache" target="_blank" rel="noopener"
+                >cache</a
+              >: per-request memoization for server components (<a
+                href="16-dedupe-caching.html#server"
+                >§16.2</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/Suspense" target="_blank" rel="noopener"
+                >Suspense</a
+              >: triggers, fallback semantics, SSR streaming (<a href="11-suspense-streaming.html"
+                >§11</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react/useDeferredValue"
+                target="_blank"
+                rel="noopener"
+                >useDeferredValue</a
+              >: deferred re-rendering for heavy subtrees (<a href="11-suspense-streaming.html"
+                >§11</a
+              >, <a href="23-new-primitives.html#use-deferred-value">§23</a>).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/learn/you-might-not-need-an-effect"
+                target="_blank"
+                rel="noopener"
+                >You Might Not Need an Effect</a
+              >: the anti-pattern canon for fetch-in-effect, derived state, and prop-syncing (<a
+                href="22-anatomy-client-first-app.html#pattern-3"
+                >§22</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/rsc/use-server" target="_blank" rel="noopener"
+                >Server Actions / "use server"</a
+              >: server functions callable from the client (<a
+                href="05-client-server-boundaries.html#self-contained"
+                >§5.7</a
+              >, <a href="23-new-primitives.html#use-server">§23</a>).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/rsc/use-client" target="_blank" rel="noopener"
+                >'use client' directive</a
+              >: module-graph semantics and serialization rules (<a
+                href="05-client-server-boundaries.html"
+                >§5</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react-dom/client/hydrateRoot"
+                target="_blank"
+                rel="noopener"
+                >hydrateRoot</a
+              >: hydration attaches client components to server HTML and must reproduce its output
+              (<a href="05-client-server-boundaries.html#what-it-means">§5.1</a>).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/memo" target="_blank" rel="noopener"
+                >memo</a
+              >: a wrapper that accepts JSX as children doesn't re-render them when its own state
+              updates (<a href="05-client-server-boundaries.html#children-pattern">§5.4</a>).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react/useTransition"
+                target="_blank"
+                rel="noopener"
+                >useTransition</a
+              >: isPending indicators, no-fallback transitions (<a
+                href="05-client-server-boundaries.html#self-contained"
+                >§5.7</a
+              >, <a href="11-suspense-streaming.html">§11</a>).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/learn/passing-data-deeply-with-context"
+                target="_blank"
+                rel="noopener"
+                >Passing Data Deeply with Context</a
+              >: the "before you use context" checklist (<a href="15-minimize-the-wires.html">§15</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/lazy" target="_blank" rel="noopener"
+                >lazy</a
+              >: deferred component loading; the top-level declaration rule (<a
+                href="07-first-render-js.html"
+                >§7.3</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/learn/choosing-the-state-structure"
+                target="_blank"
+                rel="noopener"
+                >Choosing the State Structure</a
+              >
+              ·
+              <a
+                href="https://react.dev/learn/sharing-state-between-components"
+                target="_blank"
+                rel="noopener"
+                >Sharing State Between Components</a
+              >: the state-placement principles behind
+              <a href="09-server-resolvable-state.html">§9</a>.
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/use" target="_blank" rel="noopener">use</a
+              >: reading promises with Suspense semantics (<a href="11-suspense-streaming.html"
+                >§11</a
+              >, <a href="23-new-primitives.html#use">§23</a>).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react/useActionState"
+                target="_blank"
+                rel="noopener"
+                >useActionState</a
+              >: an action's result as form state plus a pending flag; replaced useFormState (<a
+                href="23-new-primitives.html#use-action-state"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react-dom/hooks/useFormStatus"
+                target="_blank"
+                rel="noopener"
+                >useFormStatus</a
+              >: nearest-form pending state for composable submit buttons (<a
+                href="23-new-primitives.html#use-form-status"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react/useOptimistic"
+                target="_blank"
+                rel="noopener"
+                >useOptimistic</a
+              >: optimistic values with automatic revert on failure (<a
+                href="23-new-primitives.html#use-optimistic"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/useId" target="_blank" rel="noopener"
+                >useId</a
+              >: hydration-safe unique ids (<a href="23-new-primitives.html#use-id">§23</a>).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react/useSyncExternalStore"
+                target="_blank"
+                rel="noopener"
+                >useSyncExternalStore</a
+              >: external-store subscriptions with a server snapshot (<a
+                href="23-new-primitives.html#use-sync-external-store"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react/useEffectEvent"
+                target="_blank"
+                rel="noopener"
+                >useEffectEvent</a
+              >: non-reactive effect logic; stable in 19.2 (<a
+                href="23-new-primitives.html#use-effect-event"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/Activity" target="_blank" rel="noopener"
+                >Activity</a
+              >: hiding and restoring subtrees without unmounting (<a
+                href="23-new-primitives.html#activity"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react/ViewTransition"
+                target="_blank"
+                rel="noopener"
+                >ViewTransition</a
+              >: canary-only status verified 2026-07-17; watch for stabilization (<a
+                href="23-new-primitives.html#view-transition"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/reference/react/Profiler" target="_blank" rel="noopener"
+                >Profiler</a
+              >: programmatic render-cost measurement (<a href="23-new-primitives.html#profiler"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a href="https://react.dev/learn/react-compiler" target="_blank" rel="noopener"
+                >React Compiler</a
+              >: automatic memoization and 1.0-era guidance (<a
+                href="23-new-primitives.html#compiler"
+                >§23</a
+              >).
+            </li>
+            <li>
+              <a
+                href="https://react.dev/reference/react-dom/components/form"
+                target="_blank"
+                rel="noopener"
+                >form (react-dom)</a
+              >: function-action form semantics underlying Next's Form (<a
+                href="23-new-primitives.html#form"
+                >§23</a
+              >).
+            </li>
+          </ul>
+
+          <h2 id="talks" data-content-id="24-references::h2::3">24.3 Talks and essays</h2>
+          <p data-content-id="24-references::p::3">
+            The primary sources for the "voices" table in
+            <a href="01-introduction.html#direction">§1</a>: the platform's authors saying
+            server-first out loud, on the record, across a decade.
+          </p>
+          <ul data-content-id="24-references::ul::3">
+            <li>
+              <a
+                href="https://rauchg.com/2014/7-principles-of-rich-web-applications"
+                target="_blank"
+                rel="noopener"
+                >7 Principles of Rich Web Applications</a
+              >: Guillermo Rauch, Nov 2014. "Server rendered pages are not optional," two years
+              before Next.js existed.
+            </li>
+            <li>
+              <a
+                href="https://legacy.reactjs.org/blog/2018/03/01/sneak-peek-beyond-react-16.html"
+                target="_blank"
+                rel="noopener"
+                >Sneak Peek: Beyond React 16</a
+              >: Dan Abramov, JSConf Iceland, Mar 2018. The first public Suspense demo.
+            </li>
+            <li>
+              <a href="https://overreacted.io/the-two-reacts/" target="_blank" rel="noopener"
+                >The Two Reacts</a
+              >: Dan Abramov, Jan 2024. UI as a function of data <em>and</em> state; the best deep
+              reading on why the server/client split exists.
+            </li>
+            <li>
+              <a
+                href="https://react.dev/blog/2024/05/22/react-conf-2024-recap"
+                target="_blank"
+                rel="noopener"
+                >React Conf 2024 Recap</a
+              >: React 19 RC keynote; the Compiler open-sourced.
+            </li>
+            <li>
+              <a href="https://conf2024.react.dev/talks/6" target="_blank" rel="noopener"
+                >React for Two Computers</a
+              >: Dan Abramov, React Conf 2024. The conceptual case for the server/client paradigm.
+            </li>
+            <li>
+              <a
+                href="https://vercel.com/blog/supporting-the-future-of-react"
+                target="_blank"
+                rel="noopener"
+                >Supporting the Future of React</a
+              >: Vercel, Dec 2021. The Markbåge hire; React core co-staffed by Vercel.
+            </li>
+            <li>
+              <a href="https://react.dev/community/team" target="_blank" rel="noopener"
+                >Meet the Team (react.dev)</a
+              >: the current React core roster across Meta and Vercel.
+            </li>
+            <li>
+              <a
+                href="https://vercel.com/blog/understanding-react-server-components"
+                target="_blank"
+                rel="noopener"
+                >Understanding React Server Components</a
+              >: Vercel's own RSC explainer; complements <a href="04-ssr.html">§4</a> and
+              <a href="05-client-server-boundaries.html">§5</a>.
+            </li>
+          </ul>
+
+          <h2 id="ecosystem" data-content-id="24-references::h2::4">24.4 Vercel and ecosystem</h2>
+          <ul data-content-id="24-references::ul::4">
+            <li>
+              <a
+                href="https://vercel.com/academy/nextjs-foundations/cache-components"
+                target="_blank"
+                rel="noopener"
+                >Cache Components for Instant and Fresh Pages (Vercel Academy)</a
+              >: the teaching framing for the caching model (<a href="16-dedupe-caching.html">§16</a
+              >).
+            </li>
+            <li>
+              <a href="https://swr.vercel.app" target="_blank" rel="noopener">SWR docs</a>:
+              client-side dedupe and cache, stale-while-revalidate (<a
+                href="16-dedupe-caching.html#client"
+                >§16.3</a
+              >).
+            </li>
+            <li>
+              <a href="https://swr.vercel.app/docs/mutation" target="_blank" rel="noopener"
+                >SWR mutate</a
+              >: keyed revalidation; the key replaces the refetch callback (<a
+                href="05-client-server-boundaries.html#swr-refresh"
+                >§5.8</a
+              >, <a href="15-minimize-the-wires.html#callbacks">§15.4</a>).
+            </li>
+            <li>
+              <a href="https://nuqs.dev" target="_blank" rel="noopener">nuqs docs</a>: type-safe
+              search-param state with <code>useState</code> ergonomics; shallow vs server-notifying
+              URL writes, server-side parsing helpers (<a
+                href="09-server-resolvable-state.html#nuqs"
+                >§9.8</a
+              >).
+            </li>
+          </ul>
+
+          <h2 id="community" data-content-id="24-references::h2::5">
+            24.5 Community and secondary
+          </h2>
+          <p data-content-id="24-references::p::4">
+            Used for verification and narrative cross-checks only; where a claim matters, it is
+            anchored to the official sources above.
+          </p>
+          <ul data-content-id="24-references::ul::5">
+            <li>
+              <a
+                href="https://blog.logrocket.com/react-19-2-is-here/"
+                target="_blank"
+                rel="noopener"
+                >React 19.2 is here (LogRocket)</a
+              >: 19.2 feature summary cross-check.
+            </li>
+            <li>
+              <a
+                href="https://www.telerik.com/blogs/whats-next-react-2026"
+                target="_blank"
+                rel="noopener"
+                >What's Next for React in 2026 (Telerik)</a
+              >: ecosystem direction cross-check.
+            </li>
+            <li>
+              <a
+                href="https://www.pkgpulse.com/guides/state-of-server-components-2026"
+                target="_blank"
+                rel="noopener"
+                >The State of Server Components in 2026 (PkgPulse)</a
+              >: adoption narrative cross-check.
+            </li>
+          </ul>
+
+          <div
+            id="pager"
+            data-prev-href="23-new-primitives.html"
+            data-prev-label="23. New Primitives"
+          ></div>
+        </div>
+      </main>
+    </div>
+
+    <script defer src="../assets/search-index.js"></script>
+    <script src="../assets/nav.js"></script>
+  </body>
+</html>

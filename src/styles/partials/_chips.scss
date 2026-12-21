@@ -1,0 +1,65 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  vertical-align: 2px;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Guarantee a gap between adjacent chips even when written with no whitespace between them in the
+     markup. Flex containers that already space chips with `gap` opt out below. */
+  & + & {
+    margin-left: 6px;
+  }
+
+  &-react {
+    color: var(--color-react);
+    background: var(--color-react-soft);
+    border-color: var(--color-react-border);
+  }
+
+  &-next {
+    color: var(--color-neutral-ink);
+    background: var(--color-neutral-fill);
+    border-color: var(--color-neutral-border);
+  }
+
+  /* general UI/UX practice, not tied to React or Next */
+  &-ux {
+    color: var(--color-purple);
+    background: var(--color-purple-soft);
+    border-color: var(--color-purple-border);
+  }
+
+  /* importance metric */
+  &-critical {
+    color: var(--color-red);
+    background: var(--color-red-soft);
+    border-color: var(--color-red-border);
+  }
+
+  &-very {
+    color: var(--color-amber);
+    background: var(--color-amber-soft);
+    border-color: var(--color-amber-border);
+  }
+
+  &-imp {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent-border);
+  }
+}

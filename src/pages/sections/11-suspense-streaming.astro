@@ -1,0 +1,3488 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+import Chip from '../../components/Chip.astro';
+import Callout from '../../components/Callout.astro';
+import GoDeeper from '../../components/GoDeeper.astro';
+import Diagram from '../../components/Diagram.astro';
+import Compare from '../../components/Compare.astro';
+import CompareCol from '../../components/CompareCol.astro';
+import CodeCaption from '../../components/CodeCaption.astro';
+import Snippet from '../../components/Snippet.astro';
+---
+
+<GuidePage title='Suspense & Streaming - App Router Guide' root='..'>
+  <div class='kicker'>Chapter 11 · Part B: Contain the Unknown</div>
+  <h1>Suspense &amp; Streaming</h1>
+  <p class='lede'>
+    Loading is not a component concern. It's a structural one. Suspense moves "what shows while the
+    page waits" out of components and into the tree, where the framework can stream around it. This
+    chapter covers how suspension works, what triggers it, and the loading-state doctrine that
+    follows from it.
+  </p>
+
+  <h2 id='mechanism'>11.1 How Suspense actually works</h2>
+  <p>
+    A <a href='https://react.dev/reference/react/Suspense' target='_blank' rel='noopener'
+      ><code>&lt;Suspense&gt;</code></a
+    > boundary is a declaration about the tree:
+    <em>"everything below this point may not be ready yet; here is what to show in its place."</em>
+    When a component inside the boundary <strong>suspends</strong> (it's waiting on something asynchronous),
+    React walks <em>up</em> the tree to the nearest boundary, renders its <code>fallback</code> there,
+    and, when the wait resolves, swaps the real content into the exact same slot. The component itself
+    never knows any of this happened. That's the entire point: the waiting is handled <em>above</em> the
+    component, by structure, not <em>inside</em> it, by state.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 239'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <!-- three-phase storyboard -->
+      <text
+        class='fill-dg-ink'
+        x='125'
+        y='10.28'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        t₀: shell paints
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='10.28'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        t₁: data resolves
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='595'
+        y='10.28'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        t₂: swap in place
+      </text>
+
+      <!-- panel 1 -->
+      <rect class='fill-dg-white stroke-dg-border' x='30' y='22.28' width='190' height='180' rx='8'
+      ></rect>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='44' y='36.28' width='162' height='26' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='125' y='53.28' font-size='10' text-anchor='middle'>
+        page header: known
+      </text>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='44'
+        y='72.28'
+        width='162'
+        height='116'
+        rx='6'></rect>
+      <text class='fill-dg-blue-ink' x='125' y='89.28' font-size='10' text-anchor='middle'>
+        container: reserves space
+      </text>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='56'
+        y='98.28'
+        width='138'
+        height='80'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-amber-ink' x='125' y='118.28' font-size='9.5' text-anchor='middle'>
+        ⏳ fallback (skeleton)
+      </text>
+      <rect class='fill-dg-amber-border' x='66' y='130.28' width='118' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='66' y='144.28' width='118' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='66' y='158.28' width='86' height='7' rx='3'></rect>
+      <text class='fill-dg-gray' x='125' y='220.28' font-size='9.5' text-anchor='middle'>
+        HTML streamed immediately:
+      </text>
+      <text class='fill-dg-gray' x='125' y='234.28' font-size='9.5' text-anchor='middle'>
+        structure + fallback, real first paint
+      </text>
+
+      <!-- panel 2 -->
+      <rect class='fill-dg-white stroke-dg-border' x='265' y='22.28' width='190' height='180' rx='8'
+      ></rect>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='279'
+        y='36.28'
+        width='162'
+        height='26'
+        rx='5'></rect>
+      <text class='fill-dg-blue-ink' x='360' y='53.28' font-size='10' text-anchor='middle'>
+        page header: untouched
+      </text>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='279'
+        y='72.28'
+        width='162'
+        height='116'
+        rx='6'></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='291'
+        y='98.28'
+        width='138'
+        height='80'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-amber-ink' x='360' y='118.28' font-size='9.5' text-anchor='middle'>
+        ⏳ still fallback
+      </text>
+      <rect class='fill-dg-amber-border' x='301' y='130.28' width='118' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='301' y='144.28' width='118' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='301' y='158.28' width='86' height='7' rx='3'></rect>
+      <text class='fill-dg-gray' x='360' y='220.28' font-size='9.5' text-anchor='middle'>
+        server finishes the await;
+      </text>
+      <text class='fill-dg-gray' x='360' y='234.28' font-size='9.5' text-anchor='middle'>
+        content chunk streams down the wire
+      </text>
+
+      <!-- panel 3 -->
+      <rect class='fill-dg-white stroke-dg-border' x='500' y='22.28' width='190' height='180' rx='8'
+      ></rect>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='514'
+        y='36.28'
+        width='162'
+        height='26'
+        rx='5'></rect>
+      <text class='fill-dg-blue-ink' x='595' y='53.28' font-size='10' text-anchor='middle'>
+        page header: never moved
+      </text>
+      <rect
+        class='fill-dg-blue-soft stroke-dg-blue'
+        x='514'
+        y='72.28'
+        width='162'
+        height='116'
+        rx='6'></rect>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='526'
+        y='98.28'
+        width='138'
+        height='80'
+        rx='5'></rect>
+      <text class='fill-dg-green-ink' x='595' y='118.28' font-size='9.5' text-anchor='middle'>
+        ✓ real content
+      </text>
+      <rect class='fill-dg-green-skel' x='536' y='130.28' width='118' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='536' y='144.28' width='118' height='7' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='536' y='158.28' width='98' height='7' rx='3'></rect>
+      <text class='fill-dg-gray' x='595' y='220.28' font-size='9.5' text-anchor='middle'>
+        swapped into the same slot:
+      </text>
+      <text class='fill-dg-gray' x='595' y='234.28' font-size='9.5' text-anchor='middle'>
+        zero layout shift, container never changed
+      </text>
+
+      <line class='stroke-dg-gray' x1='228' y1='112.28' x2='257' y2='112.28' stroke-width='1.5'
+      ></line>
+      <line class='stroke-dg-gray' x1='463' y1='112.28' x2='492' y2='112.28' stroke-width='1.5'
+      ></line>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  F0("t₀: shell paints<br/>header known · container reserves space · ⏳ fallback"):::amberdash
+  F0 --> F1("t₁: data resolves<br/>content chunk streams down the wire · header untouched"):::blue
+  F1 --> F2("t₂: swap in place<br/>real content in the same slot · zero layout shift"):::green
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      The lifecycle of one suspended region. The boundary lives inside a known container that
+      reserves space, so the fallback → content swap moves nothing around it; this is the mechanical
+      link between Suspense and content shifting.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='under-the-hood'>Under the hood: rendering is speculative, committing is atomic</h3>
+  <p>
+    It's worth slowing down on what "suspends" mechanically means, because the mental model most of
+    React's guarantees hang on lives here. During render, a component that isn't ready
+    <strong>throws</strong>: historically a promise, today the thenable protocol behind
+    <a href='https://react.dev/reference/react/use' target='_blank' rel='noopener'
+      ><code>use()</code></a
+    > and the framework's data APIs. React catches it at the nearest boundary. And here is the part that
+    matters: that render was <strong>an attempt, not a commitment</strong>. The suspended component
+    was never mounted. No DOM was created for it, none of its effects ran, no lifecycle happened,
+    nothing it might have rendered reaches the screen. React discards the attempt, commits the
+    boundary's fallback instead, and when the thenable resolves, <strong
+      >re-renders the subtree from scratch</strong
+    >. If the retry completes, the finished result is swapped in whole.
+    <Chip k='react' />
+    <Chip k='critical' />
+  </p>
+  <p>
+    That is the two-phase design underneath all of it: <strong>rendering</strong> is speculative work
+    in memory (interruptible, discardable, retryable), while <strong>committing</strong> is atomic (all
+    or nothing, and the only step that touches the DOM or fires effects). "Mounted" means <em
+      >committed</em
+    >, not rendered. This is why a component can never observe its own suspension, why no effect
+    ever fires for an attempt that suspended, and why the user never sees a half-finished tree:
+    half-finished trees exist only in memory, and memory is cheap to throw away.
+  </p>
+  <p>
+    The React team's own explanation of this, from the talk that introduced Suspense, is
+    <strong>version control</strong>. The UI on screen is <code>main</code>: committed, stable,
+    interactive. When React renders the next UI, it works on a <em>branch</em>: if something
+    suspends, the branch simply stays unmerged while the data loads, and <code>main</code> is untouched.
+    When the branch finally completes, it merges: one atomic commit, never a half-finished merge. And
+    note which git operation maps to which React phase: the <em>branch work</em> is rendering (speculative,
+    in memory, free to take as long as the data takes), and the
+    <em>merge</em> is the commit. Because the commit is flat, the new UI appears all at once: not a header,
+    then rows, then a footer trickling onto the screen, but one instantaneous swap of finished work.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 318'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aVC'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='5'
+          markerHeight='5'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-blue'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        Suspense, as version control: five frames
+      </text>
+
+      <!-- FRAME 1 -->
+      <text
+        class='fill-dg-ink'
+        x='24'
+        y='41'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        the committed UI, on screen
+      </text>
+      <text class='fill-dg-gray' x='24' y='55' font-size='9' dominant-baseline='central'>
+        (analog: the main branch)
+      </text>
+      <line class='stroke-dg-border' x1='185' y1='56' x2='305' y2='56' stroke-width='1.5'></line>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='205' cy='56' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='245' cy='56' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='285' cy='56' r='6' stroke-width='1.5'
+      ></circle>
+      <text class='fill-dg-gray' x='330' y='56' font-size='9' dominant-baseline='central'>main</text
+      >
+      <text class='fill-dg-green-ink' x='460' y='50' font-size='9.5' dominant-baseline='central'>
+        the committed UI: what the user sees
+      </text>
+      <text class='fill-dg-green-ink-soft' x='460' y='63' font-size='9' dominant-baseline='central'>
+        every commit here was a finished render
+      </text>
+
+      <!-- FRAME 2 -->
+      <text
+        class='fill-dg-ink'
+        x='24'
+        y='103'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        the next UI renders in memory
+      </text>
+      <text class='fill-dg-gray' x='24' y='117' font-size='9' dominant-baseline='central'>
+        (analog: a work branch forks)
+      </text>
+      <line class='stroke-dg-border' x1='185' y1='118' x2='305' y2='118' stroke-width='1.5'></line>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='205' cy='118' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='245' cy='118' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='285' cy='118' r='6' stroke-width='1.5'
+      ></circle>
+      <line
+        class='stroke-dg-border'
+        x1='285'
+        y1='118'
+        x2='325'
+        y2='98'
+        stroke-width='1.5'
+        stroke-dasharray='4 3'></line>
+      <circle
+        class='fill-dg-amber-soft stroke-dg-amber'
+        cx='325'
+        cy='98'
+        r='6'
+        stroke-width='1.5'
+        stroke-dasharray='4 3'></circle>
+      <text class='fill-dg-amber-ink' x='460' y='112' font-size='9.5' dominant-baseline='central'>
+        the render attempt suspends waiting for data
+      </text>
+      <text
+        class='fill-dg-amber-ink-soft'
+        x='460'
+        y='125'
+        font-size='9'
+        dominant-baseline='central'
+      >
+        unmerged work in memory: nothing reaches the screen
+      </text>
+
+      <!-- FRAME 3 -->
+      <text
+        class='fill-dg-ink'
+        x='24'
+        y='165'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        the current UI keeps working
+      </text>
+      <text class='fill-dg-gray' x='24' y='179' font-size='9' dominant-baseline='central'>
+        (analog: main keeps moving)
+      </text>
+      <line class='stroke-dg-border' x1='185' y1='180' x2='345' y2='180' stroke-width='1.5'></line>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='205' cy='180' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='245' cy='180' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='285' cy='180' r='6' stroke-width='1.5'
+      ></circle>
+      <line
+        class='stroke-dg-border'
+        x1='285'
+        y1='180'
+        x2='325'
+        y2='160'
+        stroke-width='1.5'
+        stroke-dasharray='4 3'></line>
+      <circle
+        class='fill-dg-amber-soft stroke-dg-amber'
+        cx='325'
+        cy='160'
+        r='6'
+        stroke-width='1.5'
+        stroke-dasharray='4 3'></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='325' cy='180' r='6' stroke-width='1.5'
+      ></circle>
+      <text class='fill-dg-green-ink' x='460' y='174' font-size='9.5' dominant-baseline='central'>
+        the old UI stays alive and interactive meanwhile
+      </text>
+      <text
+        class='fill-dg-green-ink-soft'
+        x='460'
+        y='187'
+        font-size='9'
+        dominant-baseline='central'
+      >
+        this is exactly what a transition preserves (§11.7)
+      </text>
+
+      <!-- FRAME 4: the branch completes; HEAD points at the finished tree -->
+      <text
+        class='fill-dg-ink'
+        x='24'
+        y='227'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        the render completes in memory
+      </text>
+      <text class='fill-dg-gray' x='24' y='241' font-size='9' dominant-baseline='central'>
+        (analog: HEAD at the branch)
+      </text>
+      <line class='stroke-dg-border' x1='185' y1='242' x2='345' y2='242' stroke-width='1.5'></line>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='205' cy='242' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='245' cy='242' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='285' cy='242' r='6' stroke-width='1.5'
+      ></circle>
+      <line class='stroke-dg-border' x1='285' y1='242' x2='325' y2='222' stroke-width='1.5'></line>
+      <circle class='fill-dg-blue-soft stroke-dg-blue' cx='325' cy='222' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='325' cy='242' r='6' stroke-width='1.5'
+      ></circle>
+      <text
+        class='fill-dg-blue-ink'
+        x='368'
+        y='222'
+        font-size='8.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        HEAD
+      </text>
+      <line
+        class='stroke-dg-blue'
+        x1='362'
+        y1='222'
+        x2='336'
+        y2='222'
+        stroke-width='1.2'
+        marker-end='url(#aVC)'></line>
+      <text class='fill-dg-blue-ink' x='460' y='236' font-size='9.5' dominant-baseline='central'>
+        the data landed: a finished tree exists in memory
+      </text>
+      <text class='fill-dg-blue-ink-soft' x='460' y='249' font-size='9' dominant-baseline='central'>
+        HEAD points at what the screen should become
+      </text>
+
+      <!-- FRAME 5: merged and flattened onto one line -->
+      <text
+        class='fill-dg-ink'
+        x='24'
+        y='289'
+        font-size='10.5'
+        font-weight='500'
+        dominant-baseline='central'
+      >
+        commit: it all appears at once
+      </text>
+      <text class='fill-dg-gray' x='24' y='303' font-size='9' dominant-baseline='central'>
+        (analog: merge; history is flat)
+      </text>
+      <line class='stroke-dg-border' x1='185' y1='304' x2='405' y2='304' stroke-width='1.5'></line>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='205' cy='304' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='241' cy='304' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='277' cy='304' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='313' cy='304' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-blue-soft stroke-dg-blue' cx='349' cy='304' r='6' stroke-width='1.5'
+      ></circle>
+      <circle class='fill-dg-green-soft stroke-dg-green' cx='385' cy='304' r='6' stroke-width='1.5'
+      ></circle>
+      <text class='fill-dg-green-ink' x='460' y='298' font-size='9.5' dominant-baseline='central'>
+        one atomic commit: the new UI appears whole
+      </text>
+      <text
+        class='fill-dg-green-ink-soft'
+        x='460'
+        y='311'
+        font-size='9'
+        dominant-baseline='central'
+      >
+        history is one line again, as if it was always main
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph VC["Suspense as version control"]
+    direction LR
+    v1("the committed UI, on screen<br/>analog: the main branch"):::green
+    v1 --> v2("the next UI renders in memory, suspends<br/>analog: a work branch forks"):::amberdash
+    v2 --> v3("the current UI keeps working<br/>analog: main keeps moving"):::green
+    v3 --> v4("the render completes in memory<br/>analog: HEAD at the finished branch"):::blue
+    v4 --> v5("commit: it all appears at once<br/>analog: merge, history is flat"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style VC fill:#ffffff,stroke:#e0e0e0,color:#171717,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+</pre>
+
+    <Fragment slot='caption'>
+      The analogy is the React team's own, from the talk that introduced Suspense:
+      <a href='https://www.youtube.com/watch?v=nLF0n9SACd4&t=1740s' target='_blank' rel='noopener'
+        >Beyond React 16 (JSConf Iceland, 2018)</a
+      >, a little after the 29-minute mark, and it repays watching in full. Committed UI is <code
+        >main</code
+      >; a render attempt is an unmerged branch that can wait on data without touching the screen;
+      resolution is two distinct moments: first the branch <em>completes</em> (a finished tree exists
+      in memory, and HEAD points at what the screen should become), then the merge flattens it into <code
+        >main</code
+      > in one atomic commit. One footnote the analogy needs: when there is no old screen worth keeping
+      (a first load), the boundary commits its <em>fallback</em> to
+      <code>main</code> while the branch works, which is the streaming story of
+      <a href='#streaming'>§11.2</a>; on navigations, transitions (<a href='#transitions'>§11.7</a>)
+      are what keep the old <code>main</code> checked out instead.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='triggers'>What triggers a Suspense boundary</h3>
+  <p>
+    These are framework mechanics, worth knowing precisely:
+    <Chip k='critical' />
+  </p>
+  <ul>
+    <li>
+      <strong>An async server component awaiting</strong> inside the boundary: the canonical App Router
+      case. The server streams the fallback, keeps working, and streams the content when the await resolves.
+      <Snippet>
+        <pre
+          class='code'
+          is:raw><span class="tok-com">{/* The await inside ReportRows suspends this boundary. */}</span>
+&lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">RowsSkeleton</span> /&gt;}&gt;
+  &lt;<span class="tok-fn">ReportRows</span> <span class="tok-prop">programId</span>={id} /&gt;
+&lt;/<span class="tok-fn">Suspense</span>&gt;
+
+<span class="tok-kw">async function</span> <span class="tok-fn">ReportRows</span>({ programId }) {
+  <span class="tok-kw">const</span> rows = <span class="tok-kw">await</span> <span class="tok-fn">getRows</span>(programId);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">TableBody</span> <span class="tok-prop">rows</span>={rows} /&gt;;
+}</pre>
+      </Snippet>
+    </li>
+    <li>
+      <strong><code>use(promise)</code></strong> in a client component: React 19's way to read a promise
+      (often one passed down from a server component) with Suspense semantics.
+      <Snippet>
+        <pre
+          class='code'
+          is:raw><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">function</span> <span class="tok-fn">Comments</span>({ commentsPromise }) {
+  <span class="tok-com">/* Suspends until the promise (started on the server) resolves. */</span>
+  <span class="tok-kw">const</span> comments = <span class="tok-fn">use</span>(commentsPromise);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">CommentList</span> <span class="tok-prop">comments</span>={comments} /&gt;;
+}</pre>
+      </Snippet>
+    </li>
+    <li>
+      <strong>Suspense-enabled data hooks</strong>: SWR with
+      <code>suspense:&nbsp;true</code>, React Query's <code>useSuspenseQuery</code>.
+      <Snippet>
+        <pre
+          class='code'
+          is:raw><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">function</span> <span class="tok-fn">ProgramStats</span>({ programId }) {
+  <span class="tok-com">/* No isLoading flag: the hook suspends, the boundary shows the fallback. */</span>
+  <span class="tok-kw">const</span> { data } = <span class="tok-fn">useSWR</span>([<span class="tok-str">"stats"</span>, programId], fetcher, { <span class="tok-prop">suspense</span>: <span class="tok-kw">true</span> });
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">StatsRow</span> <span class="tok-prop">stats</span>={data} /&gt;;
+}</pre>
+      </Snippet>
+    </li>
+    <li>
+      <strong><code>lazy()</code> components</strong> and dynamic imports while their code loads (<a
+        href='07-first-render-js.html'>§7</a
+      >).
+      <Snippet>
+        <pre
+          class='code'
+          is:raw><span class="tok-kw">const</span> EnrollmentChart = <span class="tok-fn">dynamic</span>(() =&gt; <span class="tok-kw">import</span>(<span class="tok-str">"./EnrollmentChart"</span>));
+
+<span class="tok-com">{/* While the chunk downloads, the boundary shows the fallback. */}</span>
+&lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">ChartSkeleton</span> /&gt;}&gt;
+  &lt;<span class="tok-fn">EnrollmentChart</span> /&gt;
+&lt;/<span class="tok-fn">Suspense</span>&gt;</pre>
+      </Snippet>
+    </li>
+    <li>
+      <strong><code>useSearchParams()</code></strong> in a client component requires a boundary above
+      it during prerendering: a mandatory, mechanical case with its own dedicated pattern in
+      <a href='05-client-server-boundaries.html#searchparams-boundary'>§5.6</a>.
+      <Snippet>
+        <pre
+          class='code'
+          is:raw><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">function</span> <span class="tok-fn">SearchInputInner</span>() {
+  <span class="tok-com">/* Must render under a Suspense boundary; §5.6 bakes it into the component. */</span>
+  <span class="tok-kw">const</span> params = <span class="tok-fn">useSearchParams</span>();
+  <span class="tok-com">// …</span>
+}</pre>
+      </Snippet>
+    </li>
+  </ul>
+  <Callout kind='info' title='Suspense is not a server-only feature'>
+    <p>
+      Notice that three of those five triggers fire in the browser. It is a common blind spot to
+      think of Suspense as a server-rendering mechanism: a client component that reads a promise
+      with <code>use()</code>, a Suspense-enabled data hook, or a
+      <code>lazy()</code> chunk all suspend and reveal through the same boundary. The boundary doesn't
+      care which side of the network its child runs on; it cares only that the child is waiting. So the
+      whole doctrine of this chapter, that the boundary owns the loading state and the component never
+      rolls its own, applies to genuinely-client subtrees exactly as it does to server data.
+    </p>
+  </Callout>
+  <p>
+    Just as important is what does <em>not</em> trigger suspension:
+    <strong>a fetch inside <code>useEffect</code> is invisible to React.</strong> Nothing suspends, no
+    boundary activates, no streaming happens; the framework doesn't even know the component is waiting.
+    Most hand-rolled <code>isLoading</code> flags exist because the fetching pattern opted out of the
+    mechanism that would have made them unnecessary.
+  </p>
+  <Callout kind='info' title="Boundaries don't re-trigger on updates">
+    <p>
+      A boundary that has already revealed content will <strong>not</strong> revert to its fallback when
+      an update inside it suspends during a <em>transition</em>: router navigations and <code
+        >startTransition</code
+      > updates keep the existing content visible while the new content prepares. <a
+        href='https://react.dev/blog/2025/10/01/react-19-2'
+        target='_blank'
+        rel='noopener'>React 19.2</a
+      > further batches how server-streamed boundaries reveal. The fallback is a <em
+        >first-render</em
+      > device; everything after first render should follow the stale-content rules in <a
+        href='#skeletons'>§11.4</a
+      >.
+    </p>
+  </Callout>
+
+  <h2 id='streaming'>11.2 Streaming: Suspense on the server</h2>
+  <p>
+    Without Suspense, server rendering is all-or-nothing: the response can't start until every fetch
+    on the page finishes, so the slowest request sets the time-to-first-byte for the entire page.
+    With Suspense boundaries, the server streams the page in order of readiness: the shell (layout,
+    containers, everything known) goes out immediately, and each suspended region follows as its
+    data resolves, injected into its reserved slot without re-rendering anything around it. (Making
+    the waits themselves small and parallel, rather than just <a
+      href='https://nextjs.org/docs/app/guides/streaming'
+      target='_blank'
+      rel='noopener'>streaming</a
+    > around them, is
+    <a href='14-blocking-requests.html'>§14</a>'s subject.)
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 276'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text class='fill-dg-red' x='14' y='10' font-size='10.5' font-weight='500'>
+        Blocking SSR: the response waits for the slowest fetch
+      </text>
+      <!-- vitals markers (behind the tiles) -->
+      <line class='stroke-dg-border' x1='518' y1='30' x2='518' y2='96' stroke-dasharray='3 3'
+      ></line>
+      <text class='fill-dg-gray' x='522' y='27' font-size='8.5'>TTFB: late</text>
+      <line class='stroke-dg-border' x1='648' y1='30' x2='648' y2='96' stroke-dasharray='3 3'
+      ></line>
+      <text class='fill-dg-gray' x='644' y='27' font-size='8.5' text-anchor='end'>FCP: late</text>
+      <!-- lane 1 -->
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='90' y='34' width='150' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='165' y='50' font-size='10' text-anchor='middle'>
+        fetch program (fast)
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='90' y='64' width='330' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='255' y='80' font-size='10' text-anchor='middle'>
+        fetch report rows (slow)
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='424' y='49' width='90' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='469' y='65' font-size='10' text-anchor='middle'>
+        render all
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='518' y='49' width='130' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-green-ink' x='583' y='65' font-size='10' text-anchor='middle'>
+        send: the whole page
+      </text>
+      <text class='fill-dg-gray' x='82' y='51' font-size='10' text-anchor='end'>server</text>
+      <text class='fill-dg-red' x='360' y='110' font-size='9.5' text-anchor='middle'>
+        first paint is the whole page at once, and it happens after everything
+      </text>
+
+      <line class='stroke-dg-line' x1='14' y1='124' x2='706' y2='124'></line>
+
+      <text class='fill-dg-green-ink' x='14' y='140' font-size='10.5' font-weight='500'>
+        Streaming SSR: the response starts immediately, regions arrive by readiness
+      </text>
+      <!-- vitals + swap markers (behind the tiles) -->
+      <line class='stroke-dg-border' x1='202' y1='158' x2='202' y2='250' stroke-dasharray='3 3'
+      ></line>
+      <text class='fill-dg-gray' x='206' y='155' font-size='8.5'>TTFB · FCP: immediately</text>
+      <line class='stroke-dg-border' x1='542' y1='158' x2='542' y2='250' stroke-dasharray='3 3'
+      ></line>
+      <text class='fill-dg-gray' x='546' y='155' font-size='8.5'>header is real</text>
+      <!-- row: shell -->
+      <rect class='fill-dg-green-soft stroke-dg-green' x='90' y='162' width='110' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-green-ink' x='145' y='178' font-size='10' text-anchor='middle'>
+        shell + fallbacks
+      </text>
+      <text class='fill-dg-green-ink' x='212' y='172' font-size='9.5'>
+        send: first paint, but only the shell + fallbacks:
+      </text>
+      <text class='fill-dg-green-ink-soft' x='212' y='185' font-size='9.5'>
+        structure, containers, skeletons in place
+      </text>
+      <text class='fill-dg-gray' x='82' y='179' font-size='10' text-anchor='end'>server</text>
+      <!-- row: program -->
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='90' y='196' width='150' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='165' y='212' font-size='10' text-anchor='middle'>
+        fetch program (fast)
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='244' y='196' width='96' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='292' y='212' font-size='10' text-anchor='middle'>
+        render header
+      </text>
+      <rect class='fill-dg-blue-fill stroke-dg-blue' x='344' y='196' width='90' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='389' y='212' font-size='10' text-anchor='middle'>
+        chunk: header
+      </text>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='438'
+        y='196'
+        width='104'
+        height='24'
+        rx='5'></rect>
+      <text class='fill-dg-green-ink' x='490' y='212' font-size='10' text-anchor='middle'>
+        swap: header in
+      </text>
+      <text class='fill-dg-green-ink-soft' x='550' y='206' font-size='9'
+        >rendered on the server, streamed,</text
+      >
+      <text class='fill-dg-green-ink-soft' x='550' y='218' font-size='9'
+        >swapped; rows skeleton still shows</text
+      >
+      <!-- row: report rows -->
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='90' y='230' width='330' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='255' y='246' font-size='10' text-anchor='middle'>
+        fetch report rows (slow)
+      </text>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='424' y='230' width='90' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='469' y='246' font-size='10' text-anchor='middle'>
+        render table
+      </text>
+      <rect class='fill-dg-blue-fill stroke-dg-blue' x='518' y='230' width='84' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='560' y='246' font-size='10' text-anchor='middle'>
+        chunk: table
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='606' y='230' width='94' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-green-ink' x='653' y='246' font-size='10' text-anchor='middle'>
+        swap: table in
+      </text>
+      <text class='fill-dg-green-ink-soft' x='360' y='272' font-size='9.5' text-anchor='middle'>
+        the table too is rendered server-side, streamed as a chunk, and swapped into its reserved
+        slot
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph BK["Blocking SSR"]
+    direction LR
+    BA("fetch program (fast)"):::amber
+    BB("fetch report rows (slow)"):::amber
+    BA --> BR("render all"):::blue
+    BB --> BR
+    BR --> BP("send: the whole page at once<br/>TTFB and FCP both wait on the slowest fetch"):::red
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style BK fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+%%split%%
+flowchart LR
+  subgraph ST["Streaming SSR"]
+    direction LR
+    SA("send: shell + fallbacks<br/>first paint too, but only the known: TTFB + FCP immediate"):::green
+    SA --> SB("fetch program resolves<br/>header rendered on the server"):::blue
+    SB --> SC("chunk streams: header swaps in<br/>rows skeleton still visible"):::bluesub
+    SC --> SD("fetch rows resolves: table rendered,<br/>streamed, swapped into its slot"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style ST fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef bluesub fill:#d8e8fc,stroke:#0070f3,color:#23507f
+</pre>
+
+    <Fragment slot='caption'>
+      Recreated from the Next.js docs' streaming illustration: same fetches, same durations. Both
+      lanes have a "first paint"; the difference is what it contains and when it happens. Blocking
+      SSR paints once, the whole page, after the slowest fetch (TTFB and FCP both land at the far
+      right). Streaming paints the shell and fallbacks immediately (TTFB and FCP at the far left),
+      then each region follows the same pipeline: rendered on the server when its fetch resolves,
+      streamed to the browser as a chunk, and swapped into its reserved slot, the fast header first
+      (with the rows skeleton still showing), the slow table when it's ready. TTI is deliberately
+      not marked: it depends on hydration, and <a href='04-ssr.html#tti'>§4.3</a> explains why it stopped
+      being a useful milestone.
+    </Fragment>
+  </Diagram>
+
+  <p>
+    Two placement rules follow: <Chip k='next' />
+    <Chip k='critical' />
+  </p>
+  <ul>
+    <li>
+      <strong
+        ><a
+          href='https://nextjs.org/docs/app/api-reference/file-conventions/loading'
+          target='_blank'
+          rel='noopener'><code>loading.tsx</code></a
+        > is a route-level Suspense boundary</strong
+      > the framework wires up for you: it wraps the page, shows instantly on navigation, and is even
+      <em>prefetched</em>
+      along with the route so the fallback can appear before the server responds at all. Use it for the
+      route transition, but treat it as the coarsest tool: a whole-page skeleton is exactly the page-level
+      skeleton to avoid (<a href='#skeletons'>§11.4</a>). Prefer a
+      <code>loading.tsx</code> that renders the page's known scaffold, with granular boundaries inside
+      the page doing the real work.
+    </li>
+    <li>
+      <strong>Granular boundaries around each data-dependent region</strong>: one per self-fetching
+      component (<a href='15-minimize-the-wires.html#streaming'>§15.3</a>), placed inside the known
+      container (<a href='10-containers-content-shifting.html'>§10</a>). This is also what Partial
+      Prerendering builds on: with
+      <a
+        href='https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents'
+        target='_blank'
+        rel='noopener'><code>cacheComponents</code></a
+      >, everything outside your Suspense boundaries becomes the static shell served instantly, and
+      the boundaries define exactly where dynamic content streams in.
+    </li>
+  </ul>
+
+  <p>
+    It helps to see what these files literally <em>are</em>. You never write the wrappers; Next.js
+    assembles them around your page from the files' presence alone:
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 198'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aW'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-amber'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+        <marker
+          id='aX'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-red'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- loading.tsx file card -->
+      <rect class='fill-dg-white stroke-dg-border' x='14' y='2' width='244' height='80' rx='8'
+      ></rect>
+      <text
+        class='fill-dg-amber-ink'
+        x='30'
+        y='20'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        loading.tsx
+      </text>
+      <line class='stroke-dg-line' x1='15' y1='28' x2='257' y2='28'></line>
+      <text
+        class='fill-dg-ink'
+        x='30'
+        y='44'
+        font-size='9.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        export default function Loading() &#123;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='42'
+        y='58'
+        font-size='9.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        return &lt;PageScaffoldSkeleton /&gt;;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='30'
+        y='72'
+        font-size='9.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#125;
+      </text>
+
+      <!-- error.tsx file card -->
+      <rect class='fill-dg-white stroke-dg-border' x='14' y='116' width='244' height='80' rx='8'
+      ></rect>
+      <text
+        class='fill-dg-red'
+        x='30'
+        y='134'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        error.tsx
+      </text>
+      <line class='stroke-dg-line' x1='15' y1='142' x2='257' y2='142'></line>
+      <text
+        class='fill-dg-ink'
+        x='30'
+        y='158'
+        font-size='9.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        export default function Error(props) &#123;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='42'
+        y='172'
+        font-size='9.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        return &lt;RegionError &#123;...props&#125; /&gt;;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='30'
+        y='186'
+        font-size='9.5'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#125;
+      </text>
+
+      <!-- the assembled tree -->
+      <!-- data-lint-ignore: code mock; inline pills sit mid-line -->
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        data-lint-ignore='scene'
+        x='300'
+        y='2'
+        width='406'
+        height='178'
+        rx='8'></rect>
+      <text
+        class='fill-dg-muted'
+        x='316'
+        y='20'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        the tree Next.js assembles; you never write this
+      </text>
+      <line class='stroke-dg-line' x1='301' y1='28' x2='705' y2='28'></line>
+      <text
+        class='fill-dg-blue-ink'
+        x='316'
+        y='50'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;Layout&gt;
+      </text>
+      <text class='fill-dg-blue-ink-soft' x='692' y='50' font-size='8.5' text-anchor='end'>
+        the known scaffold (§10)
+      </text>
+      <rect class='fill-dg-red-soft stroke-dg-red' x='482' y='57' width='60' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-ink'
+        x='328'
+        y='69'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;ErrorBoundary fallback=&#123;
+      </text>
+      <text
+        class='fill-dg-red'
+        x='486'
+        y='69'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;Error /&gt;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='546'
+        y='69'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#125;&gt;
+      </text>
+      <text class='fill-dg-red' x='692' y='69' font-size='8.5' text-anchor='end'>
+        failure, contained
+      </text>
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='464' y='76' width='72' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-ink'
+        x='340'
+        y='88'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;Suspense fallback=&#123;
+      </text>
+      <text
+        class='fill-dg-amber-ink'
+        x='468'
+        y='88'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;Loading /&gt;
+      </text>
+      <text
+        class='fill-dg-ink'
+        x='540'
+        y='88'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &#125;&gt;
+      </text>
+      <text class='fill-dg-amber-ink' x='692' y='88' font-size='8.5' text-anchor='end'>
+        the unknown, contained (§11)
+      </text>
+      <rect class='fill-dg-green-soft stroke-dg-green' x='352' y='95' width='58' height='16' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='356'
+        y='107'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;Page /&gt;
+      </text>
+      <text class='fill-dg-green' x='692' y='107' font-size='8.5' text-anchor='end'>
+        your content, aware of neither
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='340'
+        y='126'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;/Suspense&gt;
+      </text>
+      <text
+        class='fill-dg-muted'
+        x='328'
+        y='145'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;/ErrorBoundary&gt;
+      </text>
+      <text
+        class='fill-dg-blue-ink'
+        x='316'
+        y='164'
+        font-size='10'
+        font-family='Geist Mono, ui-monospace, monospace'
+      >
+        &lt;/Layout&gt;
+      </text>
+
+      <!-- file → pill wiring -->
+      <path
+        class='stroke-dg-amber'
+        d='M 258 42 L 272 42 L 272 84 L 332 84'
+        fill='none'
+        stroke-width='1.5'
+        marker-end='url(#aW)'></path>
+      <path
+        class='stroke-dg-red'
+        d='M 258 156 L 284 156 L 284 65 L 320 65'
+        fill='none'
+        stroke-width='1.5'
+        marker-end='url(#aX)'></path>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart TB
+  subgraph L["Layout: the known scaffold (§10)"]
+    subgraph E["ErrorBoundary · error.tsx"]
+      subgraph S["Suspense · loading.tsx"]
+        PG("Page: your content,<br/>aware of neither"):::green
+      end
+    end
+  end
+  style L fill:#eaf3fe,stroke:#0070f3,color:#0757ba,rx:8px,ry:8px
+  style E fill:#fdecea,stroke:#d93025,color:#b3261e,rx:8px,ry:8px
+  style S fill:#fdf3e3,stroke:#b45309,color:#8a5a00,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      loading.tsx and <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/error'
+        target='_blank'
+        rel='noopener'>error.tsx</a
+      > are sugar for boundaries Next.js wraps around your page (pattern from the Next.js docs). In contain-the-unknown
+      terms: the Layout is the known scaffold and never unmounts; Suspense contains the waiting; the ErrorBoundary
+      contains the failing; and the page itself knows about none of it.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='wire'>What actually travels down the wire</h3>
+  <p>
+    Two streams cooperate during an initial load, and knowing them makes the rest of this section
+    mechanical rather than magical. The <strong>HTML stream</strong> carries the page the user sees: the
+    <strong>static shell</strong> (layouts, navigation, containers, every Suspense fallback) goes out
+    in the first chunk, and as each suspended server component resolves, React streams its finished HTML
+    in a hidden node along with a tiny inline script that <strong
+      >swaps it into the fallback's slot immediately</strong
+    >, before the page's JavaScript bundle has loaded and without waiting for hydration. Alongside
+    it rides the <strong>component payload</strong> (<a href='04-ssr.html#routing'>§4.5</a>'s RSC
+    payload), the serialized tree React later hydrates from; on client-side navigations,
+    <em>only</em> the payload travels, no HTML at all. One practical consequence is worth having seen
+    once: in DevTools, a streaming page shows an early time-to-first-byte followed by a long content-download
+    phase, and the raw response is literally the shell, then <code>&lt;div hidden&gt;</code> chunks arriving
+    one boundary at a time. If a page you expected to stream arrives as one late lump instead, suspect
+    the pipes: reverse proxies (nginx buffers by default), CDNs, serverless platforms without response
+    streaming, and even compression layers can buffer the chunks back into a single delayed response.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 186'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aChk'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.5'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+      <text
+        class='fill-dg-ink'
+        x='360'
+        y='12'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        The HTML stream, chunk by chunk
+      </text>
+
+      <!-- chunk 0: the shell, sent first -->
+      <rect class='fill-dg-green-soft stroke-dg-green' x='20' y='60' width='160' height='26' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-green-ink'
+        x='100'
+        y='73'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>chunk 0 · static shell</text
+      >
+      <text
+        class='fill-dg-green-ink-soft'
+        x='20'
+        y='100'
+        font-size='8.5'
+        dominant-baseline='central'
+      >
+        sent first: layout, nav, every fallback
+      </text>
+      <text
+        class='fill-dg-green-ink-soft'
+        x='20'
+        y='111'
+        font-size='8.5'
+        dominant-baseline='central'
+      >
+        first paint; CSS/JS discovery starts here
+      </text>
+
+      <!-- fork: the two boundaries resolve concurrently, in any order -->
+      <path
+        class='stroke-dg-gray'
+        d='M 180 73 L 300 73 L 300 41 L 448 41'
+        fill='none'
+        stroke-width='1.2'
+        marker-end='url(#aChk)'></path>
+      <path
+        class='stroke-dg-gray'
+        d='M 180 73 L 300 73 L 300 105 L 448 105'
+        fill='none'
+        stroke-width='1.2'
+        marker-end='url(#aChk)'></path>
+      <text class='fill-dg-gray' x='374' y='72' font-size='8' text-anchor='middle'>
+        resolve concurrently, in any order
+      </text>
+
+      <!-- header boundary chunk -->
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='452' y='28' width='234' height='26' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='569'
+        y='41'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>chunk · the header resolves</text
+      >
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='452'
+        y='68'
+        font-size='8.5'
+        dominant-baseline='central'
+      >
+        hidden HTML + an inline script swaps the fallback
+      </text>
+
+      <!-- table boundary chunk -->
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='452' y='92' width='234' height='26' rx='4'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='569'
+        y='105'
+        font-size='9'
+        text-anchor='middle'
+        dominant-baseline='central'>chunk · the table resolves</text
+      >
+      <text
+        class='fill-dg-blue-ink-soft'
+        x='452'
+        y='132'
+        font-size='8.5'
+        dominant-baseline='central'
+      >
+        whichever boundary's data finishes first arrives first
+      </text>
+
+      <line class='stroke-dg-line' x1='20' y1='150' x2='700' y2='150'></line>
+      <text class='fill-dg-gray' x='360' y='168' font-size='9' text-anchor='middle'>
+        alongside the HTML, each chunk also carries the RSC payload React hydrates from;
+      </text>
+      <text class='fill-dg-gray' x='360' y='181' font-size='9' text-anchor='middle'>
+        on a client-side navigation only that payload travels, with no HTML at all
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  c0("chunk 0 · static shell<br/>layout, nav, every fallback<br/>first paint; CSS/JS discovery starts"):::green
+  c0 -->|"concurrent, any order"| c1("chunk · the header resolves<br/>hidden HTML + inline script swaps the fallback"):::blue
+  c0 -->|"concurrent, any order"| c2("chunk · the table resolves<br/>whichever data finishes first arrives first"):::blue
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+</pre>
+
+    <Fragment slot='caption'>
+      One response, arriving in pieces. The first chunk is the whole static shell, which is why TTFB
+      and FCP stop depending on data; every later chunk is a resolved boundary's HTML plus the
+      inline script that swaps it into place, no bundle or hydration required. The boundaries
+      resolve concurrently and arrive in whatever order their data finishes. Alongside the HTML,
+      each chunk also carries the RSC payload React hydrates from, and on a client-side navigation
+      only that payload travels, with no HTML at all.
+    </Fragment>
+  </Diagram>
+
+  <h3 id='pass-promises'>Keep the shell static: pass promises, not awaits</h3>
+  <p>
+    The size of that instantly-sent shell is decided by one habit.
+    <Chip k='next' />
+    <Chip k='critical' /> Every request-time access (<code>params</code>, <code>searchParams</code>,
+    <code>cookies()</code>, <code>headers()</code>, a data fetch) that you <code>await</code> at the top
+    of a layout or page makes <em>everything below that point</em> dynamic: it all leaves the shell and
+    waits with you. The fix is the same push-down instinct as
+    <a href='05-client-server-boundaries.html#push-down'>§5.3</a>, applied to awaits:
+    <strong
+      >start the work where it's convenient, but resolve it only inside the boundary that needs it</strong
+    >. These APIs return promises precisely so the promise can travel.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/(program)/layout.tsx - start the work, don't await it</span><span class="tok-kw">import</span> { cookies } <span class="tok-kw">from</span> <span class="tok-str">"next/headers"</span>;
+
+<span class="tok-kw">export default function</span> <span class="tok-fn">ProgramLayout</span>({ children }: { children: <span class="tok-fn">ReactNode</span> }) {
+  <span class="tok-com">/* Not awaited: the layout, nav, and children all stay in the static
+     shell. Only UserMenu suspends, inside its own boundary. */</span>
+  <span class="tok-kw">const</span> cookieStore = <span class="tok-fn">cookies</span>();
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">className</span>=<span class="tok-str">"frame"</span>&gt;
+      &lt;<span class="tok-fn">Nav</span>&gt;
+        &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">UserMenuSkeleton</span> /&gt;}&gt;
+          &lt;<span class="tok-fn">UserMenu</span> <span class="tok-prop">cookiePromise</span>={cookieStore} /&gt;
+        &lt;/<span class="tok-fn">Suspense</span>&gt;
+      &lt;/<span class="tok-fn">Nav</span>&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}</pre>
+    <CodeCaption>
+      One <code>await cookies()</code> at the top of this layout would have pulled the entire route, children
+      included, out of the static shell. Passing the promise down confines the dynamic access to the one
+      component that genuinely needs it; the frame prerenders and ships instantly.
+    </CodeCaption>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[programId]/page.tsx - unwrap the promise inline, inside the boundary</span><span class="tok-kw">export default function</span> <span class="tok-fn">ProgramPage</span>({ params }: { params: <span class="tok-fn">Promise</span>&lt;{ programId: <span class="tok-kw">string</span> }&gt; }) {
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">ProgramHero</span> /&gt;
+      &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">StatsSkeleton</span> /&gt;}&gt;
+        {params.<span class="tok-fn">then</span>(({ programId }) =&gt; (
+          &lt;<span class="tok-fn">ProgramStats</span> <span class="tok-prop">programId</span>={programId} /&gt;
+        ))}
+      &lt;/<span class="tok-fn">Suspense</span>&gt;
+    &lt;/&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The page never awaits <code>params</code>, so the hero paints in the shell; the inline <code
+        >.then()</code
+      > defers the access to inside the boundary while keeping <code>ProgramStats</code> simple: it receives
+      a plain string, not a promise.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='promises-as-props'>Streaming across the boundary: promises as props</h3>
+  <p>
+    The same trick crosses into client components. A server component can <strong>start</strong> a fetch
+    and hand the unresolved promise to a client component as a prop; the promise can pass through as many
+    layers as needed, and only the component that finally reads it with <code>use()</code> (<a
+      href='23-new-primitives.html'>§23</a
+    >) needs a Suspense boundary above it. This is the right shape when the <em>rendering</em> genuinely
+    needs the client (a chart library, a canvas) but the <em>data</em> has no business being fetched from
+    the browser:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/reports/page.tsx - the fetch starts on the server; the client only reads it</span><span class="tok-kw">export default function</span> <span class="tok-fn">ReportsPage</span>() {
+  <span class="tok-com">/* Started during server render, not awaited: the page doesn't block. */</span>
+  <span class="tok-kw">const</span> statsPromise = <span class="tok-fn">getStats</span>();
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">ChartSkeleton</span> /&gt;}&gt;
+      &lt;<span class="tok-fn">StatsChart</span> <span class="tok-prop">dataPromise</span>={statsPromise} /&gt;
+    &lt;/<span class="tok-fn">Suspense</span>&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">StatsChart.tsx - a client leaf that suspends on a server-started fetch</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { use } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">StatsChart</span>({ dataPromise }: { dataPromise: <span class="tok-fn">Promise</span>&lt;<span class="tok-fn">Stats</span>&gt; }) {
+  <span class="tok-kw">const</span> stats = <span class="tok-fn">use</span>(dataPromise);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">Chart</span> <span class="tok-prop">data</span>={stats} /&gt;;
+}</pre>
+    <CodeCaption>
+      The fallback ships with the shell; when the server-side fetch resolves, the finished result
+      streams in and the chart hydrates with its data already present. No client fetch, no client
+      loading state, no waterfall. When several components across a subtree need the same promise,
+      hand it to a context provider once and let each of them <code>use()</code> it from context.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='progressive-reveal'>Progressive reveal with nested boundaries</h3>
+  <p>
+    Sibling boundaries resolve independently; <strong>nested</strong> boundaries resolve in layers, and
+    that ordering is a design tool. Put the reviews boundary <em>inside</em> the product-details boundary
+    and the page reveals itself outside-in: details first, reviews after, never reviews-before-details
+    no matter which fetch wins the race. Use nesting when one region's content is meaningless without
+    another's (a comments list before the post it belongs to reads as broken); use siblings (<a
+      href='14-blocking-requests.html'>§14</a
+    >) everywhere else, so independent regions never wait on each other.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">nesting as an ordering tool - details always reveal before notes</span>&lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">DetailsSkeleton</span> /&gt;}&gt;
+  &lt;<span class="tok-fn">ProgramDetails</span> <span class="tok-prop">programId</span>={programId} /&gt;
+  <span class="tok-com">{/* Nested: this boundary isn't even visible until details resolve. */}</span>
+  &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">NotesSkeleton</span> /&gt;}&gt;
+    &lt;<span class="tok-fn">ProgramNotes</span> <span class="tok-prop">programId</span>={programId} /&gt;
+  &lt;/<span class="tok-fn">Suspense</span>&gt;
+&lt;/<span class="tok-fn">Suspense</span>&gt;</pre>
+    <CodeCaption>
+      If the notes resolve first, they wait: the outer boundary holds both until the details are in,
+      then the inner boundary takes over for the notes alone. The reveal order is guaranteed by
+      structure, not by racing fetches.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='http-contract'>The HTTP contract: the status code ships with the first chunk</h3>
+  <p>
+    Streaming has one hard constraint worth internalizing.
+    <Chip k='next' />
+    <Chip k='very' /> The moment the first chunk is sent, the response's status code and headers are committed:
+    the server said <code>200 OK</code> and cannot take it back. A <code>notFound()</code>
+    that fires mid-stream can't become a real 404 (Next injects a <code>noindex</code> meta tag into the
+    stream instead), and a <code>redirect()</code> mid-stream degrades to a client-side redirect rather
+    than an HTTP one. The practical rule: anything that should produce a <em>real</em> status code (a
+    404 for a record that doesn't exist, an auth redirect) belongs <strong
+      >before the first boundary</strong
+    >, as a fast check ahead of the slow work:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/programs/[programId]/page.tsx - real 404s happen before the stream starts</span><span class="tok-kw">export default async function</span> <span class="tok-fn">ProgramPage</span>({ params }: <span class="tok-fn">Props</span>) {
+  <span class="tok-kw">const</span> { programId } = <span class="tok-kw">await</span> params;
+
+  <span class="tok-com">/* A fast existence check, before any Suspense boundary: this can
+     still be a real HTTP 404. */</span>
+  <span class="tok-kw">if</span> (!(<span class="tok-kw">await</span> <span class="tok-fn">programExists</span>(programId))) <span class="tok-fn">notFound</span>();
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">ProgramSkeleton</span> /&gt;}&gt;
+      &lt;<span class="tok-fn">ProgramContent</span> <span class="tok-prop">programId</span>={programId} /&gt;
+    &lt;/<span class="tok-fn">Suspense</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The cheap question (does this exist?) is answered before streaming begins, so crawlers and
+      caches see an honest status code; the expensive question (what's in it?) streams behind the
+      boundary. Errors thrown <em>after</em> streaming starts are still contained: the nearest <code
+        >error.tsx</code
+      > renders in place of the failed region and the rest of the page stands.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='streaming-vitals'>Streaming and the vitals</h3>
+  <p>
+    The vitals story rounds this out, because boundary placement moves real numbers. TTFB and FCP
+    decouple from data (the <a href='#streaming'>lane diagram above</a>); CLS is
+    <a href='10-containers-content-shifting.html'>§10</a>'s territory (fallback and content share
+    one honest footprint). Two more deserve a sentence each. <strong>LCP:</strong> if the page's largest
+    element (a hero, the main heading) sits inside a Suspense boundary, it cannot paint until that boundary
+    resolves; keep LCP elements in the shell, above the boundaries, and preload LCP images so the browser
+    starts fetching them from the first chunk. <strong>INP:</strong> each boundary is also a <em
+      >hydration unit</em
+    >. React hydrates streamed regions independently and prioritizes whatever the user is touching,
+    so granular boundaries break hydration into small tasks that keep the main thread responsive,
+    where a boundary-less page hydrates as one long blocking pass. And the shell's first chunk
+    carries the page's <code>&lt;link&gt;</code> and
+    <code>&lt;script&gt;</code> tags, so CSS, fonts, and JS start downloading during server think time
+    instead of after it: streaming buys back the network idle that blocking rendering wastes.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">the LCP element lives in the shell, above the boundaries</span>&lt;main&gt;
+  <span class="tok-com">{/* Preloaded from the first chunk; painted with the shell. */}</span>
+  &lt;<span class="tok-fn">Image</span> <span class="tok-prop">src</span>={hero} <span class="tok-prop">preload</span> <span class="tok-prop">alt</span>=<span class="tok-str">"Program cover"</span> /&gt;
+  &lt;h1&gt;Program overview&lt;/h1&gt;
+
+  <span class="tok-com">{/* Only the data-dependent region streams. */}</span>
+  &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">StatsSkeleton</span> /&gt;}&gt;
+    &lt;<span class="tok-fn">ProgramStats</span> <span class="tok-prop">programId</span>={programId} /&gt;
+  &lt;/<span class="tok-fn">Suspense</span>&gt;
+&lt;/main&gt;</pre>
+    <CodeCaption>
+      The hero image and heading are the page's largest paint, so they sit in the shell where the
+      first chunk delivers them; <code>preload</code> puts a <code>&lt;link rel="preload"&gt;</code>
+      in the head so the browser starts fetching the image before its tag even streams by. Wrap the same
+      hero in the stats' boundary and LCP would inherit the stats query's latency for no reason.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='fallback-trade'>Every boundary is a decision: an unblocked paint, for a fallback</h3>
+  <p>
+    A Suspense boundary is not free structure; it is a trade, and it helps to name both sides of it.
+  </p>
+  <ol>
+    <li>
+      <strong>What you buy:</strong> the page stops waiting for that region's data. The server ships the
+      shell the moment it is ready, the browser paints it, and the slow region streams into its slot later;
+      without the boundary, that one fetch holds the entire response hostage (the <a
+        href='#streaming'>first diagram above</a
+      >).
+    </li>
+    <li>
+      <strong>What you pay:</strong> something must now occupy that region's space in the meantime. A
+      boundary forces a fallback into existence, and the fallback is real UI: it has to reserve honest
+      dimensions (<a href='10-containers-content-shifting.html'>§10</a>), look intentional next to
+      finished content, and hand off to the real thing in a seamless swap.
+    </li>
+  </ol>
+  <p>
+    That makes "should this suspend?" a per-region judgment call, not a rule you can apply
+    mechanically. Most of the time the answer is yes: suspend and stream, because one slow fetch
+    must not set the time-to-first-paint for content that was ready. But the trade tilts the other
+    way when a good fallback cannot be authored. If the region's height is genuinely unknowable in
+    advance, the swap will shift content no matter how careful the skeleton is; if the data resolves
+    in a handful of milliseconds, the fallback is a flash of noise that was never worth painting. In
+    those cases it is legitimate to let the server block on the fetch, provided the wait is kept
+    small and parallel (<a href='14-blocking-requests.html'>§14</a>).
+  </p>
+  <Callout kind='voice' title='The two questions to ask per region'>
+    <p>
+      First: is this data slow enough, often enough, that the rest of the page should not wait for
+      it? If no, block and render it finished. If yes: can I draw a fallback that reserves this
+      region's true shape? If yes, suspend. If no, fix the container until the answer is yes (<a
+        href='10-containers-content-shifting.html'>§10</a
+      >); shipping the shift is not one of the options.
+    </p>
+  </Callout>
+
+  <h2 id='no-own-loading'>11.3 Components must not define their own loading states</h2>
+  <p>
+    <Chip k='react' />
+    <Chip k='critical' /> A component that owns its own loading indicator, whether that's a spinner, a
+    skeleton, or any other placeholder, has made three decisions it has no business making: <em
+      >that</em
+    > it is worth waiting for (its parent's composition decides that), <em>where</em> the waiting UI appears
+    (the boundary above decides that), and
+    <em>what the rest of the page does meanwhile</em> (it can't know). The costs show up immediately:
+  </p>
+  <ul>
+    <li>
+      <strong>Loading becomes un-composable.</strong> Compose three self-spinning components and you get
+      three spinners resolving at different moments: spinner cascades, each swap shifting layout. With
+      boundaries, the composing parent decides: one boundary around all three, or one each, without touching
+      any of them.
+    </li>
+    <li>
+      <strong>The loading UI is welded to the data mechanism.</strong> Move the fetch from client to server,
+      add a cache, wrap it in a transition, and the hand-rolled
+      <code>isLoading</code> plumbing has to be rewritten every time. A fallback on a boundary survives
+      all of those changes.
+    </li>
+    <li>
+      <strong>It's invisible to the framework.</strong> Streaming, PPR, and transition semantics all operate
+      on boundaries. A component-owned spinner opts out of every one of them.
+    </li>
+  </ul>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ Component owns its loading state'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">ProgramStats.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramStats</span>({ programId }) {
+  <span class="tok-kw">const</span> { data, isLoading } = <span class="tok-fn">useProgram</span>(programId);
+
+  <span class="tok-com">/* This component just decided that the page
+     shows a spinner here. Nobody composing it
+     gets a say. */</span>
+  <span class="tok-kw">if</span> (isLoading) <span class="tok-kw">return</span> &lt;<span class="tok-fn">Spinner</span> /&gt;;
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">StatsRow</span> <span class="tok-prop">stats</span>={data.stats} /&gt;;
+}</pre>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Boundary owns it: component just renders'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">ProgramStats.tsx</span><span class="tok-kw">export async function</span> <span class="tok-fn">ProgramStats</span>({ programId }) {
+  <span class="tok-kw">const</span> program = <span class="tok-kw">await</span> <span class="tok-fn">getProgram</span>(programId);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">StatsRow</span> <span class="tok-prop">stats</span>={program.stats} /&gt;;
+}</pre>
+      </Snippet>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">page.tsx - the composer decides</span>&lt;<span class="tok-fn">StatsContainer</span>&gt;
+  &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">StatsSkeleton</span> /&gt;}&gt;
+    &lt;<span class="tok-fn">ProgramStats</span> <span class="tok-prop">programId</span>={id} /&gt;
+  &lt;/<span class="tok-fn">Suspense</span>&gt;
+&lt;/<span class="tok-fn">StatsContainer</span>&gt;</pre>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <h2 id='skeletons'>11.4 Skeletons: scoped, colocated, structural</h2>
+  <p>
+    The container doctrine is <a href='10-containers-content-shifting.html'>§10</a>'s subject:
+    containers known and immediate, fallback and content swapped inside them, one shared footprint,
+    and neither occupant bringing its own chrome. All of it applies verbatim to fallbacks:
+    <strong>the fallback is simply the container's first occupant.</strong>
+    <Chip k='react' />
+    <Chip k='critical' /> What belongs to this chapter is the fallback itself, the skeleton:
+  </p>
+  <ul>
+    <li>
+      <strong
+        >Scope skeletons per server component (or per client component when needed), never per page.</strong
+      >
+      <Chip k='very' /> A page-level skeleton is a second, shadow implementation of the entire page layout.
+      It drifts the moment anyone changes the real page, and nobody remembers to update it; the maintainability
+      cost compounds with every route. A per-component skeleton is small, sits next to the component it
+      mirrors (<code>StatsRow.tsx</code> / <code>StatsSkeleton.tsx</code>), and changes in the same
+      PR when the component changes.
+    </li>
+    <li>
+      <strong>Keep skeletons structural, not photorealistic.</strong> They exist to hold reserved space
+      and signal "coming": a few bars matching the content's rough geometry. The more detailed the skeleton,
+      the faster it drifts.
+    </li>
+    <li>
+      <strong>Skeletons appear exactly once per region: on first load.</strong> Never on refetch; that's
+      the next section.
+    </li>
+    <li>
+      <strong>A skeleton stands in for the unknown, and only the unknown.</strong>
+      <Chip k='critical' /> If a region contains anything knowable on first render (form inputs, buttons,
+      headings, filter controls: everything that does not depend on the data), that content belongs on
+      screen from the first paint, not buried under a region-wide skeleton along with the parts that genuinely
+      wait. A search input the user could already be typing into, hidden behind gray bars, is known content
+      held hostage by unknown content: the same fusion mistake as <a
+        href='08-bundle-size-code-splitting.html#wholesale'>§8.2</a
+      >, drawn in fallback form. Draw the boundary tightly around the data; everything outside it
+      renders real and interactive immediately. (This is one of <a
+        href='21-signs-doing-it-wrong.html'>§21</a
+      >'s signs.)
+    </li>
+  </ul>
+
+  <h3 id='skeletons-example'>
+    Worked example: known chrome held hostage by a closed dialog's data
+  </h3>
+  <p>
+    Here is the shape where that last rule gets violated most often: a panel with a heading, an
+    action button, and a data-backed list, where the button opens a dialog (adding, inviting,
+    connecting something) whose dropdown needs its own lookup. The tempting arrangement wraps one
+    boundary around the whole panel and fetches everything the panel might ever need in one place:
+  </p>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ One boundary over the whole panel'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">MembersSection.tsx</span><span class="tok-kw">import</span> { Suspense } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-kw">import</span> { MembersLoader } <span class="tok-kw">from</span> <span class="tok-str">"./MembersLoader"</span>;
+<span class="tok-kw">import</span> { MembersSkeleton } <span class="tok-kw">from</span> <span class="tok-str">"./MembersSkeleton"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">MembersSection</span>({ programId }) {
+  <span class="tok-com">/* One boundary over the whole panel: the
+     fallback covers everything below it, even
+     the parts that never needed data. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">MembersSkeleton</span> /&gt;}&gt;
+      &lt;<span class="tok-fn">MembersLoader</span> <span class="tok-prop">programId</span>={programId} /&gt;
+    &lt;/<span class="tok-fn">Suspense</span>&gt;
+  );
+}</pre>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='bad' label='✕ Two fetches, one gate'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">MembersLoader.tsx</span><span class="tok-kw">import</span> {
+  getMembers,
+  getInvitablePeople,
+} <span class="tok-kw">from</span> <span class="tok-str">"@/server/members"</span>;
+<span class="tok-kw">import</span> { MembersPanel } <span class="tok-kw">from</span> <span class="tok-str">"./MembersPanel"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">MembersLoader</span>({ programId }) {
+  <span class="tok-com">/* The rows need members on first paint; the
+     invitable people are for a dialog nobody
+     has opened. The slower fetch paces both. */</span>
+  <span class="tok-kw">const</span> [members, invitable] = <span class="tok-kw">await</span> Promise.<span class="tok-fn">all</span>([
+    <span class="tok-fn">getMembers</span>(programId),
+    <span class="tok-fn">getInvitablePeople</span>(programId),
+  ]);
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">MembersPanel</span>
+      <span class="tok-prop">members</span>={members}
+      <span class="tok-prop">invitable</span>={invitable}
+    /&gt;
+  );
+}</pre>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <Snippet>
+    <pre
+      class='code v-bad'
+      is:raw><span class="filename">MembersPanel.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useState } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">MembersPanel</span>({ members, invitable }: <span class="tok-fn">MembersPanelProps</span>) {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+
+  <span class="tok-com">/* The heading and the invite button depend on nothing, yet they live
+     below the loader, so the skeleton covers them too. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">section</span>&gt;
+      &lt;<span class="tok-fn">header</span>&gt;
+        &lt;<span class="tok-fn">h3</span>&gt;Members&lt;/<span class="tok-fn">h3</span>&gt;
+        &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">true</span>)}&gt;Invite member&lt;/<span class="tok-fn">Button</span>&gt;
+      &lt;/<span class="tok-fn">header</span>&gt;
+      &lt;<span class="tok-fn">MemberList</span> <span class="tok-prop">members</span>={members} /&gt;
+      {open &amp;&amp; &lt;<span class="tok-fn">InviteMemberDialog</span> <span class="tok-prop">people</span>={invitable} <span class="tok-prop">onClose</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">false</span>)} /&gt;}
+    &lt;/<span class="tok-fn">section</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      Three separate mistakes share this tree. The heading and button are known content held behind
+      the fallback. The dialog's dropdown data gates the first paint of a dialog that is not open.
+      And the <code>Promise.all</code> fuses two fetches with different lifetimes, so the slower one paces
+      the section. None of this is a data problem; it is component architecture: what is static and what
+      waits were never separated.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='skeletons-example-fix'>The fix: separate the known, and re-home the dialog's data</h3>
+  <p>
+    For the dialog's data there are exactly two good options, and both take it off the first paint's
+    critical path. Either the dialog <strong>fetches its own data client-side when it opens</strong> (a
+    key-based fetch that fires on mount, <a href='16-dedupe-caching.html#client'>§16.3</a>), or the
+    server <strong>starts the fetch without awaiting it and passes the promise down</strong>,
+    letting the dialog resolve it with <code>use()</code> once it is open (<a href='#pass-promises'
+      >§11.2</a
+    >). The rest of the fix is structural, and it is the same separation this guide keeps returning
+    to: decide
+    <strong>which parts of the component are known and which genuinely wait</strong>, and give each
+    its own home. The section owns the chrome and renders it immediately; a small server child owns
+    the one await the rows actually need; and the dialog lives in the button that opens it (<a
+      href='05-client-server-boundaries.html#self-contained'>§5.7</a
+    >). Here is the rewrite, using the promise; the fetch-on-open variant follows it:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">MembersSection.tsx</span><span class="tok-kw">import</span> { Suspense } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-kw">import</span> { getInvitablePeople } <span class="tok-kw">from</span> <span class="tok-str">"@/server/members"</span>;
+<span class="tok-kw">import</span> { InviteMemberButton } <span class="tok-kw">from</span> <span class="tok-str">"./InviteMemberButton"</span>;
+<span class="tok-kw">import</span> { MemberRows } <span class="tok-kw">from</span> <span class="tok-str">"./MemberRows"</span>;
+<span class="tok-kw">import</span> { MemberRowsSkeleton } <span class="tok-kw">from</span> <span class="tok-str">"./MemberRowsSkeleton"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">MembersSection</span>({ programId }: <span class="tok-fn">MembersSectionProps</span>) {
+  <span class="tok-com">/* Start the dialog's fetch WITHOUT awaiting it. The promise streams to
+     the client as a prop; nothing on this page waits for it. */</span>
+  <span class="tok-kw">const</span> invitablePromise = <span class="tok-fn">getInvitablePeople</span>(programId);
+
+  <span class="tok-com">/* The chrome is known, so it paints immediately. The boundary wraps
+     only the rows: the one region that depends on data. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">section</span>&gt;
+      &lt;<span class="tok-fn">header</span>&gt;
+        &lt;<span class="tok-fn">h3</span>&gt;Members&lt;/<span class="tok-fn">h3</span>&gt;
+        &lt;<span class="tok-fn">InviteMemberButton</span> <span class="tok-prop">peoplePromise</span>={invitablePromise} /&gt;
+      &lt;/<span class="tok-fn">header</span>&gt;
+      &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">MemberRowsSkeleton</span> /&gt;}&gt;
+        &lt;<span class="tok-fn">MemberRows</span> <span class="tok-prop">programId</span>={programId} /&gt;
+      &lt;/<span class="tok-fn">Suspense</span>&gt;
+    &lt;/<span class="tok-fn">section</span>&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">MemberRows.tsx</span><span class="tok-kw">import</span> { getMembers } <span class="tok-kw">from</span> <span class="tok-str">"@/server/members"</span>;
+<span class="tok-kw">import</span> { MemberList } <span class="tok-kw">from</span> <span class="tok-str">"./MemberList"</span>;
+
+<span class="tok-kw">export async function</span> <span class="tok-fn">MemberRows</span>({ programId }: <span class="tok-fn">MemberRowsProps</span>) {
+  <span class="tok-com">/* Awaits only what the rows themselves need. */</span>
+  <span class="tok-kw">const</span> members = <span class="tok-kw">await</span> <span class="tok-fn">getMembers</span>(programId);
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">MemberList</span> <span class="tok-prop">members</span>={members} /&gt;;
+}</pre>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">InviteMemberButton.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { useState } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+<span class="tok-kw">import</span> dynamic <span class="tok-kw">from</span> <span class="tok-str">"next/dynamic"</span>;
+
+<span class="tok-com">/* The dialog's chunk loads on demand, when it first opens. */</span>
+<span class="tok-kw">const</span> InviteMemberDialog = <span class="tok-fn">dynamic</span>(() =&gt;
+  <span class="tok-kw">import</span>(<span class="tok-str">"./InviteMemberDialog"</span>).<span class="tok-fn">then</span>(m =&gt; m.InviteMemberDialog),
+);
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberButton</span>({ peoplePromise }: <span class="tok-fn">InviteMemberButtonProps</span>) {
+  <span class="tok-kw">const</span> [open, setOpen] = <span class="tok-fn">useState</span>(<span class="tok-kw">false</span>);
+
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">Button</span> <span class="tok-prop">onClick</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">true</span>)}&gt;Invite member&lt;/<span class="tok-fn">Button</span>&gt;
+      {open &amp;&amp; (
+        &lt;<span class="tok-fn">InviteMemberDialog</span>
+          <span class="tok-prop">peoplePromise</span>={peoplePromise}
+          <span class="tok-prop">onClose</span>={() =&gt; <span class="tok-fn">setOpen</span>(<span class="tok-kw">false</span>)}
+        /&gt;
+      )}
+    &lt;/&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <Compare>
+    <CompareCol kind='good' label='✓ The frame: known, opens instantly'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">InviteMemberDialog.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { Suspense } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberDialog</span>({
+  peoplePromise,
+  onClose,
+}) {
+  <span class="tok-com">/* The frame, title, and close affordance
+     are known: the dialog opens the instant
+     the user clicks. Only the interior waits,
+     behind its own boundary. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Dialog</span> <span class="tok-prop">title</span>=<span class="tok-str">"Invite member"</span> <span class="tok-prop">onClose</span>={onClose}&gt;
+      &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">InviteRowsSkeleton</span> /&gt;}&gt;
+        &lt;<span class="tok-fn">InviteMemberDialogContent</span>
+          <span class="tok-prop">peoplePromise</span>={peoplePromise}
+        /&gt;
+      &lt;/<span class="tok-fn">Suspense</span>&gt;
+    &lt;/<span class="tok-fn">Dialog</span>&gt;
+  );
+}</pre>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ The content: the only part that waits'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">InviteMemberDialogContent.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> { use } <span class="tok-kw">from</span> <span class="tok-str">"react"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberDialogContent</span>({
+  peoplePromise,
+}) {
+  <span class="tok-com">/* Resolves the promise the server started.
+     If it settled while the dialog was
+     closed, this never suspends at all. */</span>
+  <span class="tok-kw">const</span> people = <span class="tok-fn">use</span>(peoplePromise);
+
+  <span class="tok-com">/* The picker of invitable people, the
+     form, and the submit action render here
+     as usual. */</span>
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">DialogContent</span>&gt;{<span class="tok-com">/* … */</span>}&lt;/<span class="tok-fn">DialogContent</span>&gt;;
+}</pre>
+        <CodeCaption>
+          Known and unknown stay separated at every level of the tree, all the way into the dialog:
+          the frame paints on click, the interior shows row skeletons only until the promise (<a
+            href='#pass-promises'>§11.2</a
+          >) settles, and opening late costs nothing because it settled in the background.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <p>
+    The promise-as-prop version warms the data ahead of need, which is the right call when opening
+    the dialog is likely and the lookup is cheap. When it is rare or expensive, go one step further:
+    don't fetch until the dialog exists. A client-side key-based fetch inside the dialog (<a
+      href='16-dedupe-caching.html#client'>§16.3</a
+    >) fires on first open, caches for the next one, and the server never runs the lookup for visits
+    that never open the dialog:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">InviteMemberDialog.tsx (fetch-on-open variant)</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">import</span> useSWR <span class="tok-kw">from</span> <span class="tok-str">"swr"</span>;
+
+<span class="tok-kw">export function</span> <span class="tok-fn">InviteMemberDialog</span>({ programId, onClose }: <span class="tok-fn">InviteMemberDialogProps</span>) {
+  <span class="tok-com">/* No lookup happens until the dialog mounts, and it mounts on open.
+     The key caches the result for the next open. */</span>
+  <span class="tok-kw">const</span> { data: people, isLoading } = <span class="tok-fn">useSWR</span>(
+    [<span class="tok-str">"invitable-people"</span>, programId],
+    () =&gt; <span class="tok-fn">fetchInvitablePeople</span>(programId),
+  );
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">Dialog</span> <span class="tok-prop">onClose</span>={onClose}&gt;{<span class="tok-com">/* … */</span>}&lt;/<span class="tok-fn">Dialog</span>&gt;;
+}</pre>
+  </Snippet>
+
+  <p>
+    Either way, the section's first paint carries the real heading, a working invite button, and one
+    tightly-scoped skeleton where the rows will land. The skeleton stands in for the unknown, and <em
+      >only</em
+    > the unknown; everything else was known all along, and now it shows up that way. The conceptual version
+    of this rule, and what the misplaced await costs on the server, is <a
+      href='14-blocking-requests.html#no-bystanders'>§14.5</a
+    >; the encapsulation pattern that lets a dialog carry its own state, data, and mutation is <a
+      href='15-minimize-the-wires.html#dialogs'>§15.6</a
+    >.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 660 228'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='skexA'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-amber'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- divider -->
+      <line class='stroke-dg-line' x1='330' y1='2' x2='330' y2='226' stroke-width='1'></line>
+
+      <!-- ============ left: one gate for everything ============ -->
+      <text
+        class='fill-dg-red'
+        x='166'
+        y='10'
+        font-size='10.5'
+        font-weight='500'
+        text-anchor='middle'>One gate for everything</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='22' y='24' width='128' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='86' y='38.5' font-size='10' text-anchor='middle'
+        >getMembers()</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='176' y='24' width='140' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='246' y='38.5' font-size='10' text-anchor='middle'
+        >getInvitablePeople()</text
+      >
+      <line
+        class='stroke-dg-amber'
+        x1='86'
+        y1='46'
+        x2='146'
+        y2='66'
+        stroke-width='1.4'
+        marker-end='url(#skexA)'></line>
+      <line
+        class='stroke-dg-amber'
+        x1='246'
+        y1='46'
+        x2='186'
+        y2='66'
+        stroke-width='1.4'
+        marker-end='url(#skexA)'></line>
+      <rect class='fill-dg-white stroke-dg-amber' x='101' y='68' width='130' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='166' y='82.5' font-size='10' text-anchor='middle'
+        >await Promise.all([…])</text
+      >
+      <line
+        class='stroke-dg-amber'
+        x1='166'
+        y1='90'
+        x2='166'
+        y2='106'
+        stroke-width='1.4'
+        marker-end='url(#skexA)'></line>
+      <rect
+        class='stroke-dg-amber'
+        x='22'
+        y='108'
+        width='284'
+        height='115'
+        rx='8'
+        fill='none'
+        stroke-dasharray='4 3'></rect>
+      <text class='fill-dg-amber-ink' x='166' y='122' font-size='9.5' text-anchor='middle'
+        >Suspense boundary: the whole panel</text
+      >
+      <rect class='fill-dg-skel stroke-dg-border' x='46' y='128' width='236' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-muted' x='164' y='143.5' font-size='10' text-anchor='middle'
+        >Heading (known)</text
+      >
+      <rect class='fill-dg-skel stroke-dg-border' x='46' y='160' width='236' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-muted' x='164' y='175.5' font-size='10' text-anchor='middle'
+        >Invite button (known)</text
+      >
+      <rect class='fill-dg-skel stroke-dg-border' x='46' y='192' width='236' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-muted' x='164' y='207.5' font-size='10' text-anchor='middle'
+        >Member rows (waiting)</text
+      >
+
+      <!-- ============ right: each part gates only itself ============ -->
+      <text
+        class='fill-dg-green-ink'
+        x='495'
+        y='10'
+        font-size='10.5'
+        font-weight='500'
+        text-anchor='middle'>Each part gates only itself</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='354' y='24' width='134' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='421' y='38.5' font-size='10' text-anchor='middle'
+        >Heading</text
+      >
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='504' y='24' width='134' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-blue-ink' x='571' y='38.5' font-size='10' text-anchor='middle'
+        >Invite button</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='354' y='68' width='134' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='421' y='82.5' font-size='10' text-anchor='middle'
+        >getMembers()</text
+      >
+      <rect class='fill-dg-amber-soft stroke-dg-amber' x='504' y='68' width='134' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-amber-ink' x='571' y='82.5' font-size='10' text-anchor='middle'
+        >getInvitablePeople()</text
+      >
+      <line
+        class='stroke-dg-amber'
+        x1='421'
+        y1='90'
+        x2='421'
+        y2='106'
+        stroke-width='1.4'
+        marker-end='url(#skexA)'></line>
+      <rect
+        class='stroke-dg-amber'
+        x='354'
+        y='108'
+        width='134'
+        height='55'
+        rx='8'
+        fill='none'
+        stroke-dasharray='4 3'></rect>
+      <text class='fill-dg-amber-ink' x='421' y='122' font-size='9.5' text-anchor='middle'
+        >Suspense: rows</text
+      >
+      <rect class='fill-dg-skel stroke-dg-border' x='366' y='132' width='110' height='24' rx='5'
+      ></rect>
+      <text class='fill-dg-muted' x='421' y='147.5' font-size='10' text-anchor='middle'
+        >Member rows</text
+      >
+      <line
+        class='stroke-dg-amber'
+        x1='571'
+        y1='90'
+        x2='571'
+        y2='194'
+        stroke-width='1.4'
+        stroke-dasharray='4 3'
+        marker-end='url(#skexA)'></line>
+      <text class='fill-dg-amber-ink' x='583' y='130' font-size='9.5' text-anchor='start'
+        >unawaited</text
+      >
+      <text class='fill-dg-amber-ink' x='583' y='142' font-size='9.5' text-anchor='start'
+        >promise,</text
+      >
+      <text class='fill-dg-amber-ink' x='583' y='154' font-size='9.5' text-anchor='start'
+        >use() on open</text
+      >
+      <rect class='fill-dg-teal-soft stroke-dg-teal' x='504' y='196' width='134' height='22' rx='5'
+      ></rect>
+      <text class='fill-dg-teal-ink' x='571' y='210.5' font-size='10' text-anchor='middle'
+        >Dialog (on open)</text
+      >
+    </svg>
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart TD
+  gm("getMembers()"):::amber
+  gi("getInvitablePeople()"):::amber
+  pa("await Promise.all([…])"):::amberline
+  subgraph SB["Suspense: whole panel"]
+    hd("Heading (known)"):::skel
+    bt("Invite button (known)"):::skel
+    rw("Member rows (waiting)"):::skel
+  end
+  gm --> pa
+  gi --> pa
+  pa --> SB
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef amberline fill:#ffffff,stroke:#b45309,color:#8a5a00
+  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
+  style SB fill:#ffffff,stroke:#b45309,stroke-dasharray:4 3,rx:8px,ry:8px
+  linkStyle default stroke:#737373,stroke-width:1.5px
+%%split%%
+flowchart TD
+  hd2("Heading"):::blue
+  bt2("Invite button"):::blue
+  gm2("getMembers()"):::amber
+  gi2("getInvitablePeople()"):::amber
+  subgraph SR["Suspense: rows"]
+    rw2("Member rows"):::skel
+  end
+  dg("Dialog (on open)"):::teal
+  bt2 --- dg
+  gm2 --> SR
+  gi2 -. "unawaited promise, resolved on open" .-> dg
+  classDef blue fill:#eaf3fe,stroke:#0070f3,color:#0757ba
+  classDef amber fill:#fdf3e3,stroke:#b45309,color:#8a5a00
+  classDef skel fill:#f0f0f0,stroke:#c9c9c9,color:#737373
+  classDef teal fill:#e0f5f9,stroke:#0891b2,color:#0e7490
+  style SR fill:#ffffff,stroke:#b45309,stroke-dasharray:4 3,rx:8px,ry:8px
+  linkStyle default stroke:#737373,stroke-width:1.5px
+</pre>
+    <Fragment slot='caption'>
+      The blocking relationships, both ways. Left: two fetches with different lifetimes meet in one
+      <code>Promise.all</code>, and one panel-wide boundary suspends everything beneath it, so the
+      known heading and button render as skeleton alongside the rows that genuinely wait. Right: the
+      chrome renders at first paint with no gate at all; <code>getMembers()</code> gates exactly one region
+      (the rows); and <code>getInvitablePeople()</code> gates nothing on screen: it rides an unawaited
+      promise that only the dialog's interior resolves, when it opens. See <a
+        href='#skeletons-example-fix'>the rewrite above</a
+      >.
+    </Fragment>
+  </Diagram>
+
+  <h2 id='refetch'>11.5 Refetches show stale content, never fallbacks</h2>
+  <p>
+    <Chip k='react' />
+    <Chip k='critical' /> A skeleton answers the question "what goes here?", a question that's only ever
+    open <em>once</em>. On a refetch, the answer is already on screen. Replacing real content with a
+    skeleton destroys information the user was looking at, resets their scroll and reading position,
+    and shifts layout twice for zero benefit. The rule, in stale-while-revalidate terms:
+    <strong
+      >existing content is never replaced while new content loads; loading is only ever
+      <em>indicated</em>, alongside the stale content.</strong
+    >
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 187'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <text class='fill-dg-ink' x='14' y='10.28' font-size='10.5' font-weight='500'>
+        First load: the only time a fallback appears
+      </text>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='90'
+        y='22.28'
+        width='180'
+        height='30'
+        rx='6'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-amber-ink' x='180' y='41.28' font-size='10.5' text-anchor='middle'>
+        skeleton (unknown)
+      </text>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='274'
+        y='22.28'
+        width='340'
+        height='30'
+        rx='6'></rect>
+      <text class='fill-dg-green-ink' x='444' y='41.28' font-size='10.5' text-anchor='middle'>
+        content
+      </text>
+
+      <line class='stroke-dg-line' x1='14' y1='74.28' x2='706' y2='74.28'></line>
+
+      <text class='fill-dg-ink' x='14' y='104.28' font-size='10.5' font-weight='500'>
+        Every load after that: stale content stays, loading is only indicated
+      </text>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='90'
+        y='116.28'
+        width='240'
+        height='30'
+        rx='6'></rect>
+      <text class='fill-dg-green-ink' x='198' y='135.28' font-size='10.5' text-anchor='middle'>
+        stale content: visible, usable
+      </text>
+      <circle
+        class='stroke-dg-blue'
+        cx='312'
+        cy='131.28'
+        r='7'
+        fill='none'
+        stroke-width='2'
+        stroke-dasharray='9 4'></circle>
+      <rect
+        class='fill-dg-green-soft stroke-dg-green'
+        x='334'
+        y='116.28'
+        width='280'
+        height='30'
+        rx='6'></rect>
+      <text class='fill-dg-green-ink' x='474' y='135.28' font-size='10.5' text-anchor='middle'>
+        fresh content, swapped when ready
+      </text>
+      <text class='fill-dg-gray' x='90' y='168.28' font-size='10'>
+        subtle indicator (corner spinner, dimmed rows, progress bar):
+      </text>
+      <text class='fill-dg-gray' x='90' y='182.28' font-size='10'>
+        the user never loses what they had; nothing unmounts, nothing shifts
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph FL["First load: the only fallback"]
+    direction LR
+    A1("⏳ skeleton (unknown)"):::amberdash --> A2("content"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style FL fill:#ffffff,stroke:#e0e0e0,color:#8a5a00,rx:8px,ry:8px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+%%split%%
+flowchart LR
+  subgraph AF["Every load after that"]
+    direction LR
+    B1("stale content: visible, usable<br/>+ subtle indicator (corner spinner, dimmed rows)"):::green
+    B1 --> B2("fresh content, swapped when ready<br/>nothing unmounts, nothing shifts"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style AF fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      The stale-while-revalidate presentation rule. The fallback answers "what goes here?", asked
+      once. Refetch, revalidation, filter change, pagination: stale + indicator, always: loading is
+      a status you indicate, not a state you swap to.
+    </Fragment>
+  </Diagram>
+
+  <p>The tools, by situation:</p>
+  <ul>
+    <li>
+      <strong>URL-driven server UI (the default case)</strong>: <em>transitions</em>. The App Router
+      performs navigations inside <code>startTransition</code>, so when a filter changes the URL,
+      the already-revealed table stays on screen while the server re-renders with the new <code
+        >searchParams</code
+      >; the Suspense boundary does
+      <em>not</em> revert to its fallback. Wrap the <code>router.replace()</code> in your own <code
+        >useTransition</code
+      > and <code>isPending</code> is your indicator. Assembled end to end in <a
+        href='#example-url-transition'>the first example below</a
+      >.
+    </li>
+    <li>
+      <strong>Client-fetched data</strong>: SWR / React Query already behave this way:
+      <code>data</code> keeps its previous value while <code>isValidating</code>/<code
+        >isFetching</code
+      >
+      is true (use <code>keepPreviousData</code> when the key changes). Bind your indicator to <code
+        >isValidating</code
+      >; never gate the content on it.
+    </li>
+    <li>
+      <strong>Client-rendered results of a fast-changing value</strong>:
+      <a href='https://react.dev/reference/react/useDeferredValue' target='_blank' rel='noopener'
+        ><code>useDeferredValue</code></a
+      >. When the value drives client-side rendering or client-fetched queries (an autocomplete,
+      search-as-you-type against the client cache), render against the deferred value; <code
+        >value !== deferredValue</code
+      > drives the dimmed opacity. Same presentation rule, client-side mechanism. Shown in
+      <a href='#example-deferred'>the second example below</a>.
+    </li>
+  </ul>
+
+  <h3 id='example-url-transition'>
+    Example: URL-driven server UI, kept stale through a transition
+  </h3>
+  <p>
+    The first bullet, the default case, assembled end to end. Notice it's the whole guide in one
+    example: the URL is the state (<a href='09-server-resolvable-state.html'>§9</a>), the input and
+    the dim-wrapper are client leaves (<a href='05-client-server-boundaries.html'>§5</a>), the rows
+    are a server component fetching by <code>searchParams</code>, and the fallback appears exactly
+    once:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/reports/page.tsx - server: the URL is the input</span><span class="tok-kw">export default async function</span> <span class="tok-fn">Page</span>({ searchParams }) {
+  <span class="tok-kw">const</span> { q = <span class="tok-str">""</span> } = <span class="tok-kw">await</span> searchParams;
+  <span class="tok-kw">return</span> (
+    <span class="tok-com">// One shared, thin client provider gives the input and the table a single isPending.</span>
+    &lt;<span class="tok-fn">QueryTransitionProvider</span>&gt;
+      <span class="tok-com">{/* This boundary is required because SearchInput reads the URL with
+          useSearchParams (§5.6). It is necessary so that: (1) the static shell
+          can prerender and stream without knowing the request's search params;
+          (2) the client-side-rendering bailout stays scoped to this leaf instead
+          of climbing to the nearest ancestor boundary and taking the whole page
+          with it; and (3) the build passes under cacheComponents/PPR, which
+          requires every request-time read to sit inside a Suspense boundary. */}</span>
+      &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">SearchInputSkeleton</span> /&gt;}&gt;
+        &lt;<span class="tok-fn">SearchInput</span> /&gt;
+      &lt;/<span class="tok-fn">Suspense</span>&gt;
+      <span class="tok-com">{/* The known container reserves the table's space (§10). */}</span>
+      &lt;<span class="tok-fn">TableContainer</span>&gt;
+        <span class="tok-com">{/* A client shell that dims; the server-rendered rows pass through as children. */}</span>
+        &lt;<span class="tok-fn">StaleContent</span>&gt;
+          <span class="tok-com">{/* The fallback appears exactly once, on first load. */}</span>
+          &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">TableSkeleton</span> /&gt;}&gt;
+            <span class="tok-com">{/* A server component that fetches based on the query in the URL. */}</span>
+            &lt;<span class="tok-fn">ReportRows</span> <span class="tok-prop">query</span>={q} /&gt;
+          &lt;/<span class="tok-fn">Suspense</span>&gt;
+        &lt;/<span class="tok-fn">StaleContent</span>&gt;
+      &lt;/<span class="tok-fn">TableContainer</span>&gt;
+    &lt;/<span class="tok-fn">QueryTransitionProvider</span>&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ReportRows.tsx - server: only ever renders finished knowledge</span><span class="tok-kw">export async function</span> <span class="tok-fn">ReportRows</span>({ query }) {
+  <span class="tok-com">// The data layer call is cached and deduped (§16).</span>
+  <span class="tok-kw">const</span> rows = <span class="tok-kw">await</span> <span class="tok-fn">getReportRows</span>(query);
+
+  <span class="tok-com">/* The await above has finished by the time this renders, so "empty" here can
+     only mean finished-and-empty; the unknown case cannot reach this component (§11.6). */</span>
+  <span class="tok-kw">if</span> (rows.length === <span class="tok-str">0</span>) <span class="tok-kw">return</span> &lt;<span class="tok-fn">EmptyState</span> <span class="tok-prop">query</span>={query} /&gt;;
+
+  <span class="tok-kw">return</span> &lt;<span class="tok-fn">Rows</span> <span class="tok-prop">rows</span>={rows} /&gt;;
+}</pre>
+  </Snippet>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">QueryTransition.tsx - client: one transition, shared by the leaves</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">const</span> Ctx = <span class="tok-fn">createContext</span>({ isPending: <span class="tok-kw">false</span>, update: (fn: () =&gt; <span class="tok-kw">void</span>) =&gt; {} });
+<span class="tok-kw">export const</span> <span class="tok-fn">useQueryTransition</span> = () =&gt; <span class="tok-fn">use</span>(Ctx);
+
+<span class="tok-kw">export function</span> <span class="tok-fn">QueryTransitionProvider</span>({ children }) {
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+  <span class="tok-kw">return</span> &lt;Ctx <span class="tok-prop">value</span>={{ isPending, update: startTransition }}&gt;{children}&lt;/Ctx&gt;;
+}</pre>
+  </Snippet>
+
+  <Compare>
+    <CompareCol kind='good' label='✓ SearchInput: client leaf, owns the URL'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">SearchInput.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">SearchInput</span>() {
+  <span class="tok-kw">const</span> params = <span class="tok-fn">useSearchParams</span>();
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">const</span> { isPending, update } = <span class="tok-fn">useQueryTransition</span>();
+
+  <span class="tok-com">/* The change handler is debounced upstream;
+     each accepted change rewrites the URL inside
+     the shared transition, which keeps the stale
+     rows visible. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Input</span>
+      <span class="tok-prop">defaultValue</span>={params.<span class="tok-fn">get</span>(<span class="tok-str">"q"</span>) ?? <span class="tok-str">""</span>}
+      <span class="tok-prop">isLoading</span>={isPending}
+      <span class="tok-prop">onValueChange</span>={(q) =&gt;
+        <span class="tok-fn">update</span>(() =&gt; {
+          <span class="tok-kw">const</span> next = <span class="tok-fn">withParam</span>(params, <span class="tok-str">"q"</span>, q);
+          router.<span class="tok-fn">replace</span>(<span class="tok-str">`?${</span>next<span class="tok-str">}`</span>);
+        })}
+    /&gt;
+  );
+}</pre>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ StaleContent: client shell, dims what passes through'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">StaleContent.tsx</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">StaleContent</span>({ children }) {
+  <span class="tok-kw">const</span> { isPending } = <span class="tok-fn">useQueryTransition</span>();
+
+  <span class="tok-com">/* The children are the server-rendered rows,
+     passing through the boundary (§5.4). This
+     shell only indicates loading; it never
+     replaces them. */</span>
+  <span class="tok-kw">return</span> (
+    &lt;div <span class="tok-prop">style</span>={{ opacity: isPending ? <span class="tok-str">0.6</span> : <span class="tok-str">1</span> }}&gt;
+      {children}
+    &lt;/div&gt;
+  );
+}</pre>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <p>
+    The flow on a filter change: the input calls <code>router.replace()</code> inside the shared transition
+    → the server re-renders <code>ReportRows</code> with the new query → because it's a transition and
+    the boundary has already revealed,
+    <strong>the stale rows never leave the screen</strong>; they just dim until the fresh server
+    render streams in and swaps. The skeleton appeared exactly once, at first load. And note what <code
+      >ReportRows</code
+    > gets for free by being a server component: it only ever runs when the data is <em>finished</em
+    >, so the unknown-vs-empty question (<a href='#orthogonal'>§11.6</a>) collapses: <code
+      >undefined</code
+    > can't reach it, and the empty check is honestly just "finished and empty." One caveat to keep it
+    honest: don't put a
+    <code>key</code> tied to the query on the Suspense boundary: a remounted boundary is "new content"
+    and <em>will</em> re-show its fallback.
+  </p>
+
+  <h3 id='example-deferred'>Example: client-rendered results of a fast-changing value</h3>
+  <p>
+    The third bullet. Here nothing touches the server or the URL: the data is already on the client,
+    and the fast-changing value is each keystroke. <code>useDeferredValue</code>
+    gives the same stale-content behavior with a purely client mechanism: the input re-renders instantly
+    with the fresh value, while the expensive results below are allowed to lag one render behind and dim
+    until they catch up:
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ProgramFilter.tsx - client: search-as-you-type over client data</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramFilter</span>({ programs }) {
+  <span class="tok-kw">const</span> [query, setQuery] = <span class="tok-fn">useState</span>(<span class="tok-str">""</span>);
+
+  <span class="tok-com">/* deferredQuery lags behind query while React re-renders the heavy list.
+     The input stays instantly responsive; the results are allowed to be one
+     keystroke stale. */</span>
+  <span class="tok-kw">const</span> deferredQuery = <span class="tok-fn">useDeferredValue</span>(query);
+  <span class="tok-kw">const</span> isStale = query !== deferredQuery;
+
+  <span class="tok-kw">const</span> matches = <span class="tok-fn">useMemo</span>(
+    () =&gt; programs.<span class="tok-fn">filter</span>((p) =&gt; p.name.<span class="tok-fn">toLowerCase</span>().<span class="tok-fn">includes</span>(deferredQuery.<span class="tok-fn">toLowerCase</span>())),
+    [programs, deferredQuery]
+  );
+
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">Input</span> <span class="tok-prop">value</span>={query} <span class="tok-prop">onValueChange</span>={setQuery} /&gt;
+
+      <span class="tok-com">{/* Same presentation rule as the server case: stale results stay
+          visible and dim; they are never swapped for a spinner. */}</span>
+      &lt;div <span class="tok-prop">style</span>={{ opacity: isStale ? <span class="tok-str">0.6</span> : <span class="tok-str">1</span> }}&gt;
+        &lt;<span class="tok-fn">ProgramList</span> <span class="tok-prop">programs</span>={matches} /&gt;
+      &lt;/div&gt;
+    &lt;/&gt;
+  );
+}</pre>
+  </Snippet>
+
+  <p>
+    Two mechanisms, one rule. The transition example indicates with
+    <code>isPending</code>; this one indicates with <code>query !== deferredQuery</code>. In both,
+    the existing results never leave the screen, and nothing below the input ever collapses into a
+    spinner. (The middle bullet, client-fetched data, needs no example of its own: SWR and React
+    Query give you this behavior out of the box; just bind your indicator to <code
+      >isValidating</code
+    > and never gate content on it.)
+  </p>
+
+  <h2 id='orthogonal'>11.6 Loading, data, and empty are three separate questions</h2>
+  <p>
+    The deepest of the loading-state mistakes is structural: the
+    <code>if (isLoading) … else if (!data) … else …</code> chain. It welds three independent questions
+    into one sequence, and every branch is wrong in some state:
+  </p>
+  <ul>
+    <li>
+      <strong>"Is a request in flight?"</strong> A <em>status</em>, true on first load and on every
+      refetch. It decorates the UI (indicator, dimming); it must never decide
+      <em>which</em> UI renders; that's how refetches turn into skeletons.
+    </li>
+    <li>
+      <strong>"Do we have data?"</strong> A question about <em>knowledge</em>:
+      <code>undefined</code> means <em>we don't know yet</em> (no request has finished). It's answered
+      by the presence of a value, not by the loading flag.
+    </li>
+    <li>
+      <strong>"Is the data empty?"</strong> Only askable <em>after</em> we have knowledge: the request
+      finished and returned nothing. Empty state visibility has exactly one condition: <strong
+        >finished, and empty.</strong
+      > It has nothing to do with loading.
+    </li>
+  </ul>
+  <p>
+    This is also why the data layer must never default missing data to an empty array.
+    <Chip k='react' />
+    <Chip k='critical' />
+    <code>data ?? []</code> feels like defensive convenience, but it
+    <em>erases the distinction between "unknown" and "known-empty"</em>; downstream code can no
+    longer tell whether to show a skeleton or an empty state, and the classic bug appears: an "No
+    results" flash on every first load, before the data arrives.
+    <code>undefined</code> is information. Preserve it end to end, and let the leaf that renders decide.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 363'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aE'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- LANE 1: data defaulted to [] -->
+      <text
+        class='fill-dg-red'
+        x='360'
+        y='10.28'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        const &#123; data = [] &#125;: unknown and empty collapse into one value
+      </text>
+      <rect class='fill-dg-white stroke-dg-border' x='120' y='24.28' width='180' height='104' rx='8'
+      ></rect>
+      <rect
+        class='fill-dg-red-soft stroke-dg-red'
+        x='134'
+        y='40.28'
+        width='152'
+        height='72'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <text class='fill-dg-red' x='210' y='74.28' font-size='11' text-anchor='middle'>
+        “No results found”
+      </text>
+      <text class='fill-dg-red' x='210' y='90.28' font-size='8.5' text-anchor='middle'>
+        the request is still in flight
+      </text>
+      <line
+        class='stroke-dg-gray'
+        x1='304'
+        y1='76.28'
+        x2='416'
+        y2='76.28'
+        stroke-width='1.5'
+        marker-end='url(#aE)'></line>
+      <rect class='fill-dg-white stroke-dg-border' x='420' y='24.28' width='180' height='104' rx='8'
+      ></rect>
+      <rect class='fill-dg-green-skel' x='436' y='42.28' width='148' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='436' y='60.28' width='148' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='436' y='78.28' width='148' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='436' y='96.28' width='148' height='9' rx='3'></rect>
+      <text class='fill-dg-gray' x='210' y='146.28' font-size='10' text-anchor='middle'>
+        t₀, request in flight
+      </text>
+      <text class='fill-dg-gray' x='510' y='146.28' font-size='10' text-anchor='middle'>
+        t₁, response: 12 rows
+      </text>
+      <text class='fill-dg-red' x='360' y='166.28' font-size='10.5' text-anchor='middle'>
+        “No results” answered the question before it finished; the rows then contradict it
+      </text>
+
+      <line class='stroke-dg-line' x1='14' y1='182.28' x2='706' y2='182.28'></line>
+
+      <!-- LANE 2: undefined preserved -->
+      <text
+        class='fill-dg-green-ink'
+        x='360'
+        y='204.28'
+        font-size='10.5'
+        text-anchor='middle'
+        font-weight='500'
+      >
+        data: Row[] | undefined; unknown stays unknown
+      </text>
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        x='120'
+        y='216.28'
+        width='180'
+        height='104'
+        rx='8'></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='134'
+        y='232.28'
+        width='152'
+        height='72'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <rect class='fill-dg-amber-border' x='146' y='244.28' width='128' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='146' y='258.28' width='128' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='146' y='272.28' width='96' height='7' rx='3'></rect>
+      <text class='fill-dg-amber-ink' x='210' y='291.28' font-size='8.5' text-anchor='middle'>
+        ⏳ skeleton: unknown
+      </text>
+      <line
+        class='stroke-dg-gray'
+        x1='304'
+        y1='268.28'
+        x2='416'
+        y2='268.28'
+        stroke-width='1.5'
+        marker-end='url(#aE)'></line>
+      <rect
+        class='fill-dg-white stroke-dg-border'
+        x='420'
+        y='216.28'
+        width='180'
+        height='104'
+        rx='8'></rect>
+      <rect class='fill-dg-green-skel' x='436' y='234.28' width='148' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='436' y='252.28' width='148' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='436' y='270.28' width='148' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='436' y='288.28' width='148' height='9' rx='3'></rect>
+      <text class='fill-dg-gray' x='210' y='338.28' font-size='10' text-anchor='middle'>
+        t₀, request in flight
+      </text>
+      <text class='fill-dg-gray' x='510' y='338.28' font-size='10' text-anchor='middle'>
+        t₁, response: 12 rows
+      </text>
+      <text class='fill-dg-green' x='360' y='358.28' font-size='10.5' text-anchor='middle'>
+        unknown renders as unknown; an empty state could only appear after a finished, empty
+        response
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  subgraph DF["data defaulted to an empty array"]
+    direction LR
+    E1("t₀: shows 'No results found'<br/>the request is still in flight"):::red
+    E1 -->|"t₁: response, 12 rows"| E2("the rows contradict the empty state<br/>a false flash on every first load"):::red
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style DF fill:#ffffff,stroke:#e0e0e0,color:#b3261e,rx:8px,ry:8px
+  classDef red fill:#fdecea,stroke:#d93025,color:#b3261e
+%%split%%
+flowchart LR
+  subgraph UD["undefined preserved: unknown stays unknown"]
+    direction LR
+    G1("t₀: ⏳ skeleton (unknown)"):::amberdash
+    G1 -->|"t₁: response, 12 rows"| G2("rows render; an empty state could only<br/>appear after a finished, empty response"):::green
+  end
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  style UD fill:#ffffff,stroke:#e0e0e0,color:#157a4c,rx:8px,ry:8px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      The empty-state flash, frame by frame. Same request, same 12 rows; the only difference is
+      whether the data layer erased <code>undefined</code>. Defaulting to
+      <code>[]</code> makes the component answer "is it empty?" before "do we know?" has resolved, so
+      every first load flashes a false "No results".
+    </Fragment>
+  </Diagram>
+
+  <Compare>
+    <CompareCol kind='bad' label='✕ One chain, three welded questions'>
+      <Snippet>
+        <pre
+          class='code v-bad'
+          is:raw><span class="filename">the classic: every branch misbehaves</span><span class="tok-kw">const</span> { data = [], isLoading } = <span class="tok-fn">useReportRows</span>(q);
+
+<span class="tok-com">/* On every refetch, real content is replaced
+   by a skeleton. */</span>
+<span class="tok-kw">if</span> (isLoading) <span class="tok-kw">return</span> &lt;<span class="tok-fn">TableSkeleton</span> /&gt;;
+
+<span class="tok-com">/* This flashes an empty state before the first
+   response arrives, because [] can no longer
+   say "not loaded yet". */</span>
+<span class="tok-kw">if</span> (data.length === <span class="tok-str">0</span>) <span class="tok-kw">return</span> &lt;<span class="tok-fn">EmptyState</span> /&gt;;
+
+<span class="tok-kw">return</span> &lt;<span class="tok-fn">Rows</span> <span class="tok-prop">rows</span>={data} /&gt;;</pre>
+        <CodeCaption> Defaulting data to [] makes unknown and known-empty identical. </CodeCaption>
+      </Snippet>
+    </CompareCol>
+    <CompareCol kind='good' label='✓ Three independent decisions'>
+      <Snippet>
+        <pre
+          class='code v-good'
+          is:raw><span class="filename">status decorates; knowledge decides</span><span class="tok-kw">const</span> { data, isValidating } = <span class="tok-fn">useReportRows</span>(q);
+<span class="tok-kw">const</span> hasData = data !== <span class="tok-kw">undefined</span>;
+
+<span class="tok-com">/* Loading is indicated independently of what
+   renders inside; the container shows a subtle
+   indicator whenever a refetch is in flight. */</span>
+<span class="tok-kw">return</span> (
+  &lt;<span class="tok-fn">TableContainer</span>
+    <span class="tok-prop">isRefreshing</span>={isValidating &amp;&amp; hasData}&gt;
+    {!hasData ? (
+      <span class="tok-com">/* Unknown: the request has not
+         finished. First load only. */</span>
+      &lt;<span class="tok-fn">TableSkeleton</span> /&gt;
+    ) : data.length === <span class="tok-str">0</span> ? (
+      <span class="tok-com">/* Finished and empty: the only
+         condition that shows an empty state. */</span>
+      &lt;<span class="tok-fn">EmptyState</span> /&gt;
+    ) : (
+      &lt;<span class="tok-fn">Rows</span> <span class="tok-prop">rows</span>={data} /&gt;
+    )}
+  &lt;/<span class="tok-fn">TableContainer</span>&gt;
+);</pre>
+        <CodeCaption>
+          The data stays <code>Row[] | undefined</code> and is never defaulted.
+        </CodeCaption>
+      </Snippet>
+    </CompareCol>
+  </Compare>
+
+  <p>The full state space, made explicit. Every cell reachable, every cell deliberate:</p>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Knowledge (<code>data</code>)</th>
+        <th>Status (request)</th>
+        <th>Render</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>undefined</code> (unknown)</td>
+        <td>in flight (first load)</td>
+        <td>
+          Fallback/skeleton, inside the reserved container.
+          <strong>The only skeleton case.</strong>
+        </td>
+      </tr>
+      <tr>
+        <td><code>undefined</code> (unknown)</td>
+        <td>failed</td>
+        <td>
+          Error state via the boundary (<code>error.tsx</code> / error boundary),
+          <strong>never an empty state</strong>.
+        </td>
+      </tr>
+      <tr>
+        <td><code>Row[]</code>, n &gt; 0</td>
+        <td>revalidating</td>
+        <td>Stale rows + indicator. <strong>Content never unmounts.</strong></td>
+      </tr>
+      <tr>
+        <td><code>[]</code> (known-empty)</td>
+        <td>finished</td>
+        <td>
+          Empty state.
+          <strong>The <em>only</em> condition that shows it: finished and empty.</strong>
+        </td>
+      </tr>
+      <tr>
+        <td><code>[]</code> (known-empty)</td>
+        <td>revalidating</td>
+        <td>
+          Empty state + indicator: an empty result being refreshed is
+          <strong>still known-empty</strong>.
+        </td>
+      </tr>
+      <tr>
+        <td><code>Row[]</code>, n &gt; 0</td>
+        <td>idle</td>
+        <td>Rows. <strong>The happy path.</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id='one-skeleton'>One container, one skeleton, ever</h3>
+  <p>
+    The table reads row by row; watched as one container over its lifetime, it collapses to a single
+    rule: <strong
+      >the skeleton appears exactly once, on first load, while the answer is unknown.</strong
+    > The moment the first response lands, the container has something honest to show forever after: rows
+    if there are rows, a real empty state if there are none. Every fetch from then on (revalidation, filter
+    change, a mutation's refresh) <em>decorates</em> that content instead of replacing it: same UI, dimmed
+    or badged while the request is in flight. And the treatment does not depend on what the content is.
+    A known-empty list being refreshed keeps its empty state and gains the indicator, exactly like a populated
+    list keeps its rows; the skeleton does not get to come back just because the container happens to
+    be empty.
+  </p>
+
+  <Diagram>
+    <svg
+      viewBox='0 0 720 308'
+      xmlns='http://www.w3.org/2000/svg'
+      font-family='Inter, system-ui, sans-serif'
+    >
+      <defs>
+        <marker
+          id='aL'
+          viewBox='0 0 10 10'
+          refX='8'
+          refY='5'
+          markerWidth='6'
+          markerHeight='6'
+          orient='auto-start-reverse'
+        >
+          <path
+            class='stroke-dg-gray'
+            d='M 2.5 1.5 L 8 5 L 2.5 8.5'
+            fill='none'
+            stroke-width='1.8'
+            stroke-linecap='round'
+            stroke-linejoin='round'></path>
+        </marker>
+      </defs>
+
+      <!-- Column 1: first load. Frames share a strict grid: 180x104, inner
+     content rect at +14/+16 (152x56), footer 16px under the frame. -->
+      <rect class='fill-dg-white stroke-dg-border' x='10' y='100' width='180' height='104' rx='8'
+      ></rect>
+      <rect
+        class='fill-dg-amber-soft stroke-dg-amber'
+        x='24'
+        y='116'
+        width='152'
+        height='56'
+        rx='5'
+        stroke-dasharray='5 4'></rect>
+      <rect class='fill-dg-amber-border' x='36' y='128' width='128' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='36' y='142' width='128' height='7' rx='3'></rect>
+      <rect class='fill-dg-amber-border' x='36' y='156' width='96' height='7' rx='3'></rect>
+      <text class='fill-dg-amber-ink' x='100' y='189' font-size='8.5' text-anchor='middle'>
+        ⏳ skeleton: first load only
+      </text>
+      <text class='fill-dg-gray' x='100' y='220' font-size='10' text-anchor='middle'>
+        t₀: unknown
+      </text>
+
+      <!-- branch arrows -->
+      <path
+        class='stroke-dg-gray'
+        d='M 198 152 L 230 152 L 230 70 L 262 70'
+        fill='none'
+        stroke-width='1.5'
+        marker-end='url(#aL)'></path>
+      <path
+        class='stroke-dg-gray'
+        d='M 198 152 L 230 152 L 230 234 L 262 234'
+        fill='none'
+        stroke-width='1.5'
+        marker-end='url(#aL)'></path>
+      <text class='fill-dg-gray' x='360' y='10' font-size='8.5' text-anchor='middle'
+        >finished: 0 rows</text
+      >
+      <text class='fill-dg-gray' x='360' y='174' font-size='8.5' text-anchor='middle'
+        >finished: 12 rows</text
+      >
+
+      <!-- Column 2 top: known-empty -->
+      <rect class='fill-dg-white stroke-dg-border' x='270' y='18' width='180' height='104' rx='8'
+      ></rect>
+      <rect
+        class='fill-dg-surface stroke-dg-line-strong'
+        x='284'
+        y='34'
+        width='152'
+        height='56'
+        rx='5'></rect>
+      <text class='fill-dg-muted' x='360' y='58' font-size='10' text-anchor='middle'>
+        No programs yet
+      </text>
+      <text class='fill-dg-faint' x='360' y='74' font-size='8' text-anchor='middle'>
+        Create your first program
+      </text>
+      <text class='fill-dg-gray' x='360' y='107' font-size='8.5' text-anchor='middle'>
+        known-empty: a real state, not a gap
+      </text>
+      <text class='fill-dg-gray' x='360' y='138' font-size='10' text-anchor='middle'>
+        t₁: first response
+      </text>
+
+      <!-- Column 2 bottom: data -->
+      <rect class='fill-dg-white stroke-dg-border' x='270' y='182' width='180' height='104' rx='8'
+      ></rect>
+      <rect class='fill-dg-green-skel' x='284' y='200' width='152' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='284' y='218' width='152' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='284' y='236' width='152' height='9' rx='3'></rect>
+      <rect class='fill-dg-green-skel' x='284' y='254' width='152' height='9' rx='3'></rect>
+      <text class='fill-dg-gray' x='360' y='302' font-size='10' text-anchor='middle'>
+        t₁: first response
+      </text>
+
+      <!-- refetch arrows -->
+      <line
+        class='stroke-dg-gray'
+        x1='458'
+        y1='70'
+        x2='522'
+        y2='70'
+        stroke-width='1.5'
+        marker-end='url(#aL)'></line>
+      <line
+        class='stroke-dg-gray'
+        x1='458'
+        y1='234'
+        x2='522'
+        y2='234'
+        stroke-width='1.5'
+        marker-end='url(#aL)'></line>
+      <text class='fill-dg-gray' x='490' y='60' font-size='8.5' text-anchor='middle'>refetch</text>
+      <text class='fill-dg-gray' x='490' y='224' font-size='8.5' text-anchor='middle'>refetch</text>
+
+      <!-- Column 3 top: refetching while empty (dimmed + badge) -->
+      <rect class='fill-dg-white stroke-dg-border' x='530' y='18' width='180' height='104' rx='8'
+      ></rect>
+      <g opacity='0.45'>
+        <rect
+          class='fill-dg-surface stroke-dg-line-strong'
+          x='544'
+          y='34'
+          width='152'
+          height='56'
+          rx='5'></rect>
+        <text class='fill-dg-muted' x='620' y='58' font-size='10' text-anchor='middle'>
+          No programs yet
+        </text>
+        <text class='fill-dg-faint' x='620' y='74' font-size='8' text-anchor='middle'>
+          Create your first program
+        </text>
+      </g>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='628' y='11' width='68' height='15' rx='7'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='662'
+        y='18.5'
+        font-size='7.5'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        ↻ refreshing
+      </text>
+      <text class='fill-dg-gray' x='620' y='107' font-size='8.5' text-anchor='middle'>
+        same empty state, dimmed; no skeleton
+      </text>
+      <text class='fill-dg-gray' x='620' y='138' font-size='10' text-anchor='middle'>
+        t₂: any later fetch
+      </text>
+
+      <!-- Column 3 bottom: refetching with data (dimmed + badge) -->
+      <rect class='fill-dg-white stroke-dg-border' x='530' y='182' width='180' height='104' rx='8'
+      ></rect>
+      <g opacity='0.45'>
+        <rect class='fill-dg-green-skel' x='544' y='200' width='152' height='9' rx='3'></rect>
+        <rect class='fill-dg-green-skel' x='544' y='218' width='152' height='9' rx='3'></rect>
+        <rect class='fill-dg-green-skel' x='544' y='236' width='152' height='9' rx='3'></rect>
+        <rect class='fill-dg-green-skel' x='544' y='254' width='152' height='9' rx='3'></rect>
+      </g>
+      <rect class='fill-dg-blue-soft stroke-dg-blue' x='628' y='175' width='68' height='15' rx='7'
+      ></rect>
+      <text
+        class='fill-dg-blue-ink'
+        x='662'
+        y='182.5'
+        font-size='7.5'
+        text-anchor='middle'
+        dominant-baseline='central'
+      >
+        ↻ refreshing
+      </text>
+      <text class='fill-dg-gray' x='620' y='302' font-size='10' text-anchor='middle'>
+        t₂: any later fetch
+      </text>
+    </svg>
+
+    <pre
+      slot='mermaid'
+      is:raw>
+flowchart LR
+  SK("⏳ skeleton<br/>first load only"):::amberdash
+  SK -->|"finished: 0 rows"| EM("No programs yet<br/>known-empty: a real state, not a gap"):::neutral
+  EM -->|refetch| ER("same empty state, dimmed<br/>↻ refreshing · no skeleton"):::neutral
+  SK -->|"finished: 12 rows"| RW("rows"):::green
+  RW -->|refetch| RR("rows, dimmed<br/>↻ refreshing · content never unmounts"):::green
+  linkStyle default stroke:#737373,stroke-width:1.5px
+  classDef amberdash fill:#fdf3e3,stroke:#b45309,color:#8a5a00,stroke-dasharray:4 3
+  classDef neutral fill:#ffffff,stroke:#c9c9c9,color:#171717
+  classDef green fill:#e7f5ee,stroke:#2ea06d,color:#157a4c
+</pre>
+
+    <Fragment slot='caption'>
+      One container's whole life. The skeleton exists only in the first frame, while the answer is
+      unknown; after that the container always shows its truth (rows or a real empty state) and
+      every subsequent fetch decorates it with a non-destructive indicator, identically for empty
+      and populated content.
+    </Fragment>
+  </Diagram>
+
+  <h2 id='transitions'>11.7 Transitions</h2>
+  <p>
+    Every state update in React is <em>urgent</em> by default: React drops what it is doing and re-renders
+    to reflect it as fast as it can. <Chip k='react' />
+    <Chip k='very' />
+    <a href='https://react.dev/reference/react/useTransition' target='_blank' rel='noopener'
+      ><code>useTransition</code></a
+    > (and its standalone form <code>startTransition</code>) marks an update as
+    <strong>non-urgent</strong>: React prepares the resulting UI <em>in the background</em>
+    while the current one stays visible and interactive, and if a genuinely urgent update (a keystroke)
+    lands mid-render, React abandons the background work, handles the keystroke, and restarts. One flag,
+    and three behaviors fall out of it, each a distinct tool.
+  </p>
+
+  <h3 id='transitions-stale'>Transitions keep the old UI alive</h3>
+  <p>
+    The callout in <a href='#mechanism'>§11.1</a> noted that a boundary already showing content will not
+    fall back to its skeleton when an update inside it suspends during a transition. That behavior is
+    how you get updates that don't flash, and it is the same doctrine as <a href='#refetch'>§11.5</a
+    >, one level up: don't blank what you already have just because something newer is on the way.
+    This is the reason writes to router-owned state, a navigation or a <code>searchParams</code> update
+    (<a href='09-server-resolvable-state.html#url-state'>§9.2</a>), belong in a transition: the
+    current page stays live while the next view prepares, and the <code>isPending</code> flag from <code
+      >useTransition</code
+    > shows progress
+    <em>alongside</em> the old content instead of replacing it.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">SortSelect.tsx - client leaf: a router write that keeps the table alive</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">SortSelect</span>({ current }: { current: string }) {
+  <span class="tok-kw">const</span> router = <span class="tok-fn">useRouter</span>();
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Select</span>
+      <span class="tok-prop">value</span>={current}
+      <span class="tok-prop">disabled</span>={isPending}
+      <span class="tok-prop">onChange</span>={(sort) =&gt;
+        <span class="tok-fn">startTransition</span>(() =&gt; {
+          <span class="tok-com">/* A router write: the server re-renders the page.
+             Inside a transition, the table's boundary keeps
+             its revealed rows instead of falling back. */</span>
+          router.<span class="tok-fn">push</span>(<span class="tok-str">`/programs?sort=${sort}`</span>);
+        })
+      }
+    /&gt;
+  );
+}</pre>
+    <CodeCaption>
+      While the server prepares the new rows, <code>isPending</code> is true: dim the table, disable the
+      select, badge the header; the old UI never blanks. The end-to-end version of this pattern is the
+      <a href='#example-url-transition'>§11.5 example</a>.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='transitions-defer'>Transitions defer expensive work</h3>
+  <p>
+    The second use has nothing to do with data: a state update whose <em>re-render</em> is expensive.
+    Re-filtering a large list, re-laying-out a chart, switching a heavy tab: wrap the update in <code
+      >startTransition</code
+    > and the typing, clicking, and scrolling stay responsive while the heavy render runs at low priority,
+    restarted rather than blocking whenever the user does something urgent. Two caveats from the React
+    docs are worth knowing. A transition cannot drive a controlled text input: the input's own value is
+    urgent by definition (the user must see their keystroke), so the transition carries the expensive
+    <em>derived</em> state and the input updates normally. And when the value whose update you would defer
+    is not yours to wrap (it arrives through props or a store),
+    <code>useDeferredValue</code> is the same mechanism applied to a value instead of an update: the type-to-filter
+    example in <a href='#example-deferred'>§11.5</a>.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ProgramSearch.tsx - client: urgent keystroke, non-urgent filter</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ProgramSearch</span>({ all }: { all: <span class="tok-fn">Program</span>[] }) {
+  <span class="tok-kw">const</span> [query, setQuery] = <span class="tok-fn">useState</span>(<span class="tok-str">""</span>);
+  <span class="tok-kw">const</span> [results, setResults] = <span class="tok-fn">useState</span>(all);
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-kw">function</span> <span class="tok-fn">onInput</span>(next: string) {
+    <span class="tok-com">// Urgent: the keystroke must paint immediately.</span>
+    <span class="tok-fn">setQuery</span>(next);
+    <span class="tok-fn">startTransition</span>(() =&gt; {
+      <span class="tok-com">// Non-urgent: rendered in the background, restarted
+      // if another keystroke lands mid-render.</span>
+      <span class="tok-fn">setResults</span>(<span class="tok-fn">filterPrograms</span>(all, next));
+    });
+  }
+
+  <span class="tok-kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="tok-fn">Input</span> <span class="tok-prop">value</span>={query} <span class="tok-prop">onChange</span>={onInput} /&gt;
+      &lt;<span class="tok-fn">ResultsList</span> <span class="tok-prop">items</span>={results} <span class="tok-prop">dimmed</span>={isPending} /&gt;
+    &lt;/&gt;
+  );
+}</pre>
+    <CodeCaption>
+      Two updates from one keystroke. The input's own value is the urgent one and paints at once;
+      the expensive re-filter of <code>results</code> runs at low priority and never blocks typing.
+    </CodeCaption>
+  </Snippet>
+
+  <h3 id='transitions-async'>Async transitions: actions and pending state</h3>
+  <p>
+    React 19 extended transitions to <em>async</em> functions, which the docs call
+    <strong>actions</strong>: <code>startTransition(async () =&gt; &#123; … &#125;)</code>.
+    <code>isPending</code> flips to true at the first call and stays true until every update the action
+    scheduled has landed, which is exactly the lifecycle a submit button needs; this is the machinery
+    behind firing a server action from a leaf (<a
+      href='05-client-server-boundaries.html#self-contained'>§5.7</a
+    >), where <code>isPending</code> drives the button and the result object carries the failure (<a
+      href='05-client-server-boundaries.html#server-actions'>§5.8</a
+    >). Errors thrown inside an action surface to the nearest error boundary, and optimistic UI (<code
+      >useOptimistic</code
+    >, <a href='09-server-resolvable-state.html#url-state'>§9.2</a>) reverts automatically when the
+    action fails. One sharp edge from the docs: after an <code>await</code>, further state updates
+    inside the action must be wrapped in
+    <code>startTransition</code> again, or they lose their transition marking.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">ArchiveButton.tsx - client leaf: an async action</span><span class="tok-dir">"use client"</span>;
+<span class="tok-kw">export function</span> <span class="tok-fn">ArchiveButton</span>({ programId }: { programId: number }) {
+  <span class="tok-kw">const</span> [isPending, startTransition] = <span class="tok-fn">useTransition</span>();
+
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Button</span>
+      <span class="tok-prop">disabled</span>={isPending}
+      <span class="tok-prop">onClick</span>={() =&gt;
+        <span class="tok-fn">startTransition</span>(<span class="tok-kw">async</span> () =&gt; {
+          <span class="tok-com">/* The action: awaited inside the transition, so
+             isPending covers the server round trip AND the
+             re-render its revalidation triggers. */</span>
+          <span class="tok-kw">const</span> { error } = <span class="tok-kw">await</span> <span class="tok-fn">archiveProgram</span>(programId);
+          <span class="tok-kw">if</span> (error) toast.<span class="tok-fn">error</span>(error);
+        })
+      }
+    &gt;
+      {isPending ? <span class="tok-str">"Archiving…"</span> : <span class="tok-str">"Archive"</span>}
+    &lt;/<span class="tok-fn">Button</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The same machinery as the publish button in
+      <a href='05-client-server-boundaries.html#self-contained'>§5.7</a>:
+      <code>isPending</code> flips at the first line and holds until every update the action scheduled
+      has landed, so the button cannot double-fire and the label is honest.
+    </CodeCaption>
+  </Snippet>
+
+  <p>
+    The API reference for <code>useTransition</code> and <code>useDeferredValue</code> is in
+    <a href='23-new-primitives.html#use-transition'>§23.3</a>; the caveat list lives in the
+    <a href='https://react.dev/reference/react/startTransition' target='_blank' rel='noopener'
+      >React docs</a
+    >.
+  </p>
+
+  <h2 id='static-shell'>11.8 Static vs dynamic is per hole, not per route</h2>
+  <p>
+    A common way to lose most of this chapter at once is to treat "static or dynamic" as a switch on the
+    whole route. <Chip k='next' />
+    <Chip k='very' /> A route group gets <code>force-dynamic</code> at its root because one layout reads
+    a cookie; the layouts above every page await the session, the user and remote configuration with no
+    Suspense around them; there are only a handful of <code>loading.tsx</code> files. The whole tree is
+    now rendered per request and blocks on its slowest await. Teams that notice the cost often respond
+    by carving out a separate, client-only route group just to get something cacheable, which moves
+    authorization and data loading into the browser and starts the problems of
+    <a href='19-network-boundary.html'>§19</a> all over again.
+  </p>
+  <p>
+    The model to aim for is a <strong>static shell with dynamic holes</strong>. With
+    <code>cacheComponents</code>, everything that doesn't read request data (or reads it from
+    <code>"use cache"</code> functions) prerenders into a shell that is served instantly, and each part
+    that does depend on the request (the account menu, the personal dashboard numbers) sits inside its
+    own Suspense boundary and streams in. Shared data is cached and tagged at the data layer (<a
+      href='16-dedupe-caching.html#cache-config'>§16.8</a
+    >); personal data is dynamic, but only inside its hole.
+  </p>
+
+  <Snippet>
+    <pre
+      class='code v-good'
+      is:raw><span class="filename">app/(app)/layout.tsx</span><span class="tok-kw">export default function</span> <span class="tok-fn">AppLayout</span>({ children }) {
+  <span class="tok-kw">return</span> (
+    &lt;<span class="tok-fn">Shell</span>
+      <span class="tok-prop">nav</span>={&lt;<span class="tok-fn">MainNav</span> /&gt;}
+      account={
+        &lt;<span class="tok-fn">Suspense</span> <span class="tok-prop">fallback</span>={&lt;<span class="tok-fn">AccountMenuSkeleton</span> /&gt;}&gt;
+          &lt;<span class="tok-fn">AccountMenu</span> /&gt;
+        &lt;/<span class="tok-fn">Suspense</span>&gt;
+      }
+    &gt;
+      {children}
+    &lt;/<span class="tok-fn">Shell</span>&gt;
+  );
+}</pre>
+    <CodeCaption>
+      The layout awaits nothing. <code>MainNav</code> reads cached, shared data and lands in the static
+      shell; <code>AccountMenu</code> reads the session and streams into its reserved slot. No
+      segment-level switch decides for the whole tree.
+    </CodeCaption>
+  </Snippet>
+
+  <h2 id='rules'>The rules</h2>
+  <table class='tbl'>
+    <thead>
+      <tr>
+        <th>Rule</th>
+        <th>Scope</th>
+        <th>Importance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          Components <strong>never define their own loading states</strong>; boundaries above them
+          do.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Fallbacks live <strong>inside known containers</strong>; neither fallback nor suspended
+          component includes the container.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Skeletons are <strong>scoped per component, colocated with it</strong>, never page-level.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          Refetches never replace content:
+          <strong>stale stays visible, loading is indicated</strong>
+          (<code>isValidating</code>, <code>useDeferredValue</code>,
+          <code>isPending</code>).
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Loading status, data presence, and emptiness are
+          <strong>decided independently</strong>: no if/else chains across them.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          The data layer never defaults <code>undefined</code> to <code>[]</code>;
+          <strong>unknown and known-empty are different facts</strong>.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          Use <strong>granular Suspense boundaries per data region</strong>;
+          <code>loading.tsx</code> renders scaffold, not a page skeleton.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Never block or suspend statically known content.</strong> Chrome, headings, buttons,
+          and inputs render at first paint unless there is an intentional reason to hold them back.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Fetch where the data is needed, when it is needed</strong>: push fetches down to
+          the component that renders from them, or delay them behind the interaction that needs them
+          (<a href='#skeletons-example'>the dialog rule</a>).
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          A boundary <strong>suspends only on fetches its own subtree renders from</strong>, never
+          on data for somewhere else in the tree or for some later interaction.
+        </td>
+        <td><Chip k='react' /></td>
+        <td><Chip k='critical' /></td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Static shell, dynamic holes</strong>: no route-wide <code>force-dynamic</code>, no layouts awaiting request data outside Suspense; per-request parts stream into their own boundaries.
+        </td>
+        <td><Chip k='next' /></td>
+        <td><Chip k='very' /></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <GoDeeper>
+    <p>
+      <a href='https://nextjs.org/docs/app/guides/streaming' target='_blank' rel='noopener'
+        >Next.js: Streaming</a
+      >
+      (the two streams, the HTTP contract, vitals, and infra buffering, with a
+      <a href='https://streaming-demo.labs.vercel.dev/' target='_blank' rel='noopener'
+        >live companion demo</a
+      >) · React 19 docs:
+      <a href='https://react.dev/reference/react/Suspense' target='_blank' rel='noopener'
+        >&lt;Suspense&gt;</a
+      >
+      ·
+      <a href='https://react.dev/reference/react/useDeferredValue' target='_blank' rel='noopener'
+        >useDeferredValue</a
+      >
+      ·
+      <a href='https://react.dev/reference/react/useTransition' target='_blank' rel='noopener'
+        >useTransition</a
+      >
+      ·
+      <a href='https://react.dev/reference/react/use' target='_blank' rel='noopener'>use</a>.
+      Next.js docs:
+      <a
+        href='https://nextjs.org/docs/app/api-reference/file-conventions/loading'
+        target='_blank'
+        rel='noopener'>loading.js</a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/getting-started/fetching-data'
+        target='_blank'
+        rel='noopener'>Fetching Data &amp; Streaming</a
+      >
+      ·
+      <a
+        href='https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents'
+        target='_blank'
+        rel='noopener'>cacheComponents / PPR</a
+      >. Full list in <a href='24-references.html'>§24</a>.
+    </p>
+  </GoDeeper>
+</GuidePage>

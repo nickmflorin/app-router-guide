@@ -1,0 +1,24 @@
+.DS_Store
+_to_delete/
+node_modules/
+.astro/
+**/__pycache__/
+# Build output: ignored, except the multi-page HTML and multi-page Markdown,
+# which are committed so the guide can be read straight from the repository.
+build/output/*
+!build/output/app-router-guide_html/
+!build/output/app-router-guide_md/
+.preview/
+public/assets/search-index.js
+public/page-notes.json
+publish/blocklist.local.json
+
+# Prisma: commit prisma/notes.db (the notes store) but not SQLite's transient
+# sidecar files or the generated client.
+prisma/notes.db-journal
+prisma/notes.db-wal
+prisma/notes.db-shm
+prisma/generated/
+
+# Claude parallel-work worktrees
+.worktrees/
